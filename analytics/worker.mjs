@@ -5,8 +5,7 @@
  * GET  /stats 返回 JSON 汇总（可按 ?days=N 限定天数）
  * GET  /      返回自带面板（纯 HTML + fetch，不依赖外部库）
  *
- * 存储键：
- *   d|YYYY-MM-DD              当天 PV 总数
+ * 存储键（日 PV 与总 PV 都由明细推导，不存单独的日计数器，避免清 KV 后读到陈旧值）：
  *   d|YYYY-MM-DD|path         当天该路径 PV
  *   p|path                    该路径累计 PV
  *   r|host                    来源域名累计
@@ -40,9 +39,15 @@ function today() {
 function cleanPath(raw) {
     let p = String(raw || '/');
     p = p.split('?')[0].split('#')[0];
+    // 中文 slug 会被浏览器编码成 %E8%AE%B0...，先解码再存，面板里才可读
+    try {
+        p = decodeURIComponent(p);
+    } catch (e) {
+        /* 非法编码就按原样存 */
+    }
     if (!p.startsWith('/')) p = '/' + p;
     // 只保留安全字符，且长度封顶，避免被灌垃圾键
-    p = p.replace(/[^A-Za-z0-9\-_/.%~\u4e00-\u9fa5]/g, '').slice(0, 120);
+    p = p.replace(/[^A-Za-z0-9\-_/.~\u4e00-\u9fa5]/g, '').slice(0, 120);
     return p || '/';
 }
 
@@ -70,7 +75,6 @@ async function handleHit(request, env, origin) {
     const day = today();
 
     await Promise.all([
-        bump(env, `d|${day}`),
         bump(env, `d|${day}|${path}`),
         bump(env, `p|${path}`),
         ref ? bump(env, `r|${ref}`) : Promise.resolve(),
@@ -79,7 +83,7 @@ async function handleHit(request, env, origin) {
     return new Response(null, { status: 204, headers: corsHeaders(origin) });
 }
 
-async function handleStats(url, env, origin) {
+async function statsAll(url, env, origin) {
     const days = Math.min(Math.max(parseInt(url.searchParams.get('days') || '30', 10), 1), 90);
 
     const dayKeys = [];
@@ -89,13 +93,20 @@ async function handleStats(url, env, origin) {
         dayKeys.push(d);
     }
 
-    const [dayVals, pathList, refList] = await Promise.all([
-        Promise.all(dayKeys.map((d) => env.COUNTER.get(`d|${d}`))),
+    // 日 PV 从 d|date|path 逐条求和，不再单独存 d|date 计数器
+    // —— 计数器一旦被手工清 KV 就会读到陈旧值，对不上明细
+    const series = await Promise.all(
+        dayKeys.map(async (d) => {
+            const list = await env.COUNTER.list({ prefix: `d|${d}|`, limit: 1000 });
+            const vals = await Promise.all(list.keys.map((k) => env.COUNTER.get(k.name)));
+            return { date: d, views: vals.reduce((a, v) => a + parseInt(v || '0', 10), 0) };
+        })
+    );
+
+    const [pathList, refList] = await Promise.all([
         env.COUNTER.list({ prefix: 'p|', limit: 1000 }),
         env.COUNTER.list({ prefix: 'r|', limit: 1000 }),
     ]);
-
-    const series = dayKeys.map((d, i) => ({ date: d, views: parseInt(dayVals[i] || '0', 10) }));
 
     const pathRows = await Promise.all(
         pathList.keys.map(async (k) => ({
@@ -197,7 +208,7 @@ export default {
             return handleHit(request, env, origin);
         }
         if (url.pathname === '/stats') {
-            return handleStats(url, env, origin);
+            return statsAll(url, env, origin);
         }
         if (url.pathname === '/' || url.pathname === '/dashboard') {
             return new Response(dashboard(), {
