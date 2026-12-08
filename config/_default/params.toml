@@ -100,25 +100,32 @@
         emoji = "⚡"
         subtitle = "记录、拆解、复现。"
 
+    # -----------------------------------------------------------------------
+    # 文章页。math / toc / license 都能在单篇 front matter 里覆盖：
+    #   math = false / toc = false / license = false 或 '自定义 Markdown'
+    # toc 只控制“默认开”，真正显示还得靠 widgets.page 里的 toc widget
+    # -----------------------------------------------------------------------
     [params.article]
-        headingAnchor = true
-        math = true
+        headingAnchor = true   # 标题右侧悬停出现 # 锚点，默认 false
+        math = true            # KaTeX，前端从 CDN 加载
         toc = true
-        readingTime = true
+        readingTime = true     # 默认 true
 
         [params.article.list]
-            showTags = true
+            showTags = true    # 列表卡片右下角显示标签
 
         [params.article.license]
             enabled = true
             default = 'Licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)'
 
         [params.article.mermaid]
-            look = "classic"
+            look = "classic"          # classic | handDrawn
             lightTheme = "default"
             darkTheme = "dark"
+            # strict 与 htmlLabels 互斥：Mermaid 要求 securityLevel=loose 才启用 HTML 标签
+            # 站内坚持 strict，所以关掉 htmlLabels；要开就得同时把 securityLevel 改 loose
             securityLevel = "strict"
-            htmlLabels = true
+            htmlLabels = false
             transparentBackground = false
 
         [params.article.alertIcon]

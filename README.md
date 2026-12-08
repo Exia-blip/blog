@@ -206,6 +206,34 @@ menu:
 
 <time datetime>`、opengraph `article:published_time` 不受 `dateFormat` 影响；归档页年份由 `GroupByDate "2006"` 决定。
 
+## 文章
+
+配置全在 `[params.article]`，其中 `math` / `toc` / `license` 每篇都能在 front matter 覆盖。
+
+| 键 | 默认 | 当前 | front matter 覆盖 |
+| --- | --- | --- | --- |
+| `headingAnchor` | `false` | `true` | — |
+| `math` | — | `true` | `math = false` |
+| `toc` | — | `true` | `toc = false` |
+| `readingTime` | `true` | `true` | — |
+| `license.enabled` | `false` | `true` | `license = false` 或自定义 Markdown |
+| `license.default` | CC BY-NC-SA 4.0 | 同（带链接） | 同上 |
+| `mermaid.look` | `classic` | `classic` | — |
+| `mermaid.lightTheme` / `darkTheme` | `default` / `dark` | 同 | — |
+| `mermaid.securityLevel` | `strict` | `strict` | — |
+| `mermaid.htmlLabels` | `true` | **`false`** | — |
+| `mermaid.transparentBackground` | `false` | `false` | — |
+| `alertIcon.{note,tip,important,warning,caution}` | 📝 💡 📌 ⚠️ 🚨 | 同 | — |
+| `list.showTags` | — | `true` | 文档没列，主题 4.0.4 实际支持，控制列表卡片标签 |
+
+三件容易踩的：
+
+1. **`toc = true` 不等于目录会出现。** 官方文档专门警告过：还得在 `params.widgets.page` 里有 `{ type = "toc" }`。本站配了，所以文章页右侧能看到目录；首页列表不需要。
+2. **`securityLevel = "strict"` 和 `htmlLabels = true` 互斥。** 文档原文「Set to `loose` to enable HTML labels」。原本这两个值同时设着，等于写了不生效的配置；现已把 `htmlLabels` 改为 `false` 与 strict 对齐。要用 HTML 标签，两个键一起改（`strict`→`loose`、`false`→`true`），代价是 Mermaid 允许图里执行 HTML。
+3. **Mermaid 只在页面真出现 mermaid 代码块时才加载脚本**，不是每篇都拉。KaTeX 相反——`math = true` 时前端从 CDN 加载样式和脚本（jsdelivr），想完全离线化得自己托管 KaTeX 资源。
+
+alertIcon 五个键改 emoji 即时生效，不需要改模板。
+
 ## 侧边栏
 
 Stack v4 只有左侧边栏（没有传统 header）。四个键全在 `params.sidebar`：
