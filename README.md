@@ -227,7 +227,17 @@ Stack v4 只有左侧边栏（没有传统 header）。四个键全在 `params.s
 
 ## 页眉 / 页脚
 
-Stack 没有独立 header 组件——「页眉」就是左侧边栏（`params.sidebar` 控制头像 / 标题 / 副标题 / 紧凑模式）。可插代码的位置一共四个：
+Stack 没有独立 header 组件——「页眉」就是左侧边栏（`params.sidebar` 控制头像 / 标题 / 副标题 / 紧凑模式）。
+
+官方 `/config/footer` 只有两个原生键，当前都已配好：
+
+| 键 | 类型 / 默认 | 当前 | 行为 |
+| --- | --- | --- | --- |
+| `since` | `int` | `2026` | 只在 **≠ 当前年** 时才输出 `2026 - 当前年`；同年只输出一个年份，不会变成 `2026 - 2026` |
+| `customText` | `string`，支持 HTML | CC BY-NC-SA 4.0 授权行 | 插在「使用 Hugo 构建」上方，模板用 `safeHTML` 渲染，可直接写 `<a>` |
+
+除这两个键之外，本站加了 `params.footer.custom` 扩展块（统计 / 导航 / 备案 / 脚本），以及可插代码的位置：
+
 
 | 用途 | 文件 |
 | --- | --- |
@@ -247,7 +257,7 @@ Stack 没有独立 header 组件——「页眉」就是左侧边栏（`params.s
 
     [params.footer.custom]
         enabled = true
-        showStats = true     # 文章数 / 标签数 / 最近更新
+        showStats = true     # 文章数 / 标签数 / 最近更新（格式走 dateFormat.lastUpdated）
         links = [
             { name = "RSS", url = "/index.xml" },
             { name = "站点地图", url = "/sitemap.xml" },

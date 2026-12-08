@@ -20,8 +20,12 @@
         dashboard = "https://exia-analytics.meitu.workers.dev"
 
     # -----------------------------------------------------------------------
-    # 页脚 —— 主题原生 (since / customText) + 站点自定义块 (custom)
-    # custom 由 layouts/_partials/footer/custom.html 渲染
+    # 页脚 —— 官方文档只有 since / customText 两键；站点自定义块走 custom
+    # since      : 站点创建年份，且 only 当 != 当前年时才显示 "since - 今年"
+    # customText : 显示在 builtWith 上方，支持行内 HTML
+    # custom     : 本站扩展（统计 / 导航 / 备案 / 脚本），由
+    #              layouts/_partials/footer/extra.html 渲染结构、
+    #              layouts/_partials/footer/custom.html 渲染脚本（</body> 前）
     # -----------------------------------------------------------------------
     [params.footer]
         since = 2026
