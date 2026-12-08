@@ -5,6 +5,12 @@ description: "关于本站与作者"
 date: 2026-12-08
 aliases:
     - /about
+menu:
+    main:
+        name: 关于
+        weight: -100
+        params:
+            icon: user
 ---
 
 你好，我是 **Exia**。

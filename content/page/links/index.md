@@ -3,6 +3,12 @@ title: "友情链接"
 slug: "links"
 description: "一些值得一看的地方"
 date: 2026-12-08
+menu:
+    main:
+        name: 友链
+        weight: -70
+        params:
+            icon: link
 ---
 
 - [Hugo](https://gohugo.io/) —— 这站怎么长出来的

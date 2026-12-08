@@ -35,6 +35,8 @@ summaryLength = 140
 # 主题参数
 # ---------------------------------------------------------------------------
 [params]
+    # 站点描述：进 meta description / RSS / opengraph。缺省会回退到 sidebar.subtitle
+    description = "逆向分析、二进制与协议拆解、Cloudflare 部署和硬件折腾的实操笔记，每篇都自己跑过一遍。"
     mainSections = ["post"]
     rssFullContent = true
     favicon = "img/favicon.png"
@@ -148,29 +150,8 @@ summaryLength = 140
     [menu.main.params]
         icon = "home"
 
-[[menu.main]]
-    identifier = "about"
-    name = "关于"
-    url = "/about/"
-    weight = -100
-    [menu.main.params]
-        icon = "user"
 
-[[menu.main]]
-    identifier = "archives"
-    name = "归档"
-    url = "/archives/"
-    weight = -90
-    [menu.main.params]
-        icon = "archives"
 
-[[menu.main]]
-    identifier = "search"
-    name = "搜索"
-    url = "/search/"
-    weight = -80
-    [menu.main.params]
-        icon = "search"
 
 [[menu.social]]
     identifier = "github"
