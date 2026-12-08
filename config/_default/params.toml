@@ -73,10 +73,13 @@
         lastUpdated = "2006年1月2日 15:04"
 
         # 机器可读（订阅器 / 搜索引擎解析用）。
-        # 想跟上面统一成中文可以改，但 RSS 阅读器和 Search Console 会解析失败
-        # 或直接忽略该字段 —— 机器格式就别动，除非你确认没人订阅。
-        rss = "Mon, 02 Jan 2006 15:04:05 -0700"   # RFC 822，RSS 2.0 规范要求
-        sitemap = "2006-01-02T15:04:05-07:00"     # W3C Datetime，sitemaps.org 要求
+        # ===== 当前按老板要求改成中文，与 lastUpdated 同一格式 =====
+        # 风险：RSS 阅读器可能跳过 pubDate，Search Console 会忽略 lastmod。
+        # 要切回规范格式，把下面两行换成：
+        #   rss = "Mon, 02 Jan 2006 15:04:05 -0700"   # RFC 822, RSS 2.0
+        #   sitemap = "2006-01-02T15:04:05-07:00"     # W3C Datetime
+        rss = "2006年1月2日 15:04"
+        sitemap = "2006年1月2日 15:04"
 
     [params.sidebar]
         compact = false

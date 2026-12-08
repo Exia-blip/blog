@@ -132,34 +132,79 @@ menu:
 
 作用于三处：列表卡片日期、文章页发布日期、文章页「最后更新」。
 
-机器可读用另外两个键，同样归 `dateFormat` 管，但默认值必须守规范：
+机器可读用另外两个键，同样归 `dateFormat` 管。**当前按老板要求，两处已改成中文**，与 `lastUpdated` 同一格式：
 
 ```toml
 [params.dateFormat]
-    rss     = "Mon, 02 Jan 2006 15:04:05 -0700"   # RFC 822，RSS 2.0 要求
-    sitemap = "2006-01-02T15:04:05-07:00"         # W3C Datetime，sitemaps.org 要求
+    rss     = "2006年1月2日 15:04"
+    sitemap = "2006年1月2日 15:04"
+
+    # 要切回机器规范格式，换成这两行（推荐值，保留回滚用）：
+    # rss     = "Mon, 02 Jan 2006 15:04:05 -0700"   # RFC 822，RSS 2.0 要求
+    # sitemap = "2006-01-02T15:04:05-07:00"         # W3C Datetime，sitemaps.org 要求
 ```
 
 - `layouts/rss.xml`：覆盖主题同名文件，`lastBuildDate` 与每个 `pubDate` 读 `dateFormat.rss`
 - `layouts/sitemap.xml`：覆盖 Hugo 内置模板，`lastmod` 读 `dateFormat.sitemap`，保留 `changefreq` / `priority` / 多语言 `xhtml:link`
 
-三个位置的**时间值和时区是同一个**，只有格式按各自规范走：
+四处时间同源同格式（`pubDate` 例外，它固定取 `date`，所以是 00:00）：
 
-| 位置 | 示例 |
+| 位置 | 当前输出（同一篇文章） |
 | --- | --- |
-| 文章页 / 卡片 | `2026年12月8日 21:59` |
-| `sitemap.xml` | `2026-12-08T21:59:46+08:00` |
-| `index.xml` | `Tue, 08 Dec 2026 21:59:46 +0800` |
+| 文章页发布日期 / 列表卡片 | `2026年12月8日` |
+| 文章页「最后更新」 | `2026年12月8日 20:37` |
+| `sitemap.xml` 该页条目 | `2026年12月8日 20:37` |
+| `index.xml` 该条 `pubDate` | `2026年12月8日 00:00` |
 
-**别把 rss / sitemap 改成中文**。RSS 规范要 RFC 822，Search Console 要 W3C Datetime，改了不是「显示不统一」而是直接解析失败。实测把 `rss` 改成 `"2006年1月2日"`，`pubDate` 会输出 `2026年12月8日`，Feedly 一类阅读器直接把这条当无效跳过。
+**中文化的代价（确认前必读）**：RSS 2.0 规范要求 RFC 822，Search Console 要 W3C Datetime。当前输出 XML 合法、浏览器能看，但 Feedly / Inoreader 一类阅读器可能把 `pubDate` 当无效值跳过，Search Console 会忽略 `lastmod`（等于放弃「文章有更新」这个信号）。真出现订阅异常，按上面注释里的两行切回即可，模板不用动。
 
-**模板里必须用 `.Format`，不能用 `time.Format`**：后者按站点语言本地化，`Mon` 会变成「周二」、`Jan` 变成「12月」，RFC 822 直接报废。这坑真踩过——第一版就写成了 `time.Format`，产出 `周二, 08 12月 2026`。
+### 踩过的两个坑 · 修复步骤
 
-**「最后更新」触发条件**：主题只在 `Lastmod ≠ Date` 时渲染。`hugo.toml` 开 `enableGitInfo = true` 后，时间取该文件最后一次 git 提交（front matter 手写 `lastmod` 优先），所以文章改过一次就会显示。实测 Cloudflare Pages 构建环境带 `.git`，线上能拿到真实提交时间；万一某次浅克隆拿不到，Hugo 回退 `date`，不会构建失败。
+**坑 1：`time.Format` 把月份和星期本地化，RFC 822 报废**
 
-**TOML 位置坑**：`enableGitInfo` 这类顶层键必须写在第一个 `[table]` 之前，写到 `[outputs]` 后面等于写在 `[outputs]` 表里，静默失效（踩过一次，表现为 lastmod 全是 `00:00:00`）。
+- **现象**：`index.xml` 输出 `<lastBuildDate>周二, 08 12月 2026 00:00:00 +0800</lastBuildDate>`，订阅器全部漏读。
+- **原因**：Hugo 的 `time.Format` 函数按站点语言做本地化，`Mon` → 「周二」、`Jan` → 「12月」。Go 原生的 `Time.Format` 方法不做这件事。
+- **修复步骤**：
+  1. 打开 `layouts/rss.xml` 和 `layouts/sitemap.xml`，搜索 `| time.Format`。
+  2. 全部改成 Go 方法调用，注意是 `.Format` 直接接在变量后面，不是管道：
 
-`<time datetime>`、opengraph `article:published_time` 不受 `dateFormat` 影响；归档页年份由 `GroupByDate "2006"` 决定。
+     ```diff
+     - {{ (index $pages.ByLastmod.Reverse 0).Lastmod | time.Format $dateFmt }}
+     + {{ (index $pages.ByLastmod.Reverse 0).Lastmod.Format $dateFmt }}
+     - {{ .PublishDate | time.Format $dateFmt }}
+     + {{ .PublishDate.Format $dateFmt }}
+     - {{ .Lastmod | time.Format $dateFmt }}
+     + {{ .Lastmod.Format $dateFmt }}
+     ```
+
+  3. 验证：`hugo --gc --minify && grep -o '<pubDate>[^<]*</pubDate>' public/index.xml | head -1`
+  4. 用机器格式时，正确输出必须是英文 `Tue, 08 Dec ...`；出现中文星期就是没改干净。
+
+  例外：人类可读文本（文章页日期）**该用** `time.Format` 做本地化，别一起改掉。
+
+**坑 2：`enableGitInfo` 写在 TOML 表里，静默失效**
+
+- **现象**：开了 `enableGitInfo = true`，但 `sitemap.xml` 里所有 `lastmod` 仍是 `2026-12-08T00:00:00+08:00`（取的是 front matter 的 `date`，date 没写时间就是 00:00），文章页「最后更新」永远不出现。
+- **原因**：这行当时写在 `[outputs]` 表之后。TOML 里一个键属于**最近定义的那个表**，所以它其实进了 `[outputs]`，Hugo 根本没读到顶层配置，也不报错。
+- **修复步骤**：
+  1. 打开 `config/_default/hugo.toml`，把 `enableGitInfo = true` 连同注释整块剪掉。
+  2. 粘贴到**第一个 `[table]` 之前**，也就是跟 `baseURL` / `title` / `timeZone` 同一段：
+
+     ```toml
+     timeZone = "Asia/Shanghai"
+     enableGitInfo = true     # 顶层键必须在第一张表之前
+
+     [pagination]             # 从这里开始才是表
+         pagerSize = 6
+     ```
+
+  3. 验证：`hugo config | grep -i '^enablegitinfo'` 必须输出 `enablegitinfo = true`。出现在 `[outputs]` 段里的 `enablegitinfo = ['true']` 不算。
+  4. 再跑一次 `hugo --gc --minify`，`grep -o '<lastmod>[^<]*</lastmod>' public/sitemap.xml | head -1` 应该带真实提交时刻（如 `21:59:46`），不再是 `00:00:00`。
+  5. 通用规则：以后往 `hugo.toml` 加顶层键（如 `enableGitInfo`、`enableRobotsTXT`），一律放第一张表之前；放表后面不会报错，只会静默失效。
+
+**「最后更新」触发条件**：主题只在 `Lastmod ≠ Date` 时渲染。开了 `enableGitInfo` 后时间取该文件最后一次 git 提交（front matter 手写 `lastmod` 优先），所以文章改过一次就会显示。实测 Cloudflare Pages 构建环境带 `.git`，线上能拿到真实提交时间；万一某次浅克隆拿不到，Hugo 回退 `date`，不会构建失败。
+
+<time datetime>`、opengraph `article:published_time` 不受 `dateFormat` 影响；归档页年份由 `GroupByDate "2006"` 决定。
 
 ## 页眉 / 页脚
 
