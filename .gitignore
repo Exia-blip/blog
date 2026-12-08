@@ -12,6 +12,10 @@ Thumbs.db
 .vscode/
 *.log
 .preview-*.png
+.live.png
+.s1.png
+.s2.png
+.chk-*.png
 
 # 部署
 .wrangler/
