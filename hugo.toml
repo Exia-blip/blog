@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
 # 站点基础配置
 # ---------------------------------------------------------------------------
-baseURL = "https://blog.example.com/"
+baseURL = "https://blog.pages.dev/"
 title = "石井的博客"
 
 theme = "hugo-theme-stack"
@@ -175,7 +175,7 @@ summaryLength = 140
 [[menu.social]]
     identifier = "github"
     name = "GitHub"
-    url = "https://github.com/yourname"
+    url = "https://github.com/Exia-blip"
     [menu.social.params]
         icon = "brand-github"
 

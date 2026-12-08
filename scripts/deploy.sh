@@ -50,12 +50,15 @@ info "hugo  $(hugo version | cut -d' ' -f2)"
 
 # --- 2. gh 登录 ------------------------------------------------------------
 command -v gh >/dev/null || fail "找不到 gh。装：https://github.com/cli/cli/releases"
-if ! gh auth status >/dev/null 2>&1; then
+if [ -n "${GH_TOKEN:-}" ]; then
+    GH_USER="$(gh api user --jq .login)" || fail "GH_TOKEN 无效"
+elif gh auth status >/dev/null 2>&1; then
+    GH_USER="$(gh api user --jq .login)"
+else
     warn "GitHub CLI 未登录。先跑一次："
     echo "    gh auth login --hostname github.com --git-protocol https --web"
     exit 2
 fi
-GH_USER="$(gh api user --jq .login)"
 info "GitHub 账号：$GH_USER"
 
 # --- 3. 改配置 -------------------------------------------------------------
@@ -93,13 +96,21 @@ fi
 
 if gh repo view "$GH_USER/$REPO" >/dev/null 2>&1; then
     git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$GH_USER/$REPO.git"
-    git push -u origin main
-    info "已 push -> https://github.com/$GH_USER/$REPO"
+    info "仓库已存在，推送变更"
 else
     info "创建仓库 $GH_USER/$REPO ($VISIBILITY)"
-    gh repo create "$REPO" "--$VISIBILITY" --source . --remote origin --push
+    gh repo create "$REPO" "--$VISIBILITY" --source . --remote origin
     info "已创建 -> https://github.com/$GH_USER/$REPO"
 fi
+
+# push：有 GH_TOKEN 时用一次性的 Basic 头，不把令牌写进 remote
+if [ -n "${GH_TOKEN:-}" ] && ! gh auth status >/dev/null 2>&1; then
+    AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+    git -c http.extraheader="Authorization: Basic $AUTH" push -u origin main
+else
+    git push -u origin main
+fi
+info "已 push -> https://github.com/$GH_USER/$REPO"
 
 # --- 6. Cloudflare Pages ---------------------------------------------------
 [ "$SKIP_CF" -eq 1 ] && { info "跳过 Cloudflare"; exit 0; }
