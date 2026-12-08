@@ -1,0 +1,18 @@
+# 构建产物
+/public/
+/resources/_gen/
+/assets/jsconfig.json
+/hugo_stats.json
+.hugo_build.lock
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+.preview-*.png
+
+# 部署
+.wrangler/
+node_modules/

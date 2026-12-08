@@ -1,0 +1,235 @@
+# ---------------------------------------------------------------------------
+# 站点基础配置
+# ---------------------------------------------------------------------------
+baseURL = "https://blog.example.com/"
+title = "石井的博客"
+
+theme = "hugo-theme-stack"
+
+defaultContentLanguage = "zh"
+hasCJKLanguage = true
+# 中文站点必须开启，否则 .Summary / .WordCount 按英文单词切分
+locale = "zh-CN"
+timeZone = "Asia/Shanghai"
+
+enableRobotsTXT = true
+enableEmoji = true
+summaryLength = 140
+
+# 生成干净的 URL：/p/slug/
+[pagination]
+    pagerSize = 6
+
+[permalinks]
+    post = "/p/:contentbasename/"
+    page = "/:slug/"
+
+# ---------------------------------------------------------------------------
+# 输出格式
+# ---------------------------------------------------------------------------
+[outputs]
+    home = ["HTML", "RSS"]
+    section = ["HTML", "RSS"]
+
+# ---------------------------------------------------------------------------
+# 主题参数
+# ---------------------------------------------------------------------------
+[params]
+    mainSections = ["post"]
+    rssFullContent = true
+    favicon = "img/favicon.png"
+    # "default" | "lastmod"
+    SortBy = "default"
+
+    [params.footer]
+        since = 2026
+        customText = ""
+
+    [params.dateFormat]
+        published = "2006年1月2日"
+        lastUpdated = "2006年1月2日 15:04"
+
+    [params.sidebar]
+        compact = false
+        avatar = "img/avatar.png"
+        emoji = ""
+        subtitle = "记录、拆解、复现。"
+
+    [params.article]
+        headingAnchor = true
+        math = true
+        toc = true
+        readingTime = true
+
+        [params.article.list]
+            showTags = true
+
+        [params.article.license]
+            enabled = true
+            default = 'Licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)'
+
+        [params.article.mermaid]
+            look = "classic"
+            lightTheme = "default"
+            darkTheme = "dark"
+            securityLevel = "strict"
+            htmlLabels = true
+            transparentBackground = false
+
+        [params.article.alertIcon]
+            note = "📝"
+            tip = "💡"
+            important = "📌"
+            warning = "⚠️"
+            caution = "🚨"
+
+    [params.widgets]
+        homepage = [
+            { type = "search" },
+            { type = "archives", params = { limit = 5 } },
+            { type = "categories", params = { limit = 10 } },
+            { type = "tag-cloud", params = { limit = 10 } },
+        ]
+        page = [{ type = "toc" }]
+
+    [params.colorScheme]
+        toggle = true
+        default = "auto"
+
+    [params.imageProcessing]
+        autoOrient = false
+
+        [params.imageProcessing.external]
+            timeout = "5s"
+
+        [params.imageProcessing.content]
+            widths = [800, 1600, 2400]
+            enabled = true
+
+        [params.imageProcessing.thumbnail]
+            enabled = true
+
+    [params.opengraph.twitter]
+        site = ""
+        card = "summary_large_image"
+
+    [params.cookies]
+        enabled = false
+
+        [params.cookies.categories]
+            analytics = true
+            functional = true
+
+    # 评论：默认关闭，需要时改成 true 并填 giscus 参数
+    [params.comments]
+        enabled = false
+        provider = "giscus"
+
+        [params.comments.giscus]
+            repo = ""
+            repoID = ""
+            category = ""
+            categoryID = ""
+            mapping = "pathname"
+            reactionsEnabled = "1"
+            emitMetadata = "0"
+            inputPosition = "top"
+            lang = "zh-CN"
+            theme = "preferred_color_scheme"
+
+# ---------------------------------------------------------------------------
+# 菜单
+# ---------------------------------------------------------------------------
+[[menu.main]]
+    identifier = "home"
+    name = "首页"
+    url = "/"
+    weight = -110
+    [menu.main.params]
+        icon = "home"
+
+[[menu.main]]
+    identifier = "about"
+    name = "关于"
+    url = "/about/"
+    weight = -100
+    [menu.main.params]
+        icon = "user"
+
+[[menu.main]]
+    identifier = "archives"
+    name = "归档"
+    url = "/archives/"
+    weight = -90
+    [menu.main.params]
+        icon = "archives"
+
+[[menu.main]]
+    identifier = "search"
+    name = "搜索"
+    url = "/search/"
+    weight = -80
+    [menu.main.params]
+        icon = "search"
+
+[[menu.social]]
+    identifier = "github"
+    name = "GitHub"
+    url = "https://github.com/yourname"
+    [menu.social.params]
+        icon = "brand-github"
+
+[[menu.social]]
+    identifier = "rss"
+    name = "RSS"
+    url = "/index.xml"
+    [menu.social.params]
+        icon = "rss"
+
+# ---------------------------------------------------------------------------
+# Markdown / 代码高亮
+# ---------------------------------------------------------------------------
+[markup]
+    [markup.goldmark]
+        [markup.goldmark.extensions]
+            [markup.goldmark.extensions.passthrough]
+                enable = true
+                [markup.goldmark.extensions.passthrough.delimiters]
+                    block = [["\\[", "\\]"], ["$$", "$$"]]
+                    inline = [["\\(", "\\)"]]
+        [markup.goldmark.renderer]
+            unsafe = true
+
+    [markup.tableOfContents]
+        endLevel = 4
+        ordered = true
+        startLevel = 2
+
+    [markup.highlight]
+        noClasses = false
+        codeFences = true
+        guessSyntax = true
+        lineNoStart = 1
+        lineNos = true
+        lineNumbersInTable = true
+        tabWidth = 4
+
+# ---------------------------------------------------------------------------
+# 相关文章
+# ---------------------------------------------------------------------------
+[related]
+    includeNewer = true
+    threshold = 60
+    toLower = false
+    [[related.indices]]
+        name = "tags"
+        weight = 100
+    [[related.indices]]
+        name = "categories"
+        weight = 200
+
+# ---------------------------------------------------------------------------
+# 构建
+# ---------------------------------------------------------------------------
+[build]
+    writeStats = true
