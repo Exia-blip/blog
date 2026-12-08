@@ -1,5 +1,6 @@
 ---
 title: "不用 WebGL，用 CSS 复现一个粒子效果"
+description: "80 个 span 加一条 CSS keyframes 实现粒子漂浮，不用 canvas 和 WebGL，附可运行 demo。"
 date: 2026-12-07T21:00:00+08:00
 categories:
     - 复现
@@ -8,6 +9,10 @@ tags:
     - JavaScript
     - 可视化
 image: ""
+keywords:
+    - CSS
+    - JavaScript
+    - 可视化
 pitfalls:
     - "粒子动画别用 top/left 做位移，会触发布局重排。用 transform: translate3d 走合成层，80 个粒子也能保持 60fps。"
     - "animation-delay 设成正数会让所有粒子一开始挤在原点不动。用负延迟（-rnd()*12s）让它们从不同进度起步。"
@@ -19,7 +24,7 @@ pitfalls:
 
 ![纯 CSS 粒子效果示意](/img/css-particles.svg)
 
-**[打开可运行 demo](/demo/css-particles)**
+{{< demo name="css-particles" title="纯 CSS 粒子 demo" desc="80 个粒子，可暂停，尊重系统减少动态效果设置" >}}
 
 ## 分工
 

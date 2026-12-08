@@ -10,6 +10,11 @@ tags:
     - Cloudflare
     - GitHub
 image: ""
+keywords:
+    - Hugo
+    - Stack
+    - Cloudflare
+    - GitHub
 pitfalls:
     - "中文摘要变成乱码长度 —— 忘开 `hasCJKLanguage = true`，`.Summary` 按英文单词切。"
     - "子模块没拉下来，构建报 `theme not found` —— 检查 `.gitmodules` 是否提交，主题目录不能是空的。"

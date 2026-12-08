@@ -8,6 +8,10 @@ tags:
     - Hugo
     - Stack
 image: ""
+keywords:
+    - Hugo
+    - Stack
+    - 主题定制
 pitfalls:
     - "把覆盖模板放进主题的 `layouts/` 里，主题一升级全部被冲掉。站点覆盖必须放**站点根目录**的 `layouts/`，路径与主题内完全一致。"
     - "`data/external.toml` 是**文件级替换**，不是按键合并。复制主题全文后只改目标段，漏掉任何一段都会让对应 CDN 资源消失。"

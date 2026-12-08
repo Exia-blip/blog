@@ -9,6 +9,10 @@ tags:
     - 缓存
     - HTTP
 image: ""
+keywords:
+    - Cloudflare
+    - 缓存
+    - HTTP
 pitfalls:
     - "在构建命令里加 `--baseURL $CF_PAGES_URL` 会让每次部署的 canonical / og:url 指向当次预览子域。域名只在 `hugo.toml` 里维护一份。"
     - "HTML 千万别设长缓存。静态资源可以 `immutable`，HTML 一旦被 CDN 记住，清缓存前所有访客都看不到新文章。"

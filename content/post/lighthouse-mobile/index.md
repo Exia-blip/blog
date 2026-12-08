@@ -9,6 +9,10 @@ tags:
     - Lighthouse
     - Cloudflare
 image: ""
+keywords:
+    - 性能
+    - Lighthouse
+    - Cloudflare
 pitfalls:
     - "Lighthouse 的 `--output-path=/tmp/xxx.json` 在 Windows 的 Node 进程里未必指向 Git Bash 的 `/tmp`。输出到工作区相对路径最稳。"
     - "分数受网络与机器状态影响，单次结果别当基准。同一版本隔几分钟重跑，取中位数。"

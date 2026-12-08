@@ -611,6 +611,39 @@ hugo new content post/<slug>/index.md
 # 改 draft: true → false，填 categories / tags / pitfalls
 ```
 
+### Shortcodes
+
+Stack 自带 6 个，主题模板在 `themes/hugo-theme-stack/layouts/_shortcodes/`，站点根 `layouts/_shortcodes/` 可同名覆盖或新增：
+
+| Shortcode | 用法 |
+|---|---|
+| `bilibili` | `{{< bilibili BV1xx411c7mD 2 >}}`，第二参数是分 P，AV/BV 都支持 |
+| `tencent` | `{{< tencent g0014r3khdw >}}` |
+| `youtube` | `{{< youtube VIDEO_ID >}}`，走站点 privacy 配置，可切 nocookie 域 |
+| `video` | `{{< video src="/video/a.mp4" autoplay="true" poster="/img/p.png" >}}`，路径相对 `static/` |
+| `gitlab` | `{{< gitlab SNIPPET_ID >}}` |
+| `quote` | `{{< quote author="..." source="..." url="..." >}}正文{{< /quote >}}` |
+
+本站新增 `demo`：`{{< demo name="sort-visualizer" title="..." desc="..." >}}`，把 `static/demo/<name>.html` 包成一张卡片。`name` 必填，其余可选。样式在 `assets/scss/custom.scss` 的 `.demo-card`。
+
+### Frontmatter 字段
+
+文档列出的 9 个字段，`archetypes/post.md` 已全部带齐（留空的走 `config/_default/params.toml`）：
+
+| 字段 | 本站用法 |
+|---|---|
+| `description` | 文章必填；缺失时主题会从正文截取，SEO 不可控 |
+| `keywords` | `[]string`，主题 head 输出 `<meta name="keywords">` |
+| `image` | 空字符串走站点级 OG 封面回退 |
+| `comments` | 默认 `true`，单篇可关 |
+| `license` | 空值走 `params.article.license.default`（CC BY-NC-SA 4.0），`false` 可隐藏 |
+| `math` | 空/`true` 时加载自托管 KaTeX（站点级 `math=true`） |
+| `toc` | 空值走 `params.article.toc=true`，还需文章有标题层级 |
+| `readingTime` | 空值走 `params.article.readingTime=true` |
+| `style` | 仅 list page 有效；本站四个分类用它给分类徽章固定配色 |
+
+本站扩展字段 `pitfalls`（文末踩坑记录）见上一节；`categories` / `tags` / `date` / `draft` 是 Hugo 原生字段。
+
 ## 目录说明
 
 ```text

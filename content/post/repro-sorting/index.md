@@ -1,5 +1,6 @@
 ---
 title: "复现排序可视化：把 O(n²) 画成动画"
+description: "用固定种子数据实测冒泡、插入、快排的比较次数，配可交互动画 demo。"
 date: 2026-12-06T20:00:00+08:00
 categories:
     - 复现
@@ -8,6 +9,10 @@ tags:
     - JavaScript
     - 可视化
 image: ""
+keywords:
+    - 算法
+    - JavaScript
+    - 可视化
 pitfalls:
     - "用 Math.random 生成初始数组，每次刷新都不一样，文章里的比较次数就没法复现。固定种子的 LCG 才能让数据可对照。"
     - "柱状图重绘时如果把已归位区间的颜色忘掉，动画看着像「排序结果又乱了」。要把 sorted 状态 Maintain 到下一次渲染里。"
@@ -19,7 +24,7 @@ pitfalls:
 
 ![排序可视化示意](/img/sort-visualizer.svg)
 
-**[打开可运行 demo](/demo/sort-visualizer)**
+{{< demo name="sort-visualizer" title="排序可视化 demo" desc="切换冒泡 / 插入 / 快排，实时看比较与交换次数" >}}
 
 ## 实测数据
 

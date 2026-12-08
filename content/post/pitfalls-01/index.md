@@ -1,5 +1,6 @@
 ---
 title: "踩坑记录 #01：文章改了，线上还是旧的"
+description: "文章改了线上还是旧的？按浏览器、CDN、部署、本地产物、源文件五层排查。"
 date: 2026-12-08T22:30:00+08:00
 categories:
     - 记录
@@ -8,6 +9,10 @@ tags:
     - 缓存
     - Hugo
 image: ""
+keywords:
+    - Cloudflare
+    - 缓存
+    - Hugo
 pitfalls:
     - "用 taxonomy（分类/标签）页面判断部署是否生效会假阳性：Hugo 即使没有 _index.md 也会自动生成 taxonomy 页，旧版本里本来就有这个页面。"
     - "curl 查归档页如果不带随机参数，拿到的可能是 CDN 缓存的旧产物，会误判「部署没生效」。加 ?v=$(date +%s%N) 绕一次。"

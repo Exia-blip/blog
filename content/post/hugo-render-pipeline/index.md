@@ -1,5 +1,6 @@
 ---
 title: "拆 Hugo 渲染 pipeline：一个 Markdown 怎么变成 index.html"
+description: "从 config、content 到模板查找和资源管道，用 debug 日志拆开 Hugo 把 Markdown 变成 HTML 的全过程。"
 date: 2026-12-04T22:00:00+08:00
 categories:
     - 拆解
@@ -7,6 +8,10 @@ tags:
     - Hugo
     - 模板
 image: ""
+keywords:
+    - Hugo
+    - 模板
+    - 构建
 pitfalls:
     - "enableGitInfo 必须写在第一个 [table] 之前，放到 [outputs] 后面会静默失效，lastmod 一直是文件 mtime。"
     - "static/ 里的文件是原样拷贝，resources.Get 只认 assets/。图片要进 Pipes 就必须放 assets/。"

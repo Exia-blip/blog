@@ -7,6 +7,9 @@ categories:
 tags:
     - DNS
 image: ""
+keywords:
+    - DNS
+    - 网络
 pitfalls:
     - "本机 `nslookup` 正常不代表递归解析正常——它可能命中了系统缓存。排查时用 `dig +norecurse` 直接问权威服务器。"
     - "CNAME 和 A 记录不能在同一名字下共存。MX 例外也不适用于根域的 ALIAS/ANAME，各家实现不一样。"

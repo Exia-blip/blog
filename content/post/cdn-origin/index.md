@@ -1,5 +1,6 @@
 ---
 title: "CDN 回源拆开看：一个请求穿过几层缓存"
+description: "按真实响应头拆开 CDN 链路：DNS、TLS 终止、边缘缓存查询与回源，以及每一层怎么验证。"
 date: 2026-12-05T21:30:00+08:00
 categories:
     - 拆解
@@ -8,6 +9,10 @@ tags:
     - CDN
     - 缓存
 image: ""
+keywords:
+    - Cloudflare
+    - CDN
+    - 缓存
 pitfalls:
     - "本机挂了 HTTP 代理时，curl -I 的第一行是「HTTP/1.1 200 Connection Established」，那是代理的隧道响应，不是目标站的响应。看 CDN 头必须 --noproxy '*'。"
     - "HTML 和静态资源的缓存策略不同：本站 HTML 是 max-age=0, must-revalidate，图片是 max-age=604800。给所有路径套同一套缓存规则迟早出事。"

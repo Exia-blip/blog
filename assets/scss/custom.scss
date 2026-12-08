@@ -220,3 +220,41 @@
         }
     }
 }
+
+/* ---------------------------------------------------------------------------
+   自定义 shortcode {{< demo >}} 的卡片（layouts/_shortcodes/demo.html）
+   颜色走主题变量，明暗两套自动适配
+--------------------------------------------------------------------------- */
+.demo-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin: var(--spacing-lg) 0;
+    padding: var(--spacing-md) var(--spacing-lg);
+    border: 1px solid var(--card-separator-color);
+    border-left: 3px solid var(--accent-color);
+    border-radius: var(--card-border-radius);
+    background: var(--card-background);
+    text-decoration: none;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+        border-left-color: var(--accent-color);
+        border-color: var(--accent-color);
+    }
+
+    .demo-card__title {
+        font-size: 1.6rem;
+        font-weight: 600;
+        color: var(--card-text-color-main);
+    }
+
+    .demo-card__desc {
+        color: var(--card-text-color-secondary);
+    }
+
+    .demo-card__go {
+        color: var(--accent-color);
+        font-size: 1.4rem;
+    }
+}

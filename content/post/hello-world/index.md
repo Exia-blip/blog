@@ -7,6 +7,9 @@ categories:
 tags:
     - Hugo
 image: ""
+keywords:
+    - Hugo
+    - 博客
 ---
 
 这篇文章是为了让站点不是空壳。删掉它，然后写自己的东西。

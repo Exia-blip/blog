@@ -5,6 +5,9 @@ date: 2026-12-02T09:50:00+08:00
 categories:
     - 记录
 image: ""
+keywords:
+    - 博客
+    - 年度总结
 pitfalls:
     - "一开始把主题 clone 进仓库而不是用 submodule，升级时只能手动合并。换成 gitlink 之后升级变成一条命令。"
     - "统计和评论分别踩过一次「配了但实际没生效」：统计被 GDPR 绕过，评论被文章 front matter 的 `comments: false` 关掉。"

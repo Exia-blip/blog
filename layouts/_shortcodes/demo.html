@@ -1,0 +1,17 @@
+{{- /*
+  demo —— 本站自定义 shortcode：把 static/demo/ 下的可运行页面包成一张卡片
+  用法：{{< demo name="sort-visualizer" title="排序可视化" desc="说明文字" >}}
+  name 对应 static/demo/<name>.html，Pages 会自动去掉 .html 后缀
+*/ -}}
+{{- $name := .Get "name" -}}
+{{- $title := default $name (.Get "title") -}}
+{{- $desc := .Get "desc" -}}
+{{- if not $name -}}
+    <p><strong>demo shortcode 缺少 name 参数</strong></p>
+{{- else -}}
+<a class="demo-card" href="{{ printf "/demo/%s" $name | relURL }}">
+    <span class="demo-card__title">{{ $title }}</span>
+    {{- with $desc }}<span class="demo-card__desc">{{ . }}</span>{{ end -}}
+    <span class="demo-card__go">打开 demo →</span>
+</a>
+{{- end -}}

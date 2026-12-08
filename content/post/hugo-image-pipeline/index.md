@@ -9,6 +9,10 @@ tags:
     - 图片
     - 性能
 image: ""
+keywords:
+    - Hugo
+    - 图片
+    - 性能
 pitfalls:
     - "图片放 `static/` 就只是原样拷贝，Hugo Pipes 拿不到。`resources.Get` 的路径始终相对 `assets/`。"
     - "`Resize` 只改尺寸，`Fill` 会裁剪。封面图要固定比例用 `Fill`，正文图保持原比例用 `Resize`。"

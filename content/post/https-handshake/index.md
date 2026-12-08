@@ -1,5 +1,6 @@
 ---
 title: "一次 HTTPS 握手拆开看：TLS 1.3 到底发了几个包"
+description: "用真实连接数据拆开 TLS 1.3 握手：1-RTT 的四个时刻、证书在哪一包，以及和 TLS 1.2 的差别。"
 date: 2026-12-03T21:00:00+08:00
 categories:
     - 拆解
@@ -7,6 +8,10 @@ tags:
     - TLS
     - HTTPS
 image: ""
+keywords:
+    - TLS
+    - HTTPS
+    - 网络
 pitfalls:
     - "TLS 1.3 里除 ServerHello 之外的握手消息都已加密，Wireshark 里看不到 Certificate 内容，只能看到加密后的 Handshake Record。别拿 TLS 1.2 的过滤思路去找明文证书。"
     - "《TLS 1.3 是 1-RTT》说的是应用数据可以开始发送的时刻，不是连接生命周期只有两个包。客户端 Finished 常常和应用数据合并进同一个 TCP 段，按包数数会数出 3 个甚至更多。"
