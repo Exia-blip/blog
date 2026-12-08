@@ -2,6 +2,15 @@
 
 Hugo + Stack v4 静态博客，托管在 GitHub + Cloudflare Pages。
 
+| | |
+| --- | --- |
+| 线上 | <https://blog-err.pages.dev/> |
+| 源码 | <https://github.com/Exia-blip/blog> |
+| 部署 | push 到 `main` 自动构建（Cloudflare Pages Git 集成） |
+| Cloudflare 账号 | huaxia2012@gmail.com · `df3b6232a4668484576cb81486c74660` |
+
+> 子域是 `blog-err.pages.dev` —— `blog.pages.dev` 已被别人占用，CF 自动加了后缀。
+
 ## 环境
 
 | 组件 | 版本 | 位置 |
@@ -43,30 +52,39 @@ $env:PATH = "C:\Users\Exia\tools\hugo;C:\Users\Exia\tools\sass\dart-sass;$env:PA
 # 1. 登录 GitHub（只需一次，浏览器里输 8 位码）
 gh auth login --hostname github.com --git-protocol https --web
 
-# 2. 建仓 + push（顺手把 baseURL 改成 https://<repo>.pages.dev/）
-bash scripts/deploy.sh -r blog
+# 2. 建仓 + push（顺手把 baseURL 改成线上域名）
+bash scripts/deploy.sh -r blog -d blog-err.pages.dev
 
-# 3. 想让脚本直接上传到 Cloudflare Pages
+# 3. 想让脚本跳过 push、直接上传构建产物到 Cloudflare Pages
 export CLOUDFLARE_API_TOKEN=<Pages:Edit 权限的 token>
 export CLOUDFLARE_ACCOUNT_ID=<账号 ID>
-bash scripts/deploy.sh -r blog
+bash scripts/deploy.sh -r blog -d blog-err.pages.dev
 ```
 
-脚本做的事：改 `baseURL` 和 social 链接 → 本地构建自检（失败即停）→ git 提交 → 建仓库/push → 有 CF 令牌就 `wrangler pages deploy`，没有就打印 Dashboard 步骤。
+脚本做的事：改 `baseURL` 和 social 链接 → 本地构建自检（失败即停）→ git 提交 → 建仓库/push → 有 CF 令牌就 `wrangler pages deploy`，没有就打印 Dashboard 步骤。`-d` 省略时默认用 `<repo>.pages.dev`。
 
 ## Cloudflare Pages 构建设置
 
-Dashboard → Workers & Pages → Create → Pages → Connect to Git。
+已通过 API 建好并绑定了仓库（`blog` / `df3b6232a4668484576cb81486c74660`），无需再手动点。
 
 | 项 | 值 |
 | --- | --- |
 | Framework preset | Hugo |
-| Build command | `hugo --gc --minify --baseURL $CF_PAGES_URL` |
+| Build command | `hugo --gc --minify` |
 | Build output directory | `public` |
 | `HUGO_VERSION` | `0.171.2` |
 | `DART_SASS_VERSION` | `1.108.2` |
+| Production branch | `main` |
+
+**别加 `--baseURL $CF_PAGES_URL`** —— 那会让每次构建的 canonical / og:url 指向 `xxxx.blog-err.pages.dev` 这次部署的子域，而不是生产域名。`baseURL` 只在 `hugo.toml` 里维护一份。
 
 `git submodule` 由 Cloudflare 自动拉取，仓库里必须提交 `.gitmodules` 和主题目录的 gitlink。
+
+## 换自定义域名
+
+1. Cloudflare Pages → `blog` → Custom domains → 添加域名（域名 DNS 要在同一个 Cloudflare 账号下，自动加 CNAME）
+2. 改 `hugo.toml` 的 `baseURL` 为新域名 → `git push`
+3. 等证书状态变 Active
 
 ## 目录说明
 
