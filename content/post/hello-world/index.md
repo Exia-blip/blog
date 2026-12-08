@@ -24,7 +24,7 @@ blog/
 ├── themes/
 │   └── hugo-theme-stack/  # Stack 主题 v4
 ├── static/              # 直接拷贝到根目录的文件
-├── hugo.toml            # 全部配置都在这里
+├── config/_default/     # 全部配置（hugo / params / menu / languages / markup / related）
 └── public/              # 构建产物（gitignore）
 ```
 
