@@ -1,0 +1,50 @@
+{{- /*
+  footer/extra.html —— 页脚结构块（统计 / 导航 / 备案）
+
+  插入点：覆盖后的 layouts/_partials/footer/footer.html，在 </footer> 前调用，
+  这样它和版权行同处 site-footer 内，横向对齐天然一致。
+
+  数据：config/_default/params.toml -> params.footer.custom
+  样式：assets/scss/custom.scss -> .footer-custom
+  关闭：params.footer.custom.enabled = false
+*/ -}}
+
+{{- with .Site.Params.footer.custom }}
+{{- if .enabled }}
+{{- $posts := where site.RegularPages "Type" "in" site.Params.mainSections }}
+{{- $last := index ($posts.ByLastmod.Reverse) 0 }}
+
+<div class="footer-custom">
+    {{- if .showStats }}
+    <section class="footer-stats" aria-label="站点统计">
+        <span><b>{{ len $posts }}</b> 篇文章</span>
+        <span><b>{{ len site.Taxonomies.tags }}</b> 个标签</span>
+        {{- with $last }}
+        <span>最近更新
+            <time datetime="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Lastmod.Format "2006年1月2日" }}</time>
+        </span>
+        {{- end }}
+    </section>
+    {{- end }}
+
+    {{- with .links }}
+    <nav class="footer-links" aria-label="页脚导航">
+        {{- range . }}
+        <a href="{{ .url | safeURL }}"{{ if .newTab }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .name }}</a>
+        {{- end }}
+    </nav>
+    {{- end }}
+
+    {{- if or .icp .police }}
+    <section class="footer-filing">
+        {{- with .icp }}
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{{ . }}</a>
+        {{- end }}
+        {{- with .police }}
+        {{ . | safeHTML }}
+        {{- end }}
+    </section>
+    {{- end }}
+</div>
+{{- end }}
+{{- end }}

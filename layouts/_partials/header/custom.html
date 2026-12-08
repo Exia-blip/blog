@@ -1,0 +1,46 @@
+{{- /*
+  header/custom.html —— 顶部公告条（Stack 没有独立 header 组件，页眉即左侧边栏）
+
+  插入点：layouts/baseof.html 的 <body> 开头
+  数据：config/_default/params.toml -> params.header.notice
+  默认 enabled = false，不输出任何字节
+*/ -}}
+
+{{- $n := .Site.Params.header.notice -}}
+{{- if $n.enabled -}}
+{{- $expired := false -}}
+{{- with $n.until -}}
+    {{- $expired = (time.AsTime .).Before now -}}
+{{- end -}}
+{{- if not $expired -}}
+{{- $id := printf "notice-%s" ($n.text | default "default" | md5) -}}
+<div class="site-notice" id="{{ $id }}" data-dismissible="{{ if $n.dismissible }}1{{ else }}0{{ end }}">
+    <div class="site-notice-inner">
+        <span class="site-notice-text">
+            {{ $n.text | safeHTML }}
+            {{- with $n.link }}
+            <a href="{{ . | safeURL }}" rel="noopener">{{ $n.linkText }}</a>
+            {{- end }}
+        </span>
+        {{- if $n.dismissible }}
+        <button type="button" class="site-notice-close" aria-label="关闭公告">&times;</button>
+        {{- end }}
+    </div>
+</div>
+{{- if $n.dismissible }}
+<script>
+(function () {
+    var el = document.getElementById({{ $id | jsonify | safeJS }});
+    if (!el) return;
+    var key = 'dismissed:' + el.id;
+    try { if (localStorage.getItem(key) === '1') { el.remove(); return; } } catch (e) {}
+    var btn = el.querySelector('.site-notice-close');
+    if (btn) btn.addEventListener('click', function () {
+        el.remove();
+        try { localStorage.setItem(key, '1'); } catch (e) {}
+    });
+})();
+</script>
+{{- end }}
+{{- end -}}
+{{- end -}}

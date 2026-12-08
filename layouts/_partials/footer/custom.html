@@ -1,0 +1,17 @@
+{{- /*
+  footer/custom.html —— 主题预留的页脚脚本钩子（输出在 </body> 前，所有 JS 之后）
+
+  这里只该放 JS / 第三方挂件，不要放可见结构：
+  可见结构走 footer/extra.html（在 site-footer 内，横向对齐由主题负责）。
+
+  用途示例：
+    · 第三方统计（Umami / Plausible / GA）
+    · 客服 / 反馈挂件
+    · 需要等 DOM 就绪的自定义脚本
+
+  脚本源：config/_default/params.toml -> params.footer.custom.scripts（raw HTML）
+*/ -}}
+
+{{- with site.Params.footer.custom.scripts }}
+{{ . | safeHTML }}
+{{- end }}

@@ -72,3 +72,112 @@
 .post-content {
     --article-font-family: var(--base-font-family);
 }
+
+/* ---------------------------------------------------------------------------
+   页脚自定义块（layouts/_partials/footer/custom.html）
+   与主题 footer.site-footer 同一视觉语言：小字号、弱化色、3px 短横线
+--------------------------------------------------------------------------- */
+.footer-custom {
+    margin-top: var(--spacing-sm);
+    padding-top: var(--spacing-sm);
+    border-top: 1px dashed rgba(128, 128, 128, 0.25);
+    font-size: 1.3rem;
+    line-height: 1.8;
+    color: var(--body-text-color);
+
+    > section,
+    > nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 var(--spacing-sm);
+    }
+
+    > section + section,
+    > section + nav,
+    > nav + section {
+        margin-top: var(--spacing-xs);
+    }
+
+    a {
+        color: var(--body-text-color);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--accent-color);
+            text-decoration: underline;
+        }
+    }
+
+    b {
+        color: var(--card-text-color-main);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* 统计项之间的分隔点 */
+    .footer-stats span + span::before {
+        content: "·";
+        margin-right: var(--spacing-sm);
+        color: var(--card-text-color-tertiary);
+    }
+
+    /* 链接之间用竖线分隔 */
+    .footer-links a + a::before {
+        content: "/";
+        margin-right: var(--spacing-sm);
+        color: var(--card-text-color-tertiary);
+    }
+
+    .footer-filing {
+        font-size: 1.2rem;
+        color: var(--card-text-color-tertiary);
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   顶部公告条（layouts/_partials/header/custom.html）
+   默认关闭，params.header.notice.enabled = true 时才出现
+--------------------------------------------------------------------------- */
+.site-notice {
+    background: var(--accent-color);
+    color: var(--accent-color-text);
+    font-size: 1.4rem;
+
+    .site-notice-inner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--spacing-sm);
+        padding: var(--spacing-xs) var(--container-padding);
+        max-width: 1536px;
+        margin: 0 auto;
+    }
+
+    .site-notice-text {
+        text-align: center;
+
+        a {
+            color: inherit;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            margin-left: var(--spacing-xs);
+        }
+    }
+
+    .site-notice-close {
+        flex: none;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font-size: 2rem;
+        line-height: 1;
+        padding: 0 var(--spacing-xs);
+        cursor: pointer;
+        opacity: 0.7;
+
+        &:hover {
+            opacity: 1;
+        }
+    }
+}

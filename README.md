@@ -113,6 +113,55 @@ menu:
 
 `i18n/zh.toml` 是**站级覆盖**，只写要改的键，未列出的继续用主题 `i18n/zh.toml`。已覆盖：阅读时长、列表计数、代码块「复制代码」、搜索占位符、归档「查看全部」、分页跳转。
 
+## 页眉 / 页脚
+
+Stack 没有独立 header 组件——「页眉」就是左侧边栏（`params.sidebar` 控制头像 / 标题 / 副标题 / 紧凑模式）。可插代码的位置一共四个：
+
+| 用途 | 文件 |
+| --- | --- |
+| `<head>` 里的样式 / 脚本 | `layouts/_partials/head/custom.html`（访问统计埋点在这） |
+| 自定义字体 `preload` | `layouts/_partials/head/custom-font.html` |
+| 页脚结构（统计 / 导航 / 备案） | `layouts/_partials/footer/extra.html` |
+| 页脚脚本（`</body>` 前） | `layouts/_partials/footer/custom.html` |
+| 顶部公告条（本站在主题外加的） | `layouts/_partials/header/custom.html` |
+
+页脚内容全部由配置驱动，不写死在模板里：
+
+```toml
+[params.footer]
+    since = 2026
+    # 主题原生位，支持行内 HTML，显示在「使用 Hugo 构建」上方
+    customText = '本站文字按 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 授权，转载请注明出处。'
+
+    [params.footer.custom]
+        enabled = true
+        showStats = true     # 文章数 / 标签数 / 最近更新
+        links = [
+            { name = "RSS", url = "/index.xml" },
+            { name = "站点地图", url = "/sitemap.xml" },
+            { name = "关于", url = "/about/" },
+        ]
+        icp = ""             # ICP 备案号，留空不输出
+        police = ""          # 公安备案，填完整 HTML，留空不输出
+        scripts = ""         # 第三方挂件 / 统计脚本，raw HTML
+```
+
+顶部公告条默认关闭，开法：
+
+```toml
+[params.header.notice]
+    enabled = true
+    text = "新文章：xxx"
+    link = "/p/xxx/"
+    linkText = "去看看"
+    until = "2026-12-31T00:00:00+08:00"   # 过期自动不渲染，留空永久
+    dismissible = true                     # 用户可关，localStorage 记住
+```
+
+样式都在 `assets/scss/custom.scss` 末尾（`.footer-custom` / `.site-notice`），只吃主题 CSS 变量，深浅色自动跟随。
+
+一个维护点：`layouts/_partials/footer/footer.html` 是**覆盖主题的同名文件**，改动只有最后一行插入 `footer/extra.html`（这样页脚块和版权行同处 `site-footer` 内，横向对齐天然一致）。升级主题时 diff 一下这个文件即可。
+
 ## 字体
 
 自托管，不请求 Google Fonts：
