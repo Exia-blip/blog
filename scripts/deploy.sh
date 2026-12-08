@@ -69,7 +69,7 @@ PAGES_URL="https://${DOMAIN:-${REPO}.pages.dev}/"
 python - "$REPO" "$GH_USER" "$TITLE" "$PAGES_URL" <<'PY'
 import re, sys, pathlib
 repo, user, title, pages_url = sys.argv[1:5]
-p = pathlib.Path("hugo.toml")
+p = pathlib.Path("config/_default/hugo.toml")
 s = p.read_text(encoding="utf-8")
 s = re.sub(r'(?m)^baseURL\s*=\s*".*"$', f'baseURL = "{pages_url}"', s, count=1)
 s = re.sub(r'(?m)^(\s*url\s*=\s*)"https://github\.com/yourname"$', rf'\1"https://github.com/{user}"', s)

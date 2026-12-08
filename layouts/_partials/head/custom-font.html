@@ -1,0 +1,8 @@
+{{- /*
+  自定义字体：自托管 woff2，不依赖 Google Fonts CDN
+  文件在 static/fonts/，@font-face 在 assets/scss/custom.scss
+  这里只做 preload，避免首屏 FOUT
+*/ -}}
+<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>

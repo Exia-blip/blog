@@ -1,0 +1,40 @@
+# ---------------------------------------------------------------------------
+# 站点基础配置
+# 按 Stack v4 官方约定拆分为 config/_default/ 下的多个文件：
+#   hugo.toml      基础 / URL / 输出
+#   params.toml    主题参数（含统计、字体开关）
+#   menu.toml      菜单
+#   languages.toml 语言与 CJK 处理
+#   markup.toml    Markdown 与代码高亮
+#   related.toml   相关文章算法
+# ---------------------------------------------------------------------------
+baseURL = "https://blog-err.pages.dev/"
+title = "Exia 的博客"
+
+theme = "hugo-theme-stack"
+
+defaultContentLanguage = "zh"
+defaultContentLanguageInSubdir = false
+
+enableRobotsTXT = true
+enableEmoji = true
+summaryLength = 140
+timeZone = "Asia/Shanghai"
+
+# 分页
+[pagination]
+    pagerSize = 6
+
+# 生成干净的 URL：/p/slug/、/关于页 slug/
+[permalinks]
+    post = "/p/:contentbasename/"
+    page = "/:slug/"
+
+# 输出格式
+[outputs]
+    home = ["HTML", "RSS"]
+    section = ["HTML", "RSS"]
+
+# 构建统计（Hugo 用于 purge 未引用资源）
+[build]
+    writeStats = true

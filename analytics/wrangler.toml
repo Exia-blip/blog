@@ -1,0 +1,10 @@
+name = "exia-analytics"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+account_id = "df3b6232a4668484576cb81486c74660"
+workers_dev = true
+
+# KV：PV 计数器
+[[kv_namespaces]]
+binding = "COUNTER"
+id = "c023975c08a74159ad9e419963bfd814"

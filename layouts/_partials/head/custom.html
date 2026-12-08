@@ -1,0 +1,45 @@
+{{- /*
+  head/custom.html —— 主题无内容的预留钩子，站点级覆盖
+  目前只做一件事：访问统计上报（自建 Worker，见 analytics/）
+  关闭：config/_default/params.toml -> params.analytics.enabled = false
+*/ -}}
+{{- with .Site.Params.analytics }}
+{{- if .enabled }}
+<script>
+(function () {
+    var endpoint = {{ .endpoint | default "" | jsonify | safeJS }};
+    if (!endpoint) return;
+
+    // 本地预览、隐私模式（DNT）不上报
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+    if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+
+    var path = location.pathname;
+    if (path.indexOf('/admin') === 0) return;
+
+    var ref = '';
+    try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+
+    var body = JSON.stringify({ p: path, r: ref });
+
+    // text/plain 是 CORS 安全类型，不会触发预检，beacon 才能发出去
+    try {
+        if (navigator.sendBeacon) {
+            if (navigator.sendBeacon(endpoint, new Blob([body], { type: 'text/plain' }))) return;
+        }
+    } catch (e) {}
+
+    try {
+        fetch(endpoint, {
+            method: 'POST',
+            body: body,
+            headers: { 'Content-Type': 'text/plain' },
+            keepalive: true,
+            mode: 'cors',
+            credentials: 'omit',
+        });
+    } catch (e) {}
+})();
+</script>
+{{- end }}
+{{- end }}

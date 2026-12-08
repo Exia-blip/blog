@@ -1,0 +1,13 @@
+# ---------------------------------------------------------------------------
+# 相关文章
+# ---------------------------------------------------------------------------
+[related]
+    includeNewer = true
+    threshold = 60
+    toLower = false
+    [[related.indices]]
+        name = "tags"
+        weight = 100
+    [[related.indices]]
+        name = "categories"
+        weight = 200

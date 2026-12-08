@@ -1,38 +1,5 @@
 # ---------------------------------------------------------------------------
-# 站点基础配置
-# ---------------------------------------------------------------------------
-baseURL = "https://blog-err.pages.dev/"
-title = "Exia 的博客"
-
-theme = "hugo-theme-stack"
-
-defaultContentLanguage = "zh"
-hasCJKLanguage = true
-# 中文站点必须开启，否则 .Summary / .WordCount 按英文单词切分
-locale = "zh-CN"
-timeZone = "Asia/Shanghai"
-
-enableRobotsTXT = true
-enableEmoji = true
-summaryLength = 140
-
-# 生成干净的 URL：/p/slug/
-[pagination]
-    pagerSize = 6
-
-[permalinks]
-    post = "/p/:contentbasename/"
-    page = "/:slug/"
-
-# ---------------------------------------------------------------------------
-# 输出格式
-# ---------------------------------------------------------------------------
-[outputs]
-    home = ["HTML", "RSS"]
-    section = ["HTML", "RSS"]
-
-# ---------------------------------------------------------------------------
-# 主题参数
+# 主题参数（Stack v4）
 # ---------------------------------------------------------------------------
 [params]
     # 站点描述：进 meta description / RSS / opengraph。缺省会回退到 sidebar.subtitle
@@ -42,6 +9,15 @@ summaryLength = 140
     favicon = "/img/favicon.png"   # 必须绝对路径，相对路径在 /p/xxx/ 下会 404
     # "default" | "lastmod"
     SortBy = "default"
+
+    # -----------------------------------------------------------------------
+    # 访问统计 —— 自建 Cloudflare Worker + KV，代码在 analytics/
+    # 数据面板：https://exia-analytics.meitu.workers.dev
+    # -----------------------------------------------------------------------
+    [params.analytics]
+        enabled = true
+        endpoint = "https://exia-analytics.meitu.workers.dev/hit"
+        dashboard = "https://exia-analytics.meitu.workers.dev"
 
     [params.footer]
         since = 2026
@@ -138,79 +114,3 @@ summaryLength = 140
             inputPosition = "top"
             lang = "zh-CN"
             theme = "preferred_color_scheme"
-
-# ---------------------------------------------------------------------------
-# 菜单
-# ---------------------------------------------------------------------------
-[[menu.main]]
-    identifier = "home"
-    name = "首页"
-    url = "/"
-    weight = -110
-    [menu.main.params]
-        icon = "home"
-
-
-
-
-[[menu.social]]
-    identifier = "github"
-    name = "GitHub"
-    url = "https://github.com/Exia-blip"
-    [menu.social.params]
-        icon = "brand-github"
-
-[[menu.social]]
-    identifier = "rss"
-    name = "RSS"
-    url = "/index.xml"
-    [menu.social.params]
-        icon = "rss"
-
-# ---------------------------------------------------------------------------
-# Markdown / 代码高亮
-# ---------------------------------------------------------------------------
-[markup]
-    [markup.goldmark]
-        [markup.goldmark.extensions]
-            [markup.goldmark.extensions.passthrough]
-                enable = true
-                [markup.goldmark.extensions.passthrough.delimiters]
-                    block = [["\\[", "\\]"], ["$$", "$$"]]
-                    inline = [["\\(", "\\)"]]
-        [markup.goldmark.renderer]
-            unsafe = true
-
-    [markup.tableOfContents]
-        endLevel = 4
-        ordered = true
-        startLevel = 2
-
-    [markup.highlight]
-        noClasses = false
-        codeFences = true
-        guessSyntax = true
-        lineNoStart = 1
-        lineNos = true
-        lineNumbersInTable = true
-        tabWidth = 4
-
-# ---------------------------------------------------------------------------
-# 相关文章
-# ---------------------------------------------------------------------------
-[related]
-    includeNewer = true
-    threshold = 60
-    toLower = false
-    [[related.indices]]
-        name = "tags"
-        weight = 100
-    [[related.indices]]
-        name = "categories"
-        weight = 200
-
-# ---------------------------------------------------------------------------
-# 构建
-# ---------------------------------------------------------------------------
-[build]
-    writeStats = true

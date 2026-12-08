@@ -1,0 +1,37 @@
+# ---------------------------------------------------------------------------
+# 菜单
+# 说明：页面级菜单（关于 / 归档 / 搜索 / 友链）写在各自 front matter 里，
+# 主题据此判定「当前页在菜单中」并输出 current 高亮。
+# 只有首页不是 content page，必须留在配置文件里。
+# ---------------------------------------------------------------------------
+[[main]]
+    identifier = "home"
+    name = "首页"
+    url = "/"
+    weight = -110
+    [main.params]
+        icon = "home"
+
+# /post/ 是 section 列表页，不是 content page，只能写在配置里
+# （主题用 {currentPage.RelPermalink eq .URL} 判定高亮，直链能命中）
+[[main]]
+    identifier = "posts"
+    name = "文章"
+    url = "/post/"
+    weight = -105
+    [main.params]
+        icon = "hash"
+
+[[social]]
+    identifier = "github"
+    name = "GitHub"
+    url = "https://github.com/Exia-blip"
+    [social.params]
+        icon = "brand-github"
+
+[[social]]
+    identifier = "rss"
+    name = "RSS"
+    url = "/index.xml"
+    [social.params]
+        icon = "rss"
