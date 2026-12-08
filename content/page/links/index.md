@@ -5,6 +5,7 @@ description: "一些值得一看的地方"
 date: 2026-12-08
 menu:
     main:
+        identifier: links
         name: 友链
         weight: -70
         params:

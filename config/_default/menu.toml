@@ -1,9 +1,21 @@
 # ---------------------------------------------------------------------------
-# 菜单
-# 说明：页面级菜单（关于 / 归档 / 搜索 / 友链）写在各自 front matter 里，
-# 主题据此判定「当前页在菜单中」并输出 current 高亮。
-# 只有首页不是 content page，必须留在配置文件里。
+# 自定义菜单（Stack v4，见 https://stack.cai.im/config/menu）
+#
+# 主题有两个菜单：
+#   main   文字 + 图标，侧边栏主菜单
+#   social 纯图标，侧边栏顶部（Name 只进 title 属性）
+#
+# 两种写法：
+#   1) 页面类菜单项 —— 写在该页 front matter（推荐，主题能判定当前页并高亮）
+#      见 content/page/*/index.md 的 menu.main: name / weight / params.icon
+#   2) 非页面项 —— 只能写这里（首页不是 content page，/post/ 是 section）
+#      字段：identifier / name / url / weight / params.icon / params.newTab
+#
+# 图标解析：resources.GetMatch "icons/<name>.svg" —— 先查站点 assets/icons，
+# 再回退主题 assets/icons（Tabler Icons）。自定义图标直接丢 assets/icons/*.svg。
+# 未指定 icon 时回退 link。
 # ---------------------------------------------------------------------------
+
 [[main]]
     identifier = "home"
     name = "首页"
@@ -20,7 +32,7 @@
     url = "/post/"
     weight = -105
     [main.params]
-        icon = "hash"
+        icon = "file-text"   # 站点自建图标：assets/icons/file-text.svg
 
 [[social]]
     identifier = "github"
@@ -28,10 +40,12 @@
     url = "https://github.com/Exia-blip"
     [social.params]
         icon = "brand-github"
+        newTab = true        # 外链，新标签打开
 
 [[social]]
     identifier = "rss"
-    name = "RSS"
+    name = "RSS 订阅"
     url = "/index.xml"
     [social.params]
         icon = "rss"
+        newTab = false       # 站内链接，同标签

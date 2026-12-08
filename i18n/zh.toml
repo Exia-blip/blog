@@ -7,6 +7,8 @@
 # ---------------------------------------------------------------------------
 [list]
     page = "共 {{ .Count }} 篇"
+    # list.html 顶部小标题，section 与 taxonomy 列表页共用
+    section = "全部"
 
 [article]
     readingTime = "约 {{ .Count }} 分钟"

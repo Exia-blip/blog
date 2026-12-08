@@ -7,6 +7,7 @@ aliases:
     - /about
 menu:
     main:
+        identifier: about
         name: 关于
         weight: -100
         params:

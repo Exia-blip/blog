@@ -76,7 +76,38 @@ bash scripts/deploy.sh -r blog -d blog-err.pages.dev
 | `markup.toml` | goldmark（passthrough / unsafe）、代码高亮、TOC |
 | `related.toml` | 相关文章权重 |
 
-> `hugo.toml` 里的 `languageCode`、`languageName` 在 0.158 已废弃，改用 `locale` / `label`，否则每次构建两条 WARN。
+> `hugo.toml` 里的 `languageCode`、`languageName` 在 0.158 已废弃，改用 `locale` / `label`，否则每次构建 WARN。
+
+## 菜单
+
+主题两个菜单：`menu.main`（文字 + 图标，侧边栏）和 `menu.social`（纯图标，头像下方，`name` 只进 `title`）。
+
+**写法一（推荐）—— 页面类菜单项写各页 front matter**，主题才能判定当前页并输出 `class=current` 高亮：
+
+```yaml
+menu:
+    main:
+        identifier: about      # Item ID，用来保持稳定
+        name: 关于
+        weight: -100           # 越小越靠前
+        params:
+            icon: user
+```
+
+**写法二 —— 非页面项只能写 `config/_default/menu.toml`**（首页不是 content page，`/post/` 是 section 列表页）。这类菜单项只有在 URL 与当前页完全相等时才会高亮。
+
+| 字段 | 说明 |
+| --- | --- |
+| `identifier` | 菜单项 ID |
+| `name` | 显示文字 |
+| `url` | 链接 |
+| `weight` | 权重，越小越靠前 |
+| `params.icon` | 图标名，对应 `assets/icons/<name>.svg`，未指定回退 `link` |
+| `params.newTab` | `true` 时输出 `target="_blank"` |
+
+**自定义图标**：`layouts/_partials/helper/icon.html` 用 `resources.GetMatch "icons/<name>.svg"` 解析，先查**站点** `assets/icons/`，再回退主题 `assets/icons/`（内置 Tabler Icons）。当前「文章」用的就是站点自建的 `assets/icons/file-text.svg`。要加新图标，从 <https://tabler.io/icons> 下载 svg 丢进 `blog/assets/icons/` 即可，不用改模板。
+
+当前状态：主菜单 6 项（首页 / 文章 / 关于 / 归档 / 搜索 / 友链），社交 2 项（GitHub 新标签打开、RSS 订阅）。
 
 ## 文案（i18n）
 
