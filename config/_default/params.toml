@@ -72,6 +72,12 @@
         # 仅当文章 Lastmod ≠ Date 时显示（启用 enableGitInfo 后改文章即触发）
         lastUpdated = "2006年1月2日 15:04"
 
+        # 机器可读（订阅器 / 搜索引擎解析用）。
+        # 想跟上面统一成中文可以改，但 RSS 阅读器和 Search Console 会解析失败
+        # 或直接忽略该字段 —— 机器格式就别动，除非你确认没人订阅。
+        rss = "Mon, 02 Jan 2006 15:04:05 -0700"   # RFC 822，RSS 2.0 规范要求
+        sitemap = "2006-01-02T15:04:05-07:00"     # W3C Datetime，sitemaps.org 要求
+
     [params.sidebar]
         compact = false
         avatar = "img/avatar.png"

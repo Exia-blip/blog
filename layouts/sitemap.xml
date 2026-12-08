@@ -1,0 +1,32 @@
+{{- /*
+  覆盖 Hugo 内置 sitemap 模板：lastmod 格式由 params.dateFormat.sitemap 控制
+  默认 "2006-01-02T15:04:05-07:00"（W3C Datetime，sitemaps.org 规范要求）
+
+  lastmod 来源 = 页面 .Lastmod：
+    · front matter 手写 lastmod
+    · 否则 enableGitInfo 取该文件最后一次提交时间
+    · 再否则回退 date
+*/ -}}
+{{- $dateFmt := site.Params.dateFormat.sitemap | default "2006-01-02T15:04:05-07:00" -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML -}}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  {{- range .Pages }}
+  <url>
+    <loc>{{ .Permalink }}</loc>
+    {{- if not .Lastmod.IsZero }}
+    <lastmod>{{ .Lastmod.Format $dateFmt | safeHTML }}</lastmod>
+    {{- end }}
+    {{- with .Sitemap.ChangeFreq }}
+    <changefreq>{{ . }}</changefreq>
+    {{- end }}
+    {{- if ge .Sitemap.Priority 0.0 }}
+    <priority>{{ .Sitemap.Priority }}</priority>
+    {{- end }}
+    {{- if .IsTranslated }}
+      {{- range .AllTranslations }}
+    <xhtml:link rel="alternate" hreflang="{{ .Language.LanguageCode }}" href="{{ .Permalink }}"/>
+      {{- end }}
+    {{- end }}
+  </url>
+  {{- end }}
+</urlset>
