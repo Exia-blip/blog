@@ -39,18 +39,20 @@ $env:PATH = "C:\Users\Exia\tools\hugo;C:\Users\Exia\tools\sass\dart-sass;$env:PA
 
 ## 初始化并发布
 
-```powershell
-# 1. 登录一次 GitHub
-C:\Users\Exia\tools\gh\bin\gh.exe auth login --web
+```bash
+# 1. 登录 GitHub（只需一次，浏览器里输 8 位码）
+gh auth login --hostname github.com --git-protocol https --web
 
-# 2. 建仓 + push（会顺手把 baseURL 改成 https://<repo>.pages.dev/）
-.\scripts\deploy.ps1 -Repo blog
+# 2. 建仓 + push（顺手把 baseURL 改成 https://<repo>.pages.dev/）
+bash scripts/deploy.sh -r blog
 
-# 3. 想让脚本直接上传到 Cloudflare
-$env:CLOUDFLARE_API_TOKEN  = "<Pages:Edit 权限的 token>"
-$env:CLOUDFLARE_ACCOUNT_ID = "<账号 ID>"
-.\scripts\deploy.ps1 -Repo blog
+# 3. 想让脚本直接上传到 Cloudflare Pages
+export CLOUDFLARE_API_TOKEN=<Pages:Edit 权限的 token>
+export CLOUDFLARE_ACCOUNT_ID=<账号 ID>
+bash scripts/deploy.sh -r blog
 ```
+
+脚本做的事：改 `baseURL` 和 social 链接 → 本地构建自检（失败即停）→ git 提交 → 建仓库/push → 有 CF 令牌就 `wrangler pages deploy`，没有就打印 Dashboard 步骤。
 
 ## Cloudflare Pages 构建设置
 
@@ -74,7 +76,7 @@ content/page/     独立页面（about / archives / search / links）
 assets/img/       需要 Hugo 处理的图片（头像走这里）
 static/           原样拷贝的文件（favicon、_headers）
 layouts/          覆盖主题模板时才放东西
-scripts/          deploy.ps1 部署脚本、gen-assets.mjs 占位图生成
+scripts/          deploy.sh 部署脚本、gen-assets.mjs 占位图生成
 ```
 
 ## 待办（自己填）
