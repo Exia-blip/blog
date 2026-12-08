@@ -1,7 +1,7 @@
 ---
 title: "Hugo + Stack + Cloudflare Pages 部署笔记"
 description: "从零搭一套免维护的静态博客，顺带记下踩过的坑"
-date: 2026-12-02T20:30:00+08:00
+date: 2026-11-25T20:30:00+08:00
 categories:
     - 折腾
 tags:

@@ -1,7 +1,7 @@
 ---
 title: "一次 DNS 解析失败的完整排查"
 description: "从 dig 到 curl --resolve，逐层定位解析失败到底发生在哪一环。"
-date: 2026-12-07T21:00:00+08:00
+date: 2026-11-30T21:00:00+08:00
 categories:
     - 拆解
 tags:

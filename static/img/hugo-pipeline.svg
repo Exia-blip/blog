@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 500" width="860" height="500" role="img" aria-label="Hugo 从 Markdown 到 index.html 的渲染流水线">
+  <rect width="860" height="500" fill="#0d1117"/>
+  <text x="30" y="44" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="22" font-weight="700">Hugo 渲染流水线</text>
+  <text x="30" y="70" fill="#8b949e" font-family="system-ui,sans-serif" font-size="13">本站实测：hugo v0.171.2 · 16 pagesources_total · assemble 258ms</text>
+  <defs><marker id="h" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#58c4dc"/></marker></defs>
+  <g font-family="system-ui,sans-serif">
+    <rect x="30" y="110" width="140" height="62" rx="8" fill="#132b38" stroke="#58c4dc"/>
+    <text x="100" y="136" fill="#58c4dc" font-size="14" font-weight="700" text-anchor="middle">config/</text>
+    <text x="100" y="157" fill="#8b949e" font-size="11" text-anchor="middle">hugo/params/menu…</text>
+
+    <rect x="210" y="110" width="140" height="62" rx="8" fill="#132b38" stroke="#58c4dc"/>
+    <text x="280" y="136" fill="#58c4dc" font-size="14" font-weight="700" text-anchor="middle">content/</text>
+    <text x="280" y="157" fill="#8b949e" font-size="11" text-anchor="middle">front matter → Page</text>
+
+    <rect x="390" y="110" width="160" height="62" rx="8" fill="#2d1f3d" stroke="#bc8cff"/>
+    <text x="470" y="136" fill="#bc8cff" font-size="14" font-weight="700" text-anchor="middle">layout 查找</text>
+    <text x="470" y="157" fill="#8b949e" font-size="11" text-anchor="middle">baseof → single → partial</text>
+
+    <rect x="590" y="110" width="150" height="62" rx="8" fill="#3a2a12" stroke="#f5a524"/>
+    <text x="665" y="136" fill="#f5a524" font-size="14" font-weight="700" text-anchor="middle">Hugo Pipes</text>
+    <text x="665" y="157" fill="#8b949e" font-size="11" text-anchor="middle">SCSS / JS / Image</text>
+
+    <rect x="30" y="245" width="710" height="44" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="385" y="273" fill="#c9d1d9" font-size="14" text-anchor="middle">render → public/index.html · public/p/&lt;slug&gt;/index.html · index.xml · sitemap.xml</text>
+
+    <line x1="172" y1="141" x2="207" y2="141" stroke="#58c4dc" stroke-width="2" marker-end="url(#h)"/>
+    <line x1="352" y1="141" x2="387" y2="141" stroke="#58c4dc" stroke-width="2" marker-end="url(#h)"/>
+    <line x1="552" y1="141" x2="587" y2="141" stroke="#58c4dc" stroke-width="2" marker-end="url(#h)"/>
+    <line x1="665" y1="174" x2="665" y2="242" stroke="#58c4dc" stroke-width="2" marker-end="url(#h)"/>
+    <line x1="100" y1="174" x2="100" y2="242" stroke="#58c4dc" stroke-width="2" marker-end="url(#h)"/>
+
+    <text x="30" y="335" fill="#e6edf3" font-size="15" font-weight="700">本站的覆盖点（站点 layouts/ 优先于 themes/）</text>
+    <rect x="30" y="355" width="220" height="52" rx="6" fill="#161b22" stroke="#bc8cff"/>
+    <text x="140" y="376" fill="#bc8cff" font-size="12" text-anchor="middle">baseof.html</text>
+    <text x="140" y="394" fill="#8b949e" font-size="11" text-anchor="middle">顶部公告钩子</text>
+    <rect x="265" y="355" width="220" height="52" rx="6" fill="#161b22" stroke="#bc8cff"/>
+    <text x="375" y="376" fill="#bc8cff" font-size="12" text-anchor="middle">article/article.html</text>
+    <text x="375" y="394" fill="#8b949e" font-size="11" text-anchor="middle">踩坑记录块注入</text>
+    <rect x="500" y="355" width="240" height="52" rx="6" fill="#161b22" stroke="#bc8cff"/>
+    <text x="620" y="376" fill="#bc8cff" font-size="12" text-anchor="middle">head/custom.html</text>
+    <text x="620" y="394" fill="#8b949e" font-size="11" text-anchor="middle">统计脚本 + consent 门控</text>
+    <text x="30" y="455" fill="#7ee787" font-size="12">$ hugo --logLevel debug --gc --minify</text>
+    <text x="30" y="478" fill="#8b949e" font-size="11">日志里还能看到主题用 .Params.description 的弃用提示（Hugo 0.169+ 建议 .Description）</text>
+  </g>
+</svg>

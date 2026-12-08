@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 460" width="860" height="460" role="img" aria-label="一个请求穿过 CDN 各层缓存到源站的链路图">
+  <rect width="860" height="460" fill="#0d1117"/>
+  <text x="30" y="44" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="22" font-weight="700">一个请求穿过几层缓存</text>
+  <text x="30" y="70" fill="#8b949e" font-family="system-ui,sans-serif" font-size="13">blog-err.pages.dev 实测响应头：HTML max-age=0 must-revalidate · PNG max-age=604800 · Server: cloudflare</text>
+  <defs><marker id="d" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#58c4dc"/></marker><marker id="e" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#f5a524"/></marker></defs>
+  <g font-family="system-ui,sans-serif">
+    <rect x="30" y="115" width="120" height="54" rx="8" fill="#132b38" stroke="#58c4dc"/>
+    <text x="90" y="140" fill="#58c4dc" font-size="13" font-weight="700" text-anchor="middle">浏览器</text>
+    <text x="90" y="158" fill="#8b949e" font-size="10" text-anchor="middle">disk / memory cache</text>
+
+    <rect x="195" y="115" width="120" height="54" rx="8" fill="#132b38" stroke="#58c4dc"/>
+    <text x="255" y="140" fill="#58c4dc" font-size="13" font-weight="700" text-anchor="middle">DNS / Anycast</text>
+    <text x="255" y="158" fill="#8b949e" font-size="10" text-anchor="middle">最近边缘节点</text>
+
+    <rect x="360" y="115" width="140" height="54" rx="8" fill="#2d1f3d" stroke="#bc8cff"/>
+    <text x="430" y="140" fill="#bc8cff" font-size="13" font-weight="700" text-anchor="middle">边缘 TLS 终止</text>
+    <text x="430" y="158" fill="#8b949e" font-size="10" text-anchor="middle">证书在此返回</text>
+
+    <rect x="545" y="115" width="130" height="54" rx="8" fill="#3a2a12" stroke="#f5a524"/>
+    <text x="610" y="140" fill="#f5a524" font-size="13" font-weight="700" text-anchor="middle">边缘缓存查询</text>
+    <text x="610" y="158" fill="#8b949e" font-size="10" text-anchor="middle">HIT / MISS / STALE</text>
+
+    <rect x="720" y="115" width="110" height="54" rx="8" fill="#163b2a" stroke="#7ee787"/>
+    <text x="775" y="140" fill="#7ee787" font-size="13" font-weight="700" text-anchor="middle">Pages 源站</text>
+    <text x="775" y="158" fill="#8b949e" font-size="10" text-anchor="middle">构建产物</text>
+
+    <line x1="152" y1="142" x2="192" y2="142" stroke="#58c4dc" stroke-width="2" marker-end="url(#d)"/>
+    <line x1="317" y1="142" x2="357" y2="142" stroke="#58c4dc" stroke-width="2" marker-end="url(#d)"/>
+    <line x1="502" y1="142" x2="542" y2="142" stroke="#58c4dc" stroke-width="2" marker-end="url(#d)"/>
+    <line x1="677" y1="142" x2="717" y2="142" stroke="#f5a524" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#e)"/>
+    <text x="697" y="132" fill="#f5a524" font-size="10" text-anchor="middle">MISS 才回源</text>
+
+    <rect x="30" y="215" width="800" height="86" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="48" y="242" fill="#e6edf3" font-size="14" font-weight="700">同一站点，两类缓存策略</text>
+    <text x="48" y="268" fill="#7ee787" font-size="12">/ （HTML）  →  Cache-Control: public, max-age=0, must-revalidate  →  每次向边缘确认</text>
+    <text x="48" y="291" fill="#f5a524" font-size="12">/img/og-cover.png  →  Cache-Control: public, max-age=604800  →  边缘可缓存 7 天</text>
+
+    <text x="30" y="345" fill="#e6edf3" font-size="14" font-weight="700">排查顺序（从近到远）</text>
+    <text x="30" y="372" fill="#c9d1d9" font-size="12">1 浏览器强制刷新  →  2 curl 带随机参数绕 CDN  →  3 curl -I 看 cf-cache-status  →  4 看 Pages 部署日志  →  5 看 git push 是否成功</text>
+    <text x="30" y="400" fill="#8b949e" font-size="12">curl -sI --noproxy '*' https://blog-err.pages.dev/img/og-cover.png</text>
+    <text x="30" y="425" fill="#8b949e" font-size="12">注意：本机如果挂了 HTTP 代理，curl 会先看到「200 Connection Established」，那是代理不是 CDN。</text>
+  </g>
+</svg>

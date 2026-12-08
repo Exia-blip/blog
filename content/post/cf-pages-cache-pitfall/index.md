@@ -1,7 +1,7 @@
 ---
 title: "Cloudflare Pages 缓存策略踩坑：更新了文章却看不到"
 description: "push 完 Pages 显示部署成功，浏览器里还是旧文章。按三层缓存定位，别一上来就清缓存。"
-date: 2026-12-06T19:30:00+08:00
+date: 2026-11-29T19:30:00+08:00
 categories:
     - 拆解
 tags:

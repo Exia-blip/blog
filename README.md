@@ -623,6 +623,8 @@ assets/img/       需要 Hugo 处理的图片（头像走这里）
 static/fonts/     自托管 woff2
 static/katex/     自托管 KaTeX（含 woff2 字体）
 static/waline/    自托管评论客户端 + emoji
+static/img/       配图 SVG（握手时序、渲染管线、CDN 链路、排序/粒子示意、缓存排查）
+static/demo/      可运行前端 demo（sort-visualizer.html / css-particles.html），走 /demo/ 直接访问
 static/           原样拷贝（favicon、_headers）
 layouts/          覆盖主题模板（head 埋点、rss/sitemap、footer、waline 本地化）
 analytics/        访问统计 Worker + wrangler.toml
@@ -634,6 +636,6 @@ scripts/          deploy.sh 部署脚本、gen-assets.mjs 占位图生成
 
 - [ ] `config/_default/hugo.toml` 的 `title`、`params.toml` 的 `sidebar.subtitle` 换成自己的
 - [ ] `[[menu.social]]` 的 GitHub 地址
-- [ ] giscus 评论区：`params.comments.enabled = true` 并填 4 个 ID
+- [ ] Waline 管理后台：首次访问 `/admin` 注册管理员账号（Worker 与 D1 已部署）
 - [ ] 自定义域名：Cloudflare Pages → Custom domains，同时改 `baseURL`
 - [ ] 头像：替换 `assets/img/avatar.png`（512×512）

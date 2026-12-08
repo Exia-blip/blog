@@ -1,7 +1,7 @@
 ---
 title: "给博客做性能优化：移动端 Lighthouse 99 分是怎么来的"
 description: "实测 FCP 1.0s / LCP 2.0s / TBT 30ms / CLS 0，拆开看每一分是怎么省出来的。"
-date: 2026-12-05T22:00:00+08:00
+date: 2026-11-28T22:00:00+08:00
 categories:
     - 拆解
 tags:

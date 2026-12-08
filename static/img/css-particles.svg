@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" width="860" height="400" role="img" aria-label="纯 CSS 粒子漂浮效果的静态示意">
+  <rect width="860" height="400" fill="#080b14"/>
+  <defs>
+    <radialGradient id="glow"><stop offset="0%" stop-color="#9ad8ff" stop-opacity="0.9"/><stop offset="100%" stop-color="#9ad8ff" stop-opacity="0"/></radialGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+  <g filter="url(#blur)">
+    <circle cx="120" cy="90" r="12" fill="url(#glow)"/><circle cx="250" cy="160" r="8" fill="url(#glow)"/>
+    <circle cx="390" cy="70" r="14" fill="url(#glow)"/><circle cx="510" cy="200" r="10" fill="url(#glow)"/>
+    <circle cx="660" cy="110" r="9" fill="url(#glow)"/><circle cx="760" cy="230" r="13" fill="url(#glow)"/>
+    <circle cx="180" cy="270" r="7" fill="url(#glow)"/><circle cx="330" cy="320" r="11" fill="url(#glow)"/>
+    <circle cx="580" cy="310" r="8" fill="url(#glow)"/><circle cx="700" cy="340" r="6" fill="url(#glow)"/>
+  </g>
+  <g fill="#cfefff">
+    <circle cx="120" cy="90" r="2"/><circle cx="250" cy="160" r="1.6"/><circle cx="390" cy="70" r="2.2"/>
+    <circle cx="510" cy="200" r="1.5"/><circle cx="660" cy="110" r="1.7"/><circle cx="760" cy="230" r="2"/>
+    <circle cx="180" cy="270" r="1.4"/><circle cx="330" cy="320" r="1.8"/><circle cx="580" cy="310" r="1.5"/><circle cx="700" cy="340" r="1.2"/>
+  </g>
+  <g font-family="system-ui,sans-serif">
+    <text x="30" y="40" fill="#e6edf3" font-size="20" font-weight="700">纯 CSS 粒子效果</text>
+    <text x="30" y="66" fill="#8b949e" font-size="12">每个粒子是一个 span，位移/延迟由 --x --y --d 自定义属性驱动</text>
+    <rect x="30" y="355" width="800" height="30" rx="6" fill="#101624" stroke="#1f2a3d"/>
+    <text x="45" y="375" fill="#9ad8ff" font-size="12">@keyframes drift { transform: translate3d(var(--dx), var(--dy), 0); }  +  prefers-reduced-motion 降级</text>
+  </g>
+</svg>

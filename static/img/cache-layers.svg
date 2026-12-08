@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 430" width="860" height="430" role="img" aria-label="文章改了线上还是旧的五层缓存排查图">
+  <rect width="860" height="430" fill="#0d1117"/>
+  <text x="30" y="44" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="22" font-weight="700">「改了没生效」的五层排查</text>
+  <text x="30" y="70" fill="#8b949e" font-family="system-ui,sans-serif" font-size="13">从最近的一层查起，别一上来就清 CDN</text>
+  <g font-family="system-ui,sans-serif">
+    <rect x="30" y="105" width="800" height="48" rx="6" fill="#132b38" stroke="#58c4dc"/>
+    <text x="48" y="127" fill="#58c4dc" font-size="13" font-weight="700">① 浏览器缓存</text>
+    <text x="200" y="127" fill="#c9d1d9" font-size="12">硬刷新 / 无痕窗口 / DevTools 勾 Disable cache</text>
+
+    <rect x="30" y="163" width="800" height="48" rx="6" fill="#132b38" stroke="#58c4dc"/>
+    <text x="48" y="185" fill="#58c4dc" font-size="13" font-weight="700">② CDN 缓存</text>
+    <text x="200" y="185" fill="#c9d1d9" font-size="12">curl -sI --noproxy '*' … | grep -i 'cf-cache-status|age|etag'；URL 加 ?v=随机值</text>
+
+    <rect x="30" y="221" width="800" height="48" rx="6" fill="#3a2a12" stroke="#f5a524"/>
+    <text x="48" y="243" fill="#f5a524" font-size="13" font-weight="700">③ Pages 构建</text>
+    <text x="200" y="243" fill="#c9d1d9" font-size="12">看部署日志是否成功；push 后别在 5 秒内下结论</text>
+
+    <rect x="30" y="279" width="800" height="48" rx="6" fill="#3a2a12" stroke="#f5a524"/>
+    <text x="48" y="301" fill="#f5a524" font-size="13" font-weight="700">④ 本地产物</text>
+    <text x="200" y="301" fill="#c9d1d9" font-size="12">Hugo 资源缓存 resources/_gen；样式改动清缓存重建</text>
+
+    <rect x="30" y="337" width="800" height="48" rx="6" fill="#163b2a" stroke="#7ee787"/>
+    <text x="48" y="359" fill="#7ee787" font-size="13" font-weight="700">⑤ 源头文件</text>
+    <text x="200" y="359" fill="#c9d1d9" font-size="12">git status / git log -1；确认改动真的提交并 push 了</text>
+
+    <text x="30" y="414" fill="#bc8cff" font-size="12">判断部署是否生效要选对指标：taxonomy 页即使没有 _index.md 也会自动生成，用它判断会假阳性；RSS pubDate 更可靠。</text>
+  </g>
+</svg>

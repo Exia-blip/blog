@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>纯 CSS 粒子 demo · Exia 的博客</title>
+<style>
+:root { color-scheme: dark; --bg:#080b14; --fg:#e6edf3; --muted:#8b949e; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; padding:24px; }
+.wrap { max-width:1040px; margin:0 auto; }
+h1 { font-size:24px; margin:0 0 4px; }
+.sub { color:var(--muted); margin:0 0 20px; font-size:13px; }
+.panel { background:#101624; border:1px solid #1f2a3d; border-radius:10px; padding:16px; margin-bottom:16px; }
+.controls { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+button { background:#21262d; color:var(--fg); border:1px solid #30363d; border-radius:6px; padding:7px 12px; cursor:pointer; }
+
+/* 舞台：粒子层用 CSS 动画，JS 只在初始化时创建 DOM 并写自定义属性 */
+.stage { position:relative; height:420px; overflow:hidden; border-radius:8px;
+  background:radial-gradient(ellipse at 50% 40%, #14203a 0%, #080b14 70%); }
+.stage::after { content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(to bottom, rgba(8,11,20,.65), transparent 22%, transparent 75%, rgba(8,11,20,.8)); }
+.particle { position:absolute; left:var(--x); top:var(--y); width:var(--s); height:var(--s);
+  border-radius:50%; background:#d6f0ff; box-shadow:0 0 calc(var(--s) * 4) calc(var(--s) * 1.5) rgba(140,210,255,.75);
+  opacity:0; animation:drift var(--dur) var(--delay) infinite alternate ease-in-out;
+  will-change:transform,opacity; }
+@keyframes drift {
+  0%   { transform:translate3d(0,0,0) scale(.7); opacity:0; }
+  25%  { opacity:calc(var(--o) * .9); }
+  60%  { transform:translate3d(var(--dx),var(--dy),0) scale(1.15); opacity:var(--o); }
+  100% { transform:translate3d(calc(var(--dx) * .4),calc(var(--dy) * 1.6),0) scale(.85); opacity:0; }
+}
+.stage.paused .particle { animation-play-state:paused; }
+@media (prefers-reduced-motion:reduce) {
+  .particle { animation:none; opacity:var(--o); }
+}
+a { color:#58c4dc; }
+code { color:#9ad8ff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>纯 CSS 粒子效果</h1>
+  <p class="sub">不用 WebGL、不用 canvas。JS 只创建 80 个 <code>&lt;span&gt;</code> 并写入 <code>--x --y --dx --dy --dur --delay</code>，位移与淡入淡出全部由 CSS <code>@keyframes</code> 驱动。开启系统「减少动态效果」时自动静止。</p>
+  <div class="panel controls"><button id="toggle">暂停动画</button><span id="info" style="color:var(--muted)">80 个粒子 · GPU 合成层</span></div>
+  <div id="stage" class="stage"></div>
+  <p><a href="/p/repro-css-particles/">← 回文章：不用 WebGL，用 CSS 复现一个粒子效果</a></p>
+</div>
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const COUNT = 80;
+  let seed = 20261208;
+  const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return seed / 4294967296; };
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < COUNT; i++) {
+    const p = document.createElement('span');
+    p.className = 'particle';
+    p.style.setProperty('--x', (rnd() * 100).toFixed(2) + '%');
+    p.style.setProperty('--y', (rnd() * 100).toFixed(2) + '%');
+    p.style.setProperty('--dx', ((rnd() - .5) * 90).toFixed(1) + 'px');
+    p.style.setProperty('--dy', (-30 - rnd() * 90).toFixed(1) + 'px');
+    p.style.setProperty('--s', (1 + rnd() * 3).toFixed(1) + 'px');
+    p.style.setProperty('--dur', (5 + rnd() * 9).toFixed(2) + 's');
+    p.style.setProperty('--delay', (-rnd() * 12).toFixed(2) + 's');
+    p.style.setProperty('--o', (.35 + rnd() * .6).toFixed(2));
+    frag.appendChild(p);
+  }
+  stage.appendChild(frag);
+  document.getElementById('toggle').addEventListener('click', function () {
+    const paused = stage.classList.toggle('paused');
+    this.textContent = paused ? '继续动画' : '暂停动画';
+  });
+})();
+</script>
+</body>
+</html>

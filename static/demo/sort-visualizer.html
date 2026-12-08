@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排序可视化 demo · Exia 的博客</title>
+<style>
+:root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --muted:#8b949e; --cyan:#58c4dc; --amber:#f5a524; --green:#7ee787; --purple:#bc8cff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; padding:24px; }
+.wrap { max-width:1040px; margin:0 auto; }
+h1 { font-size:24px; margin:0 0 4px; }
+.sub { color:var(--muted); margin:0 0 20px; font-size:13px; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+.controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+label { color:var(--muted); font-size:12px; }
+select,input[type=range],button { font:inherit; }
+select,button { background:#21262d; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:7px 12px; cursor:pointer; }
+button.primary { background:#1f6f8b; border-color:var(--cyan); }
+button:disabled { opacity:.45; cursor:not-allowed; }
+.stats { display:flex; gap:24px; margin-top:14px; font-variant-numeric:tabular-nums; }
+.stats b { color:var(--cyan); font-size:18px; }
+.chart { height:360px; display:flex; align-items:flex-end; gap:2px; padding:10px 0; border-bottom:1px solid var(--line); }
+.bar { flex:1; min-width:2px; background:var(--cyan); border-radius:2px 2px 0 0; transition:height .08s linear, background .08s linear; }
+.bar.compare { background:var(--amber); }
+.bar.sorted { background:var(--green); }
+.bar.pivot { background:var(--purple); }
+.legend { display:flex; gap:18px; margin-top:10px; font-size:12px; color:var(--muted); }
+.dot { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+a { color:var(--cyan); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>排序可视化</h1>
+  <p class="sub">纯前端、无依赖。柱高代表数值，橙色是当前比较的一对，紫色是快排 pivot，绿色是已归位。比较与交换次数实时计数。</p>
+  <div class="panel">
+    <div class="controls">
+      <label>算法 <select id="algo"><option value="bubble">冒泡排序 O(n²)</option><option value="insertion">插入排序 O(n²)</option><option value="quick" selected>快速排序 O(n log n)</option></select></label>
+      <label>规模 <select id="size"><option>20</option><option selected>50</option><option>100</option></select></label>
+      <label>速度 <input id="speed" type="range" min="0" max="60" value="18"></label>
+      <button id="start" class="primary">开始</button>
+      <button id="reset">重置</button>
+      <span id="status" style="color:var(--muted)">就绪</span>
+    </div>
+    <div class="stats"><span>比较 <b id="cmp">0</b></span><span>交换 <b id="swp">0</b></span><span>规模 <b id="n">50</b></span></div>
+  </div>
+  <div class="panel"><div id="chart" class="chart"></div>
+    <div class="legend"><span><i class="dot" style="background:var(--cyan)"></i>待排序</span><span><i class="dot" style="background:var(--amber)"></i>正在比较</span><span><i class="dot" style="background:var(--purple)"></i>pivot</span><span><i class="dot" style="background:var(--green)"></i>已归位</span></div>
+  </div>
+  <p><a href="/p/repro-sorting/">← 回文章：复现排序可视化</a></p>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+let arr = [], running = false, token = 0;
+function seeded(n) { let s = 123456789; const out = []; for (let i = 0; i < n; i++) { s = (Math.imul(s, 1103515245) + 12345) >>> 0; out.push(s % 10000); } return out; }
+function render(marks = {}) {
+  const max = Math.max(...arr, 1);
+  $('#chart').innerHTML = arr.map((v, i) => `<div class="bar ${marks[i] || ''}" style="height:${Math.max(2, v / max * 100)}%" title="${v}"></div>`).join('');
+}
+function reset() {
+  token++; running = false; arr = seeded(+$('#size').value);
+  $('#cmp').textContent = 0; $('#swp').textContent = 0; $('#n').textContent = arr.length;
+  $('#status').textContent = '就绪'; $('#start').textContent = '开始'; $('#start').disabled = false;
+  render();
+}
+function makeCtx(t) {
+  let cmp = 0, swp = 0;
+  const sleep = () => new Promise(r => setTimeout(r, +$('#speed').value));
+  return {
+    async compare(i, j, mark) { cmp++; $('#cmp').textContent = cmp; const m = {}; m[i] = 'compare'; m[j] = mark || 'compare'; render(m); await sleep(); return t !== token; },
+    async swap(i, j) { [arr[i], arr[j]] = [arr[j], arr[i]]; swp++; $('#swp').textContent = swp; render({ [i]: 'compare', [j]: 'compare' }); await sleep(); return t !== token; },
+    sorted(i) { const m = {}; for (let k = arr.length - 1; k >= i; k--) m[k] = 'sorted'; render(m); }
+  };
+}
+async function bubble(a, ctx) {
+  for (let i = 0; i < a.length - 1; i++) {
+    for (let j = 0; j < a.length - 1 - i; j++) {
+      if (await ctx.compare(j, j + 1)) return;
+      if (a[j] > a[j + 1]) if (await ctx.swap(j, j + 1)) return;
+    }
+    ctx.sorted(a.length - 1 - i);
+  }
+  ctx.sorted(0);
+}
+async function insertion(a, ctx) {
+  for (let i = 1; i < a.length; i++) {
+    let j = i;
+    while (j > 0) {
+      if (await ctx.compare(j - 1, j)) return;
+      if (a[j - 1] <= a[j]) break;
+      if (await ctx.swap(j - 1, j)) return;
+      j--;
+    }
+    ctx.sorted(i);
+  }
+  ctx.sorted(0);
+}
+async function quick(a, ctx) {
+  async function q(lo, hi) {
+    if (lo >= hi) { if (lo === hi) ctx.sorted(lo); return; }
+    const p = a[hi]; let i = lo;
+    for (let j = lo; j < hi; j++) {
+      const m = {}; m[j] = 'compare'; m[hi] = 'pivot'; render(m);
+      if (await ctx.compare(j, hi, 'pivot')) return;
+      if (a[j] < p) { if (i !== j && await ctx.swap(i, j)) return; i++; }
+    }
+    if (i !== hi && await ctx.swap(i, hi)) return;
+    ctx.sorted(i);
+    if (await q(lo, i - 1)) return;
+    await q(i + 1, hi);
+  }
+  await q(0, a.length - 1);
+}
+$('#start').addEventListener('click', async () => {
+  if (running) { token++; running = false; $('#status').textContent = '已暂停'; $('#start').textContent = '继续'; return; }
+  running = true; $('#start').textContent = '暂停'; $('#status').textContent = '运行中';
+  const t = ++token, ctx = makeCtx(t);
+  const fn = { bubble, insertion, quick }[$('#algo').value];
+  await fn(arr, ctx);
+  if (t === token) { running = false; $('#status').textContent = '完成'; $('#start').textContent = '开始'; ctx.sorted(0); }
+});
+$('#reset').addEventListener('click', reset);
+$('#size').addEventListener('change', reset);
+$('#speed').addEventListener('input', () => $('#status').textContent = '延迟 ' + $('#speed').value + 'ms');
+reset();
+</script>
+</body>
+</html>
