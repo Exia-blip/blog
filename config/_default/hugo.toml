@@ -26,8 +26,8 @@ timeZone = "Asia/Shanghai"
 
 # 用 git 提交时间当 .Lastmod（front matter 里手写 lastmod 优先）
 # 作用：文章改过之后页面出现「最后更新」，RSS lastBuildDate / sitemap lastmod 跟着变准
-# 注意：Cloudflare Pages 构建环境不含 .git，线上只能拿到 date；
-#       想线上也有真实 lastmod，就在文章 front matter 里手写。
+# 实测 Cloudflare Pages 构建环境带 .git，线上能拿到真实提交时间；
+# 万一下次浅克隆拿不到，Hugo 回退 date，不会构建失败。
 enableGitInfo = true
 
 # 分页

@@ -115,12 +115,12 @@ menu:
 
 ## 日期格式
 
-只两个键，Go time layout（**不是 strftime**），写错会原样输出字面量：
+人类可读用两个键，Go time layout（**不是 strftime**），写错会原样输出字面量：
 
 ```toml
 [params.dateFormat]
-    published = "2006年1月2日"        # 默认 "Jan 02, 2006"
-    lastUpdated = "2006年1月2日 15:04" # 默认 "Jan 02, 2006 15:04 MST"
+    published = "2006年1月2日"         # 默认 "Jan 02, 2006"
+    lastUpdated = "2006年1月2日 15:04"  # 默认 "Jan 02, 2006 15:04 MST"
 ```
 
 | 占位 | 含义 | | 占位 | 含义 |
@@ -130,9 +130,9 @@ menu:
 | `02` | 两位日 | | `MST` | 时区缩写 |
 | `Jan` | 英文月缩写 | | `Mon` | 英文星期缩写 |
 
-**影响三处人类可读文本**：列表卡片日期、文章页发布日期、「最后更新」。
+作用于三处：列表卡片日期、文章页发布日期、文章页「最后更新」。
 
-机器可读格式单独两个键，同样归 `dateFormat` 管，但默认值必须守规范：
+机器可读用另外两个键，同样归 `dateFormat` 管，但默认值必须守规范：
 
 ```toml
 [params.dateFormat]
@@ -140,37 +140,26 @@ menu:
     sitemap = "2006-01-02T15:04:05-07:00"         # W3C Datetime，sitemaps.org 要求
 ```
 
-- `layouts/rss.xml`：覆盖主题同名文件，`lastBuildDate` 与每个 `pubDate` 都读 `dateFormat.rss`
+- `layouts/rss.xml`：覆盖主题同名文件，`lastBuildDate` 与每个 `pubDate` 读 `dateFormat.rss`
 - `layouts/sitemap.xml`：覆盖 Hugo 内置模板，`lastmod` 读 `dateFormat.sitemap`，保留 `changefreq` / `priority` / 多语言 `xhtml:link`
 
-**别把这两个改成中文**。RSS 规范要求 RFC 822，Search Console 要求 W3C Datetime，改了不是"显示不统一"而是直接解析失败。想验证可以改成 `"2006年1月2日"` 构建一次，`pubDate` 里出现 `2026年12月8日` 就是那个后果。
+三个位置的**时间值和时区是同一个**，只有格式按各自规范走：
 
-**模板里必须用 `.Format`，不能用 `time.Format`**：后者按站点语言本地化，`Mon` 会变成「周二」，`Jan` 变成「12月」，RFC 822 直接报废——这坑真踩过。
+| 位置 | 示例 |
+| --- | --- |
+| 文章页 / 卡片 | `2026年12月8日 21:59` |
+| `sitemap.xml` | `2026-12-08T21:59:46+08:00` |
+| `index.xml` | `Tue, 08 Dec 2026 21:59:46 +0800` |
 
-`<time datetime>`、opengraph `article:published_time` 仍是各自的机器格式，不受 `dateFormat` 影响。归档页年份由 `GroupByDate "2006"` 决定。
+**别把 rss / sitemap 改成中文**。RSS 规范要 RFC 822，Search Console 要 W3C Datetime，改了不是「显示不统一」而是直接解析失败。实测把 `rss` 改成 `"2006年1月2日"`，`pubDate` 会输出 `2026年12月8日`，Feedly 一类阅读器直接把这条当无效跳过。
 
-「最后更新」默认不出现——主题只在 `Lastmod ≠ Date` 时渲染。`hugo.toml` 里开了 `enableGitInfo = true`，所以**文章改过一次之后就会显示**（时间取该文件最后一次 git 提交，front matter 手写 `lastmod` 优先）。Cloudflare Pages 若是浅克隆拿不到历史，Hugo 回退到 `date`，不会构建失败。
+**模板里必须用 `.Format`，不能用 `time.Format`**：后者按站点语言本地化，`Mon` 会变成「周二」、`Jan` 变成「12月」，RFC 822 直接报废。这坑真踩过——第一版就写成了 `time.Format`，产出 `周二, 08 12月 2026`。
 
-## 日期格式
+**「最后更新」触发条件**：主题只在 `Lastmod ≠ Date` 时渲染。`hugo.toml` 开 `enableGitInfo = true` 后，时间取该文件最后一次 git 提交（front matter 手写 `lastmod` 优先），所以文章改过一次就会显示。实测 Cloudflare Pages 构建环境带 `.git`，线上能拿到真实提交时间；万一某次浅克隆拿不到，Hugo 回退 `date`，不会构建失败。
 
-只两个键，Go time layout（**不是 strftime**），写错会原样输出字面量：
+**TOML 位置坑**：`enableGitInfo` 这类顶层键必须写在第一个 `[table]` 之前，写到 `[outputs]` 后面等于写在 `[outputs]` 表里，静默失效（踩过一次，表现为 lastmod 全是 `00:00:00`）。
 
-```toml
-[params.dateFormat]
-    published = "2006年1月2日"        # 默认 "Jan 02, 2006"
-    lastUpdated = "2006年1月2日 15:04" # 默认 "Jan 02, 2006 15:04 MST"
-```
-
-| 占位 | 含义 | | 占位 | 含义 |
-| --- | --- | --- | --- | --- |
-| `2006` | 四位年 | | `15` | 24 小时制时 |
-| `01` | 两位月 | | `04` | 分 |
-| `02` | 两位日 | | `MST` | 时区缩写 |
-| `Jan` | 英文月缩写 | | `Mon` | 英文星期缩写 |
-
-**只影响三处人类可读文本**：列表卡片日期、文章页发布日期、「最后更新」。RSS `pubDate`、`sitemap lastmod`、`<time datetime>`、opengraph 全走各自的机器格式，不受这里影响。归档页年份由 `GroupByDate "2006"` 决定，也不读这两个键。
-
-「最后更新」默认不出现——主题只在 `Lastmod ≠ Date` 时渲染。`hugo.toml` 里开了 `enableGitInfo = true`，所以**文章改过一次之后就会显示**（时间取该文件最后一次 git 提交，front matter 手写 `lastmod` 优先）。Cloudflare Pages 若是浅克隆拿不到历史，Hugo 回退到 `date`，不会构建失败。
+`<time datetime>`、opengraph `article:published_time` 不受 `dateFormat` 影响；归档页年份由 `GroupByDate "2006"` 决定。
 
 ## 页眉 / 页脚
 
