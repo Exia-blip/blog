@@ -58,8 +58,18 @@
             # 允许用户手动关闭（写入 localStorage）
             dismissible = true
 
+    # -----------------------------------------------------------------------
+    # 日期格式 —— Go time layout，不是 strftime！
+    #   2006 = 年    01 = 月   02 = 日   15:04 = 24 小时制时分   MST = 时区
+    # 改错会输出字面量（如写成 "YYYY-MM-DD" 就直接显示 YYYY-MM-DD）
+    # 只影响人类可读文本：列表卡片、文章页发布日期、文章页「最后更新」
+    # RSS / opengraph / sitemap / <time datetime> 走各自的机器格式，不读这里
+    # -----------------------------------------------------------------------
     [params.dateFormat]
+        # 默认 "Jan 02, 2006"
         published = "2006年1月2日"
+        # 默认 "Jan 02, 2006 15:04 MST"；站点单时区，省略 MST
+        # 仅当文章 Lastmod ≠ Date 时显示（启用 enableGitInfo 后改文章即触发）
         lastUpdated = "2006年1月2日 15:04"
 
     [params.sidebar]

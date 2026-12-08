@@ -113,6 +113,48 @@ menu:
 
 `i18n/zh.toml` 是**站级覆盖**，只写要改的键，未列出的继续用主题 `i18n/zh.toml`。已覆盖：阅读时长、列表计数、代码块「复制代码」、搜索占位符、归档「查看全部」、分页跳转。
 
+## 日期格式
+
+只两个键，Go time layout（**不是 strftime**），写错会原样输出字面量：
+
+```toml
+[params.dateFormat]
+    published = "2006年1月2日"        # 默认 "Jan 02, 2006"
+    lastUpdated = "2006年1月2日 15:04" # 默认 "Jan 02, 2006 15:04 MST"
+```
+
+| 占位 | 含义 | | 占位 | 含义 |
+| --- | --- | --- | --- | --- |
+| `2006` | 四位年 | | `15` | 24 小时制时 |
+| `01` | 两位月 | | `04` | 分 |
+| `02` | 两位日 | | `MST` | 时区缩写 |
+| `Jan` | 英文月缩写 | | `Mon` | 英文星期缩写 |
+
+**只影响三处人类可读文本**：列表卡片日期、文章页发布日期、「最后更新」。RSS `pubDate`、`sitemap lastmod`、`<time datetime>`、opengraph 全走各自的机器格式，不受这里影响。归档页年份由 `GroupByDate "2006"` 决定，也不读这两个键。
+
+「最后更新」默认不出现——主题只在 `Lastmod ≠ Date` 时渲染。`hugo.toml` 里开了 `enableGitInfo = true`，所以**文章改过一次之后就会显示**（时间取该文件最后一次 git 提交，front matter 手写 `lastmod` 优先）。Cloudflare Pages 若是浅克隆拿不到历史，Hugo 回退到 `date`，不会构建失败。
+
+## 日期格式
+
+只两个键，Go time layout（**不是 strftime**），写错会原样输出字面量：
+
+```toml
+[params.dateFormat]
+    published = "2006年1月2日"        # 默认 "Jan 02, 2006"
+    lastUpdated = "2006年1月2日 15:04" # 默认 "Jan 02, 2006 15:04 MST"
+```
+
+| 占位 | 含义 | | 占位 | 含义 |
+| --- | --- | --- | --- | --- |
+| `2006` | 四位年 | | `15` | 24 小时制时 |
+| `01` | 两位月 | | `04` | 分 |
+| `02` | 两位日 | | `MST` | 时区缩写 |
+| `Jan` | 英文月缩写 | | `Mon` | 英文星期缩写 |
+
+**只影响三处人类可读文本**：列表卡片日期、文章页发布日期、「最后更新」。RSS `pubDate`、`sitemap lastmod`、`<time datetime>`、opengraph 全走各自的机器格式，不受这里影响。归档页年份由 `GroupByDate "2006"` 决定，也不读这两个键。
+
+「最后更新」默认不出现——主题只在 `Lastmod ≠ Date` 时渲染。`hugo.toml` 里开了 `enableGitInfo = true`，所以**文章改过一次之后就会显示**（时间取该文件最后一次 git 提交，front matter 手写 `lastmod` 优先）。Cloudflare Pages 若是浅克隆拿不到历史，Hugo 回退到 `date`，不会构建失败。
+
 ## 页眉 / 页脚
 
 Stack 没有独立 header 组件——「页眉」就是左侧边栏（`params.sidebar` 控制头像 / 标题 / 副标题 / 紧凑模式）。可插代码的位置一共四个：

@@ -181,3 +181,10 @@
         }
     }
 }
+
+/* 日期数字等宽，列表卡片换行时不抖动 */
+.article-meta time,
+.article-footer time,
+.article-time {
+    font-variant-numeric: tabular-nums;
+}

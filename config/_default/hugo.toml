@@ -35,6 +35,11 @@ timeZone = "Asia/Shanghai"
     home = ["HTML", "RSS"]
     section = ["HTML", "RSS"]
 
+# 用 git 提交时间当 .Lastmod（front matter 里手写 lastmod 优先）
+# 作用：文章改过之后页面出现「最后更新」、RSS/sitemap 的 lastmod 变准
+# Cloudflare Pages 若是浅克隆拿不到历史，Hugo 会回退到 date，不会构建失败
+enableGitInfo = true
+
 # 构建统计（Hugo 用于 purge 未引用资源）
 [build]
     writeStats = true
