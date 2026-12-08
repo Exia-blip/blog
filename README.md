@@ -330,6 +330,55 @@ Stack v4 只有左侧边栏（没有传统 header）。四个键全在 `params.s
 
 侧栏的社交图标和主菜单不在这里配，走 `config/_default/menu.toml` 加页面 front matter，见上面「菜单」一节。
 
+## 小工具
+
+右侧栏由 `params.widgets` 控制，两个作用域：`homepage`（首页列表）和 `page`（文章页）。数组顺序就是显示顺序。`type` 必须是主题 `_partials/widget/<type>.html` 里存在的名字，写错不会报错，只会 `warnf` 后整块跳过——看不到 widget 时先查这里。
+
+| type | 参数 | 本站 | 依赖 |
+| --- | --- | --- | --- |
+| `search` | — | 首页 | `content/page/search/index.md` 写 `layout: "search"` |
+| `archives` | `limit`（默认 10） | 首页，`limit = 5` | `content/page/archives/index.md` 写 `layout: "archives"` |
+| `categories` | `limit`（默认 10） | 首页，`limit = 10` | — |
+| `tag-cloud` | `limit`（默认 10） | 首页，`limit = 10` | — |
+| `toc` | — | 文章页 | `params.article.toc = true` + 文章有标题层级 |
+| `taxonomy` | `taxonomy`（必填）、`limit`、`icon`、`showLink`、`title` | 未启用 | 自定义 taxonomy 需先在 `hugo.toml` 里定义 |
+
+当前配置：
+
+```toml
+[params.widgets]
+    homepage = [
+        { type = "search" },
+        { type = "archives", params = { limit = 5 } },
+        { type = "categories", params = { limit = 10 } },
+        { type = "tag-cloud", params = { limit = 10 } },
+    ]
+    page = [{ type = "toc" }]
+```
+
+### taxonomy：文档新增的通用 widget
+
+官方文档说它可以替代 `categories` 和 `tag-cloud`，差别是**标题带图标、且可点进 taxonomy 汇总页**（`showLink` 默认 `true`）：
+
+```toml
+homepage = [
+    { type = "search" },
+    { type = "archives", params = { limit = 5 } },
+    { type = "taxonomy", params = { taxonomy = "categories", title = "分类", icon = "categories", limit = 10 } },
+    { type = "taxonomy", params = { taxonomy = "tags", title = "标签云", icon = "tag", limit = 10 } },
+]
+```
+
+本站保留原来的 `categories` / `tag-cloud`：两者视觉等价，且 `taxonomy` 的 `title` 没有默认值，配置多一项、升级时多一处要盯。要用上面的写法直接替换这两行即可，不用改模板。
+
+### 三个容易踩的
+
+1. **`search` / `archives` 少了对应页面会静默消失**。模板用 `where .Site.Pages "Layout" "==" "search"` 找页面，找不到只 `warnf`；两个页面本站都在 `content/page/`，别删。
+2. **`taxonomy.title` 必填**。模板写的是 `{{ .Params.title }}`，没有 `default`，不填就是空标题。`icon` 则有默认值（取 taxonomy 名，如 `categories` → 主题 `assets/icons/categories.svg`）；站点 `assets/icons/` 里的同名文件优先。
+3. **`toc` 不是配了就一定出现**。模板先判断 `.Scratch.Get "TOCEnabled"`，由 `params.article.toc` 和文章标题层级共同决定；没有二级标题的文章整块不渲染。
+
+标题文案走 i18n：主题 `zh.toml` 提供 `widget.archives/tagCloud/categoriesCloud`，本站只覆盖了 `widget.archives.more = "查看全部"`（主题默认「更多」）。要改别的标题，往 `i18n/zh.toml` 的 `[widget]` 下加键即可。
+
 ## 页眉 / 页脚
 
 Stack 没有独立 header 组件——「页眉」就是左侧边栏（`params.sidebar` 控制头像 / 标题 / 副标题 / 紧凑模式）。
