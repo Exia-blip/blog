@@ -81,10 +81,19 @@
         rss = "2006年1月2日 15:04"
         sitemap = "2006年1月2日 15:04"
 
+    # -----------------------------------------------------------------------
+    # 左侧边栏（Stack 只有 left sidebar，没有传统 header）
+    # compact  = 收紧侧栏排版，默认 false
+    # avatar   = 本地文件放 assets/（当前 assets/img/avatar.png，512x512）
+    #            也可直接填完整 URL；主题会按资源管道处理尺寸与缓存
+    # emoji    = 头像右下角的小圆标（文档写 "above the avatar"，实际是右下角）
+    #            留空则完全不渲染这个圆标
+    # subtitle = 站点名下方那行小字
+    # -----------------------------------------------------------------------
     [params.sidebar]
         compact = false
         avatar = "img/avatar.png"
-        emoji = ""
+        emoji = "⚡"
         subtitle = "记录、拆解、复现。"
 
     [params.article]

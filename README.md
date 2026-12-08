@@ -206,6 +206,25 @@ menu:
 
 <time datetime>`、opengraph `article:published_time` 不受 `dateFormat` 影响；归档页年份由 `GroupByDate "2006"` 决定。
 
+## 侧边栏
+
+Stack v4 只有左侧边栏（没有传统 header）。四个键全在 `params.sidebar`：
+
+| 键 | 默认 | 当前 | 说明 |
+| --- | --- | --- | --- |
+| `compact` | `false` | `false` | 收紧侧栏排版，跟主容器的宽窄无关 |
+| `avatar` | `img/avatar.png` | `img/avatar.png` | 本地文件放 `assets/`（当前 `assets/img/avatar.png`，512×512）；也能填完整 URL |
+| `emoji` | 空 | `⚡` | 头像右下角的小圆标，留空则整个不渲染 |
+| `subtitle` | 空 | `记录、拆解、复现。` | 站点名下方那行小字 |
+
+三个容易踩的点：
+
+1. **avatar 必须放 `assets/`，不是 `static/`。** 模板走 `helper/image` 资源管道读图片宽高，放 `static/` 能显示但拿不到尺寸属性；填 URL 也行。
+2. **文档说 emoji "displayed above the avatar"，实际是右下角**——`sidebar.scss` 里 `.emoji` 是 `position:absolute; bottom:0; right:0` 的小圆标。
+3. **`sidebar.compact` 跟 `baseof.html` 里的 `extended/compact` 不是一回事。** 后者看 `params.widgets` 有没有内容，自动决定主容器宽度；前者只控制侧栏自身的疏密。
+
+侧栏的社交图标和主菜单不在这里配，走 `config/_default/menu.toml` 加页面 front matter，见上面「菜单」一节。
+
 ## 页眉 / 页脚
 
 Stack 没有独立 header 组件——「页眉」就是左侧边栏（`params.sidebar` 控制头像 / 标题 / 副标题 / 紧凑模式）。可插代码的位置一共四个：
