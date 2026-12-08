@@ -266,17 +266,50 @@ static/katex/
 
 ## 评论
 
-官方这节只有 `enabled` 和 `provider` 两键，provider 支持 13 种（Cactus / Comentario / Cusdis / Disqus / DisqusJS / Giscus / Gitalk / Remark42 / Twikoo / utterances / Vssue / Waline 等），各自的选项放 `[params.comments.<provider>]`。
+从 giscus 换成 **Waline 自托管**：服务端跑在 Cloudflare Workers，数据存 D1，客户端和表情全本地化。
 
-本站选 Giscus，`enabled = false` 保持关闭——它要求公开仓库 + Discussions + giscus.app 生成的 `repoID` / `categoryID`，这几个值瞎填只会得到空白组件。要开：
+| 项 | 值 |
+| --- | --- |
+| 服务端 | `comments/`（官方 cloudflare-starter + `@waline/worker`） |
+| Worker | <https://exia-waline.meitu.workers.dev> |
+| 管理后台 | <https://exia-waline.meitu.workers.dev/ui/>（首次访问注册第一个管理员） |
+| D1 | `exia-waline`，ID `8ed245f5-a4d2-4dd6-9aa9-005652178646`，APAC |
+| 客户端 | `static/waline/`（v2 client + weibo/tieba 表情），896 KB |
 
-1. 去 <https://giscus.app> 按仓库生成配置
-2. 填 `repo` / `repoID` / `category` / `categoryID` 四个空值
-3. `enabled` 改 `true`
+配置（`config/_default/params.toml`）：
 
-主题模板实际读的键比文档全：`strict`、`lightTheme` / `darkTheme`（跟随站点配色切换）、`loading` 都要给值。原来配的 `theme = "preferred_color_scheme"` 模板不认，已删除。单篇可用 front matter `comments = false` 关掉（`layouts/single.html` 判断）。
+```toml
+[params.comments]
+    enabled = true
+    provider = "waline"
 
-评论必然是第三方服务，跟上面 KaTeX 的离线化目标无关——要完全自托管就得换 Waline / Remark42 这类可自建后端的方案，那是另一套部署。
+    [params.comments.waline]
+        serverURL = "https://exia-waline.meitu.workers.dev"
+        lang = "zh-CN"
+        dark = 'html[data-scheme="dark"]'
+        emoji = ["/waline/emojis/weibo"]
+        requiredMeta = ["nick", "mail"]
+        pageSize = 10
+        pageview = false    # PV 已由自建 analytics Worker 统计，不重复
+```
+
+**单篇关闭**：front matter 写 `comments = false`（两篇文章原来写死过 `comments: false`，已删掉，现在默认全开）。
+
+### 离线化的三处改动
+
+1. **客户端外链**：主题模板 `themes/.../comments/provider/waline.html` 写死 `//unpkg.com/@waline/client@v2/...`。站点用同名文件覆盖（`layouts/_partials/comments/provider/waline.html`），改成 `/waline/waline.js` 和 `/waline/waline.css`。
+2. **客户端内部硬编码**：`waline.js` 里藏着默认表情 `//unpkg.com/@waline/emojis@1.1.0/weibo` 和 5 张默认头像 `//unpkg.com/@waline/emojis/tieba/*.png`。这批图片已落到 `static/waline/emojis/`，JS 里 7 处字符串全部改成本地路径。
+3. **主题默认 emoji**：主题 `params.toml` 默认给的是 `https://unpkg.com/@waline/emojis@1.0.1/weibo`。站点显式设 `emoji = ["/waline/emojis/weibo"]` 覆盖。
+
+构建后文章页 `unpkg.com` 出现次数为 0，`/waline/` 下 151 个文件全部本地可达。
+
+### 几个容易踩的点
+
+- **Provider 配置段必须存在**：主题模板是 `{{- with .Site.Params.comments.waline -}}`，没有这一段时 `Waline.init()` 根本不会输出，页面只有一个空容器。
+- **`requiredMeta` 用 `nick` / `mail` / `link`**，主题默认示例写的 `name` / `email` / `url` 是旧版键，v2 客户端不认。
+- **文章级开关优先于站点**：`comments: false` 会让整页跳过评论，配置 `enabled = true` 也救不回来——这轮就踩过，一开始还以为模板没渲染。
+- **`JWT_TOKEN` 是 Worker Secret**，不在仓库里。升级时保留原值，换了所有登录态失效。部署/升级步骤见 `comments/README.md`。
+- **评论本身是动态服务**，跟静态博客的离线化不冲突：HTML/CSS/JS/表情全在本地，只有提交和读取评论时请求自己的 Worker。
 
 ## 侧边栏
 
@@ -419,9 +452,12 @@ i18n/zh.toml      站级文案覆盖（只写要改的键）
 assets/scss/      custom.scss —— 字体 @font-face 与主题变量覆盖
 assets/img/       需要 Hugo 处理的图片（头像走这里）
 static/fonts/     自托管 woff2
+static/katex/     自托管 KaTeX（含 woff2 字体）
+static/waline/    自托管评论客户端 + emoji
 static/           原样拷贝（favicon、_headers）
-layouts/          覆盖主题模板（head/custom.html 埋点、head/custom-font.html preload）
+layouts/          覆盖主题模板（head 埋点、rss/sitemap、footer、waline 本地化）
 analytics/        访问统计 Worker + wrangler.toml
+comments/         Waline 评论 Worker + D1 migration
 scripts/          deploy.sh 部署脚本、gen-assets.mjs 占位图生成
 ```
 

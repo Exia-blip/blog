@@ -8,7 +8,6 @@ tags:
     - Hugo
     - 博客
 image: ""
-comments: false
 ---
 
 这篇文章是为了让站点不是空壳。删掉它，然后写自己的东西。

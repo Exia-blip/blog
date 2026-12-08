@@ -1,0 +1,11 @@
+name = "exia-waline"
+main = "index.js"
+compatibility_date = "2026-09-30"
+account_id = "df3b6232a4668484576cb81486c74660"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "exia-waline"
+database_id = "8ed245f5-a4d2-4dd6-9aa9-005652178646"
+migrations_dir = "migrations"

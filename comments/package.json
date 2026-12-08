@@ -1,0 +1,28 @@
+{
+  "name": "waline-cloudflare-starter",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "deploy": "npm run db:migrate:remote && wrangler deploy",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@waline/worker": "0.1.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "JWT_TOKEN": {
+        "description": "Required. Generate a random signing secret of at least 32 characters. Use a password generator or `openssl rand -hex 32`. Keep this value across deployments."
+      }
+    }
+  }
+}
