@@ -7,6 +7,9 @@
 #   languages.toml 语言与 CJK 处理
 #   markup.toml    Markdown 与代码高亮
 #   related.toml   相关文章算法
+#
+# TOML 坑：顶层键必须写在第一个 [table] 之前，否则会被归进上一个表，
+# 静默失效（enableGitInfo 就踩过：写在 [outputs] 后面等于写在 [outputs] 里）。
 # ---------------------------------------------------------------------------
 baseURL = "https://blog-err.pages.dev/"
 title = "Exia 的博客"
@@ -21,6 +24,12 @@ enableEmoji = true
 summaryLength = 140
 timeZone = "Asia/Shanghai"
 
+# 用 git 提交时间当 .Lastmod（front matter 里手写 lastmod 优先）
+# 作用：文章改过之后页面出现「最后更新」，RSS lastBuildDate / sitemap lastmod 跟着变准
+# 注意：Cloudflare Pages 构建环境不含 .git，线上只能拿到 date；
+#       想线上也有真实 lastmod，就在文章 front matter 里手写。
+enableGitInfo = true
+
 # 分页
 [pagination]
     pagerSize = 6
@@ -34,11 +43,6 @@ timeZone = "Asia/Shanghai"
 [outputs]
     home = ["HTML", "RSS"]
     section = ["HTML", "RSS"]
-
-# 用 git 提交时间当 .Lastmod（front matter 里手写 lastmod 优先）
-# 作用：文章改过之后页面出现「最后更新」、RSS/sitemap 的 lastmod 变准
-# Cloudflare Pages 若是浅克隆拿不到历史，Hugo 会回退到 date，不会构建失败
-enableGitInfo = true
 
 # 构建统计（Hugo 用于 purge 未引用资源）
 [build]
