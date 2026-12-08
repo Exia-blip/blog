@@ -10,6 +10,11 @@ tags:
     - Cloudflare
     - GitHub
 image: ""
+pitfalls:
+    - "中文摘要变成乱码长度 —— 忘开 `hasCJKLanguage = true`，`.Summary` 按英文单词切。"
+    - "子模块没拉下来，构建报 `theme not found` —— 检查 `.gitmodules` 是否提交，主题目录不能是空的。"
+    - "`HUGO_VERSION` 没设，Cloudflare 用了旧版 Hugo，v4 主题要求 `>= 0.157`，直接构建失败。"
+    - "本地能跑线上白屏 —— `baseURL` 写死成了 localhost。也别用 `$CF_PAGES_URL` 覆盖，那会让 canonical 指向当次预览子域。"
 ---
 
 ## 为什么是这个组合
@@ -25,11 +30,11 @@ image: ""
 | 项目 | 值 |
 | --- | --- |
 | Framework preset | Hugo |
-| Build command | `hugo --gc --minify --baseURL $CF_PAGES_URL` |
+| Build command | `hugo --gc --minify` |
 | Build output directory | `public` |
 | 环境变量 | `HUGO_VERSION` = `0.171.2` |
 
-关键一条：`--baseURL $CF_PAGES_URL`。否则 pages.dev 域名下的资源路径会指向生产域名。
+关键一条：**别在构建命令里加 `--baseURL $CF_PAGES_URL`**。那个变量是当次部署的预览地址，写进去会让每次构建的 canonical / og:url 都指向预览子域。`baseURL` 只在 `config/_default/hugo.toml` 里维护一份。
 
 ## 主题用 submodule 还是模块
 
@@ -40,13 +45,6 @@ git submodule add -b v4.0.4 https://github.com/CaiJimmy/hugo-theme-stack.git the
 ```
 
 Cloudflare Pages 构建时会自动 `git submodule update --init --recursive`。
-
-## 踩过的坑
-
-1. **中文摘要变成乱码长度** —— 忘开 `hasCJKLanguage = true`，`.Summary` 按英文单词切。
-2. **子模块没拉下来，构建报 theme not found** —— 检查仓库里 `.gitmodules` 是否提交，主题目录不能是空的。
-3. **`HUGO_VERSION` 没设**，Cloudflare 用了旧版 Hugo，v4 主题要求 `>= 0.157`，直接构建失败。
-4. **本地能跑线上白屏** —— `baseURL` 写死成了 localhost。
 
 ## 更新主题
 

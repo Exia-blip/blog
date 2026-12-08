@@ -1,0 +1,16 @@
+{{- /*
+  文末固定「踩坑记录」块。
+  数据源：文章 front matter 的 pitfalls 数组（字符串，支持行内 Markdown）。
+  在 layouts/_partials/article/article.html 中跟在正文后自动渲染，
+  没有 pitfalls 字段的文章不会输出任何东西。
+*/ -}}
+{{- with .Params.pitfalls -}}
+<section class="article-pitfalls">
+    <h2 class="article-pitfalls-title">{{ T "article.pitfalls" }}</h2>
+    <ol class="article-pitfalls-list">
+        {{- range . }}
+        <li>{{ . | markdownify }}</li>
+        {{- end }}
+    </ol>
+</section>
+{{- end -}}

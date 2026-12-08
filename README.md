@@ -580,6 +580,35 @@ Hugo 构建时用内置管道处理本地图片（page bundle）并生成 `srcse
 2. 改 `config/_default/hugo.toml` 的 `baseURL` 为新域名 → `git push`
 3. 等证书状态变 Active
 
+## 内容结构与写作约定
+
+站点定位是「记录、拆解、复现」三条线，站内结构按这三条对齐：
+
+| 线 | 站内形式 | 入口 |
+| --- | --- | --- |
+| 记录 | 分类 `记录` | `/categories/记录/` |
+| 拆解 | 分类 `拆解` | `/categories/拆解/` |
+| 复现 | 标签 `复现` | `/tags/复现/` |
+
+分类 / 标签的 landing 页在 `content/categories/<名称>/_index.md` 和 `content/tags/<名称>/_index.md`，只放 title + description，正文靠模板生成。
+
+**每篇技术文末尾固定「踩坑记录」**，靠 front matter 的 `pitfalls` 数组自动渲染，不用手写章节：
+
+```yaml
+pitfalls:
+    - "TOML 顶层键必须写在第一个 `[table]` 之前，否则静默失效。"
+    - "支持行内 `Markdown` 和[链接](https://example.com)。"
+```
+
+渲染模板 `layouts/_partials/article/components/pitfalls.html` 由 `layouts/_partials/article/article.html` 自动插入正文之后；没写 `pitfalls` 的文章不输出任何东西。样式在 `assets/scss/custom.scss` 的 `.article-pitfalls`，标题走 i18n 键 `article.pitfalls`。`archetypes/post.md` 已带空数组。
+
+新增文章：
+
+```bash
+hugo new content post/<slug>/index.md
+# 改 draft: true → false，填 categories / tags / pitfalls
+```
+
 ## 目录说明
 
 ```text

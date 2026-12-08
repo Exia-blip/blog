@@ -18,16 +18,20 @@ menu:
 
 这里是个人博客，用来存放三类东西：
 
-1. **拆解** —— 逆向分析、二进制、协议、固件，把黑盒拆开看里面是什么。
-2. **复现** —— 读到的好东西自己跑一遍，记下踩过的坑。
-3. **折腾** —— 硬件、系统、工具链，能自己动手就不买。
+1. **记录** —— 折腾过程、踩坑复盘、工具测评，写完下次不用重踩。
+2. **拆解** —— 逆向分析、二进制、协议、固件，把黑盒拆开看里面是什么。
+3. **复现** —— 读到的好东西自己跑一遍，配上可运行代码和真实结果。
+
+折腾是这三件事的常态。想直接按线看，点侧栏的[拆解分类](/categories/拆解/)和[复现标签](/tags/复现/)。
 
 ## 这套博客
 
-- 静态站点生成：[Hugo](https://gohugo.io/) `v0.157+`
-- 主题：[Hugo Theme Stack](https://github.com/CaiJimmy/hugo-theme-stack) `v4`
+- 静态站点生成：[Hugo](https://gohugo.io/) `v0.171.2`
+- 主题：[Hugo Theme Stack](https://github.com/CaiJimmy/hugo-theme-stack) `v4.0.4`
 - 托管：GitHub 存源码，Cloudflare Pages 全球 CDN 构建分发
-- 评论：按需开启（giscus），默认关闭
+- 评论：[Waline](/p/stack-theme-custom/) 自托管，Cloudflare Workers + D1
+- 统计：自建 Worker + KV，遵循 Cookie 同意
+- 字体 / KaTeX / 评论客户端：全部自托管，页面零外部请求
 
 ## 联系方式
 
