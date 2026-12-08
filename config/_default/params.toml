@@ -67,7 +67,7 @@
     #   2006 = 年    01 = 月   02 = 日   15:04 = 24 小时制时分   MST = 时区
     # 改错会输出字面量（如写成 "YYYY-MM-DD" 就直接显示 YYYY-MM-DD）
     # 只影响人类可读文本：列表卡片、文章页发布日期、文章页「最后更新」
-    # RSS / opengraph / sitemap / <time datetime> 走各自的机器格式，不读这里
+    # RSS / sitemap 另有 dateFormat.rss / sitemap 两键；opengraph 与 <time datetime> 走模板硬编码 RFC3339
     # -----------------------------------------------------------------------
     [params.dateFormat]
         # 默认 "Jan 02, 2006"
@@ -167,9 +167,16 @@
         [params.imageProcessing.thumbnail]
             enabled = true
 
-    [params.opengraph.twitter]
-        site = ""
-        card = "summary_large_image"
+    # -----------------------------------------------------------------------
+    # 开放图谱 —— 文档只有 twitter.site / twitter.card 两键
+    # image 是本站扩展：页面 front matter image 为空时的社交预览图回退
+    # -----------------------------------------------------------------------
+    [params.opengraph]
+        image = "/img/og-cover.png"
+
+        [params.opengraph.twitter]
+            site = ""                    # 无 X 账号就留空，填了会输出 twitter:site / creator
+            card = "summary_large_image" # 仅当有 image 时模板才输出 twitter:card
 
     [params.cookies]
         enabled = false
@@ -178,8 +185,6 @@
             analytics = true
             functional = true
 
-    # 评论：默认关闭，需要时改成 true 并填 giscus 参数
-    # -----------------------------------------------------------------------
     # 评论 —— Waline 自托管（Cloudflare Workers + D1）
     # 服务端在 comments/，Worker: https://exia-waline.meitu.workers.dev
     # 客户端 + emoji 全本地化在 static/waline/，页面零外部请求

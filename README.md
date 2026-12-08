@@ -311,6 +311,45 @@ static/katex/
 - **`JWT_TOKEN` 是 Worker Secret**，不在仓库里。升级时保留原值，换了所有登录态失效。部署/升级步骤见 `comments/README.md`。
 - **评论本身是动态服务**，跟静态博客的离线化不冲突：HTML/CSS/JS/表情全在本地，只有提交和读取评论时请求自己的 Worker。
 
+## 开放图谱
+
+官方文档这节只有两个键：
+
+```toml
+[params.opengraph.twitter]
+    site = ""                    # X 账号名，不带 @；留空则不输出 twitter:site / creator
+    card = "summary_large_image" # 另有 summary
+```
+
+**`card` 只在有图片时才输出**。主题 `twitter.html` 把 `twitter:card` 和 `twitter:image` 放在 `if $image` 里；本站文章 front matter 的 `image` 全是空字符串，所以原版配置下这两个标签一个都没有，社交平台分享出来纯文字。
+
+### 本站扩展：站点级默认图
+
+主题 `helper/image` 只读页面 front matter 的 `image`，没有站点级回退。本站加了一个键并覆盖两个 provider 模板：
+
+```toml
+[params.opengraph]
+    image = "/img/og-cover.png"   # 页面 front matter image 为空时的回退
+```
+
+| 文件 | 改动 |
+| --- | --- |
+| `layouts/_partials/head/opengraph/provider/base.html` | `og:image` 用 `default .Site.Params.opengraph.image .Params.image`；顺手修掉主题 `og:updated_time` 格式串前后各带一个空格的 bug |
+| `layouts/_partials/head/opengraph/provider/twitter.html` | 同上回退，`twitter:card` / `twitter:image` 因此能正常输出 |
+
+**优先级**：文章 front matter `image` > `params.opengraph.image`。要给某篇换封面，在 front matter 写 `image = "xxx.png"` 即可（本地文件放 `assets/`，或填完整 URL）。
+
+`static/img/og-cover.png` 是 1200×630、82 KB 的深色封面。`og:image` 走 `absURL` 生成绝对地址，所以 `hugo.toml` 的 `baseURL` 必须是对的——本地预览时会看到 `localhost:1313/...`，线上才是 `https://blog-err.pages.dev/...`。
+
+重生成封面（sharp 从 `comments/node_modules` 借，美化时改 SVG 里的文字和颜色）：
+
+```sh
+cd blog
+node -e "const sharp=require('./comments/node_modules/sharp');const svg=\`<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630'><rect width='1200' height='630' fill='#0f172a'/><text x='80' y='300' font-family='Microsoft YaHei' font-size='82' font-weight='700' fill='#f8fafc'>Exia 的博客</text></svg>\`;sharp(Buffer.from(svg)).png().toFile('static/img/og-cover.png')"
+```
+
+`article:published_time` / `article:modified_time` / `og:updated_time` 由模板硬编码 RFC3339，不受 `dateFormat` 影响（跟 RSS / sitemap 那两个键是两回事）。
+
 ## 侧边栏
 
 Stack v4 只有左侧边栏（没有传统 header）。四个键全在 `params.sidebar`：
