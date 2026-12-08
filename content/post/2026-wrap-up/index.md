@@ -4,9 +4,6 @@ description: "开站两个月，把一套博客从空壳折腾到自托管统计
 date: 2026-12-08T09:50:00+08:00
 categories:
     - 记录
-tags:
-    - 博客
-    - 年度总结
 image: ""
 pitfalls:
     - "一开始把主题 clone 进仓库而不是用 submodule，升级时只能手动合并。换成 gitlink 之后升级变成一条命令。"

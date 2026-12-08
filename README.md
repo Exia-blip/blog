@@ -588,9 +588,11 @@ Hugo 构建时用内置管道处理本地图片（page bundle）并生成 `srcse
 | --- | --- | --- |
 | 记录 | 分类 `记录` | `/categories/记录/` |
 | 拆解 | 分类 `拆解` | `/categories/拆解/` |
-| 复现 | 标签 `复现` | `/tags/复现/` |
+| 复现 | 分类 `复现` | `/categories/复现/` |
 
 分类 / 标签的 landing 页在 `content/categories/<名称>/_index.md` 和 `content/tags/<名称>/_index.md`，只放 title + description，正文靠模板生成。
+
+**标签只放技术关键词**（Hugo / DNS / Cloudflare / 一致性哈希 …），「记录 / 复盘 / 年度总结 / 主题定制」这类泛词走分类，不占标签位。文章 `date` 按发布节奏排布，别全挤在同一天——归档页按年月分组，RSS 也按 `date` 排序。
 
 **每篇技术文末尾固定「踩坑记录」**，靠 front matter 的 `pitfalls` 数组自动渲染，不用手写章节：
 

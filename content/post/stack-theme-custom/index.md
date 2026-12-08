@@ -1,13 +1,12 @@
 ---
 title: "Stack 主题改造：把默认卡片流改成我想要的样"
 description: "不改主题源码，用 Hugo 的覆盖机制把头像、字体、页脚、OG 和 GDPR 全部换成自己的。"
-date: 2026-12-08T09:00:00+08:00
+date: 2026-12-03T21:00:00+08:00
 categories:
     - 折腾
 tags:
     - Hugo
     - Stack
-    - 主题定制
 image: ""
 pitfalls:
     - "把覆盖模板放进主题的 `layouts/` 里，主题一升级全部被冲掉。站点覆盖必须放**站点根目录**的 `layouts/`，路径与主题内完全一致。"

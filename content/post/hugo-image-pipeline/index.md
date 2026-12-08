@@ -1,7 +1,7 @@
 ---
 title: "Hugo 图片处理实战：WebP + srcset + 懒加载"
 description: "把一张图变成响应式 srcset，顺带搞清楚 page bundle 和 assets 的分工。"
-date: 2026-12-08T09:20:00+08:00
+date: 2026-12-04T20:00:00+08:00
 categories:
     - 折腾
 tags:
