@@ -150,10 +150,27 @@
         ]
         page = [{ type = "toc" }]   # 还需 article.toc = true 且文章有标题层级
 
+    # -----------------------------------------------------------------------
+    # 配色方案 —— https://stack.cai.im/config/color-scheme
+    # toggle  : 侧栏底部显示明暗切换按钮；false 时锁死为 default
+    # default : light | dark | auto；auto 跟随系统 prefers-color-scheme
+    #           只在首次访问（localStorage 无 StackColorScheme 键）时生效，
+    #           用户手动切换后以 localStorage 为准
+    # -----------------------------------------------------------------------
     [params.colorScheme]
         toggle = true
         default = "auto"
 
+    # -----------------------------------------------------------------------
+    # 图像处理 —— https://stack.cai.im/config/image-processing
+    # Stack 走 Hugo 内置管道处理本地图片（page bundle），构建时生成响应式尺寸。
+    # autoOrient        : 按 EXIF 自动旋转，默认 false
+    # content.enabled   : 正文图片生成 srcset，默认 true
+    # content.widths    : srcset 宽度档位，默认 [800, 1600, 2400]
+    # thumbnail.enabled : 封面缩略图 / OG 图处理，默认 true
+    # external.timeout  : 文档未列，主题 helper/image.html 抓远程图片时用，默认 5s
+    # 图片多时构建会明显变慢：把 content.enabled / thumbnail.enabled 改 false 即可停掉
+    # -----------------------------------------------------------------------
     [params.imageProcessing]
         autoOrient = false
 
@@ -178,8 +195,19 @@
             site = ""                    # 无 X 账号就留空，填了会输出 twitter:site / creator
             card = "summary_large_image" # 仅当有 image 时模板才输出 twitter:card
 
+    # -----------------------------------------------------------------------
+    # GDPR / Cookie 同意 —— https://stack.cai.im/config/cookies
+    # enabled      : true 时新访客弹同意横幅；结果存 cookie_consent（365 天）
+    # showSettings : 横幅上显示「管理偏好设置」，可分项勾选
+    # categories   : 声明本站实际使用的类别，才会出现在设置面板里
+    # 联动：
+    #   · analytics  —— 自建统计在 layouts/_partials/head/custom.html 等同意后才上报
+    #   · functional —— 主题 comments/include.html 等同意后才挂载 Waline
+    # 关闭：enabled = false（横幅与 consent 脚本消失，统计恢复直接上报）
+    # -----------------------------------------------------------------------
     [params.cookies]
-        enabled = false
+        enabled = true
+        showSettings = true
 
         [params.cookies.categories]
             analytics = true

@@ -499,13 +499,63 @@ Stack 没有独立 header 组件——「页眉」就是左侧边栏（`params.s
 | 接口 | `GET /stats?days=30` 返回 JSON |
 | KV | `blog-analytics` · `c023975c08a74159ad9e419963bfd814` |
 
-埋点在 `layouts/_partials/head/custom.html`：`navigator.sendBeacon` 上报 `{p: pathname, r: referrer.hostname}`，用 `text/plain` 避免 CORS 预检；localhost 与 DNT 不报。关掉：`params.toml` → `[params.analytics] enabled = false`。
+埋点在 `layouts/_partials/head/custom.html`：`navigator.sendBeacon` 上报 `{p: pathname, r: referrer.hostname}`，用 `text/plain` 避免 CORS 预检；localhost 与 DNT 不报。GDPR 开启后埋点会等 `analytics` 类同意才发出（见下节）。关掉：`params.toml` → `[params.analytics] enabled = false`。
 
 重新部署 Worker：
 
 ```bash
 cd analytics && wrangler deploy
 ```
+
+## 配色方案 / 图像处理 / GDPR
+
+三节按官方文档对齐，配置全部集中在 `config/_default/params.toml`。
+
+### 配色方案（`/config/color-scheme`）
+
+```toml
+[params.colorScheme]
+    toggle = true      # 侧栏底部显示明暗切换按钮
+    default = "auto"   # light | dark | auto，auto 跟随系统
+```
+
+`default` 只在首次访问或 `toggle = false` 时生效；用户手动切过之后以 localStorage 的 `StackColorScheme` 为准。
+
+### 图像处理（`/config/image-processing`）
+
+```toml
+[params.imageProcessing]
+    autoOrient = false
+    [params.imageProcessing.content]
+        enabled = true
+        widths = [800, 1600, 2400]
+    [params.imageProcessing.thumbnail]
+        enabled = true
+```
+
+Hugo 构建时用内置管道处理本地图片（page bundle）并生成 `srcset`。当前文章没有本地插图，所以产物里看不到 `srcset`，配置本身已生效。图片多了构建会变慢，把两个 `enabled` 改成 `false` 即可停掉。`external.timeout = "5s"` 是主题抓远程图片用的，文档未列。
+
+### GDPR / Cookie 同意（`/config/cookies`）
+
+```toml
+[params.cookies]
+    enabled = true          # 新访客弹同意横幅
+    showSettings = true     # 显示「管理偏好设置」，可分项勾选
+    [params.cookies.categories]
+        analytics = true
+        functional = true
+```
+
+选择结果存 `cookie_consent` cookie（365 天）。两级联动：
+
+| 类别 | 门控对象 | 实现位置 |
+| --- | --- | --- |
+| `analytics` | 自建访问统计 | `layouts/_partials/head/custom.html` 监听 `onCookieConsentChange`，同意后才发 `sendBeacon` |
+| `functional` | Waline 评论 | 主题 `comments/include.html` 把评论区塞进 `<template>`，`commentsConsent.ts` 在同意后挂载 |
+
+主题自带的 `cookies/analytics.html` 只管 Google Analytics，本站没用 GA，所以自建埋点必须自己接事件——这是唯一需要维护的覆盖点。中文文案在 `i18n/zh.toml` 的 `[cookies]` 段（主题自带中文，这里改成贴合本站实际用途的说法）。
+
+**关闭横幅**：`enabled = false`。consent 脚本和评论占位会一起消失，统计恢复直接上报。
 
 ## Cloudflare Pages 构建设置
 

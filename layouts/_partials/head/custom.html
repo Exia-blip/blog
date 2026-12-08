@@ -1,6 +1,8 @@
 {{- /*
   head/custom.html —— 主题无内容的预留钩子，站点级覆盖
   目前只做一件事：访问统计上报（自建 Worker，见 analytics/）
+  GDPR：cookies.enabled = true 时，等 analytics 类同意后才POST；
+        主题的 cookies/analytics.html 只管 GA，自建埋点必须自己接事件
   关闭：config/_default/params.toml -> params.analytics.enabled = false
 */ -}}
 {{- with .Site.Params.analytics }}
@@ -8,6 +10,7 @@
 <script>
 (function () {
     var endpoint = {{ .endpoint | default "" | jsonify | safeJS }};
+    var cookiesEnabled = {{ site.Params.cookies.enabled | default false | jsonify | safeJS }};
     if (!endpoint) return;
 
     // 本地预览、隐私模式（DNT）不上报
@@ -17,28 +20,45 @@
     var path = location.pathname;
     if (path.indexOf('/admin') === 0) return;
 
-    var ref = '';
-    try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+    var sent = false;
+    function send() {
+        if (sent) return;
+        sent = true;
 
-    var body = JSON.stringify({ p: path, r: ref });
+        var ref = '';
+        try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
 
-    // text/plain 是 CORS 安全类型，不会触发预检，beacon 才能发出去
-    try {
-        if (navigator.sendBeacon) {
-            if (navigator.sendBeacon(endpoint, new Blob([body], { type: 'text/plain' }))) return;
-        }
-    } catch (e) {}
+        var body = JSON.stringify({ p: path, r: ref });
 
-    try {
-        fetch(endpoint, {
-            method: 'POST',
-            body: body,
-            headers: { 'Content-Type': 'text/plain' },
-            keepalive: true,
-            mode: 'cors',
-            credentials: 'omit',
+        // text/plain 是 CORS 安全类型，不会触发预检，beacon 才能发出去
+        try {
+            if (navigator.sendBeacon) {
+                if (navigator.sendBeacon(endpoint, new Blob([body], { type: 'text/plain' }))) return;
+            }
+        } catch (e) {}
+
+        try {
+            fetch(endpoint, {
+                method: 'POST',
+                body: body,
+                headers: { 'Content-Type': 'text/plain' },
+                keepalive: true,
+                mode: 'cors',
+                credentials: 'omit',
+            });
+        } catch (e) {}
+    }
+
+    // consent 脚本在 </body> 前 defer 加载，这里的监听器先注册，能接住它初始化时派发的事件
+    if (cookiesEnabled) {
+        window.addEventListener('onCookieConsentChange', function (e) {
+            if (e.detail && e.detail.analytics) send();
         });
-    } catch (e) {}
+        // 兼容 consent 已先行初始化的场景（例如脚本被改成同步加载）
+        if (window.cookieConsent && window.cookieConsent.hasConsent('analytics')) send();
+    } else {
+        send();
+    }
 })();
 </script>
 {{- end }}

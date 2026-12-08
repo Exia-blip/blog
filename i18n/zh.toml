@@ -26,6 +26,31 @@
     [widget.archives]
         more = "查看全部"
 
+# Cookie 同意横幅：主题已有中文，这里改成贴合本站实际用途的说法
+[cookies]
+    title = "Cookie 同意"
+    text = "本站用 Cookie 保存你的偏好：分析类用于自建访问统计，功能类用于评论区登录状态。可以全部接受、全部拒绝，或逐项选择。"
+    acceptAll = "全部接受"
+    deny = "仅必要"
+    managePreferences = "管理偏好"
+    settingsTitle = "Cookie 偏好设置"
+    savePreferences = "保存设置"
+    cancel = "取消"
+    footerLink = "Cookie 设置"
+    commentsDisabled = "接受功能性 Cookie 后即可显示评论区。"
+
+    [cookies.necessary]
+        title = "必要"
+        text = "保存你本次的 Cookie 选择，无法关闭。"
+
+    [cookies.analytics]
+        title = "分析"
+        text = "自建访问统计，只记录页面路径与来源域名，不跨站追踪。"
+
+    [cookies.functional]
+        title = "功能性"
+        text = "用于 Waline 评论区的登录状态与界面偏好。"
+
 [pagination]
     jumpToPage = "跳到第"
     jump = "跳转"
