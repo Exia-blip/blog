@@ -173,18 +173,29 @@
             functional = true
 
     # 评论：默认关闭，需要时改成 true 并填 giscus 参数
+    # -----------------------------------------------------------------------
+    # 评论 —— 文档支持 13 种 provider，各走自己的 [params.comments.<provider>]
+    # 当前保持关闭：giscus 需要真实 repo / repoID / categoryID，去 giscus.app
+    # 按仓库生成后填进下面四个空值，再把 enabled 改 true 即可。
+    # 单篇可用 front matter `comments = false` 关掉（主题在 single.html 里判断）。
+    # -----------------------------------------------------------------------
     [params.comments]
         enabled = false
         provider = "giscus"
 
         [params.comments.giscus]
-            repo = ""
-            repoID = ""
-            category = ""
-            categoryID = ""
+            repo = ""          # 格式 "owner/repo"，需公开仓库 + giscus app
+            repoID = ""        # giscus.app 生成
+            category = ""      # Discussion 分类名，如 "Comments"
+            categoryID = ""    # giscus.app 生成
             mapping = "pathname"
+            strict = "0"
             reactionsEnabled = "1"
             emitMetadata = "0"
             inputPosition = "top"
             lang = "zh-CN"
-            theme = "preferred_color_scheme"
+            # 主题模板读 lightTheme / darkTheme，且随站点配色切换实时 postMessage
+            # 原来写的 `theme = preferred_color_scheme` 模板不认，已删
+            lightTheme = "light"
+            darkTheme = "dark"
+            loading = "lazy"

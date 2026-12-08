@@ -230,9 +230,53 @@ menu:
 
 1. **`toc = true` 不等于目录会出现。** 官方文档专门警告过：还得在 `params.widgets.page` 里有 `{ type = "toc" }`。本站配了，所以文章页右侧能看到目录；首页列表不需要。
 2. **`securityLevel = "strict"` 和 `htmlLabels = true` 互斥。** 文档原文「Set to `loose` to enable HTML labels」。原本这两个值同时设着，等于写了不生效的配置；现已把 `htmlLabels` 改为 `false` 与 strict 对齐。要用 HTML 标签，两个键一起改（`strict`→`loose`、`false`→`true`），代价是 Mermaid 允许图里执行 HTML。
-3. **Mermaid 只在页面真出现 mermaid 代码块时才加载脚本**，不是每篇都拉。KaTeX 相反——`math = true` 时前端从 CDN 加载样式和脚本（jsdelivr），想完全离线化得自己托管 KaTeX 资源。
+3. **Mermaid 只在页面真出现 mermaid 代码块时才加载脚本**，不是每篇都拉。KaTeX 已自托管（`static/katex/`），`math = true` 时也不发外部请求，详见下面「KaTeX 自托管」。
 
 alertIcon 五个键改 emoji 即时生效，不需要改模板。
+
+## KaTeX 自托管
+
+`math = true` 时主题走 `partial "helper/external" "KaTeX"`，原本读主题 `themes/hugo-theme-stack/data/external.toml` 里的三个 jsdelivr 链接。现在用站点 `data/external.toml` **整个文件覆盖**（Hugo 同名 data 文件是文件级替换，不是按键合并，所以复制了全文再只改 KaTeX 段）：
+
+```toml
+KaTeX = [
+    { src = "/katex/katex.min.css", type = "style" },
+    { src = "/katex/katex.min.js", type = "script", defer = true },
+    { src = "/katex/contrib/auto-render.min.js", type = "script", defer = true },
+]
+```
+
+资源在 `static/katex/`：
+
+```
+static/katex/
+├── katex.min.css          21 KB（已删掉 woff / ttf 的 url fallback）
+├── katex.min.js          277 KB
+├── contrib/
+│   └── auto-render.min.js 3.4 KB
+├── fonts/                 20 个 woff2，296 KB
+└── LICENSE
+```
+
+共 612 KB。CSS 原文的 `@font-face` 每个字体有 woff2 / woff / ttf 三层 `src`，只保留 woff2 再删掉另外两层引用——不然浏览器虽不会请求，CSS 里仍挂着本地不存在的文件。
+
+**踩坑**：`auto-render.min.js` 必须放 `static/katex/contrib/`，不是 `static/katex/`。放错时 CSS 和主 JS 都 200，只有 auto-render 404，页面直接显示原始 `$...$` 文本而不渲染。验证：`curl -o /dev/null -w '%{http_code}' http://localhost:1313/katex/contrib/auto-render.min.js` 必须是 200。
+
+升级 KaTeX：从 npm 取新版本 `dist/`，替换三个文件 + `fonts/*.woff2`，再按上面规则精简 CSS 的字体引用；模板不用动。
+
+## 评论
+
+官方这节只有 `enabled` 和 `provider` 两键，provider 支持 13 种（Cactus / Comentario / Cusdis / Disqus / DisqusJS / Giscus / Gitalk / Remark42 / Twikoo / utterances / Vssue / Waline 等），各自的选项放 `[params.comments.<provider>]`。
+
+本站选 Giscus，`enabled = false` 保持关闭——它要求公开仓库 + Discussions + giscus.app 生成的 `repoID` / `categoryID`，这几个值瞎填只会得到空白组件。要开：
+
+1. 去 <https://giscus.app> 按仓库生成配置
+2. 填 `repo` / `repoID` / `category` / `categoryID` 四个空值
+3. `enabled` 改 `true`
+
+主题模板实际读的键比文档全：`strict`、`lightTheme` / `darkTheme`（跟随站点配色切换）、`loading` 都要给值。原来配的 `theme = "preferred_color_scheme"` 模板不认，已删除。单篇可用 front matter `comments = false` 关掉（`layouts/single.html` 判断）。
+
+评论必然是第三方服务，跟上面 KaTeX 的离线化目标无关——要完全自托管就得换 Waline / Remark42 这类可自建后端的方案，那是另一套部署。
 
 ## 侧边栏
 
