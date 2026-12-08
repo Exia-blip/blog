@@ -19,7 +19,7 @@ pitfalls:
 
 ![排序可视化示意](/img/sort-visualizer.svg)
 
-**[打开可运行 demo](/demo/sort-visualizer.html)**
+**[打开可运行 demo](/demo/sort-visualizer)**
 
 ## 实测数据
 

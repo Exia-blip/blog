@@ -19,7 +19,7 @@ pitfalls:
 
 ![纯 CSS 粒子效果示意](/img/css-particles.svg)
 
-**[打开可运行 demo](/demo/css-particles.html)**
+**[打开可运行 demo](/demo/css-particles)**
 
 ## 分工
 
