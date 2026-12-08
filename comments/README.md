@@ -32,8 +32,32 @@ npx wrangler deploy
 
 ## 升级
 
+### 先分清升级提示说的是哪个包
+
+Waline 服务端在 1.43.0 拆出了框架无关的 `@waline/core`，各部署方式包一层：
+
+| 部署方式 | 包名 | 当前 | npm 最新 |
+| --- | --- | --- | --- |
+| **本站：Cloudflare Workers** | `@waline/worker` | `0.1.0` | `0.1.0` |
+| Vercel / Docker / CloudBase | `@waline/vercel` | 未使用 | `1.43.9` |
+| 两者共用 | `@waline/core` | `0.1.0` | `0.1.0` |
+
+FAQ 里「改 `package.json` 里 `@waline/vercel` 版本号」的升级步骤**只适用于 Vercel 部署**。本站 `serverURL` 指向 CF Worker，没有 `@waline/vercel` 这个依赖；看到 `@waline/vercel@x.y.z 已发布` 的提示时，先按上面的表核对，别照着 FAQ 改到不存在的包上。
+
+核对命令（一条输出本地与最新）：
+
 ```sh
 cd comments
+echo "local=$(node -p "require('./node_modules/@waline/worker/package.json').version") latest=$(npm view @waline/worker version)"
+```
+
+`@waline/worker` 与 `@waline/vercel` 都锁 `@waline/core@0.1.0`，所以 vercel 升到 1.43.9 时核心逻辑并没有变化——升级的是 Vercel 自己的适配器（thinkjs / nodemailer / jsdom 等），Worker 这边用不上。
+
+### 真正需要升级时
+
+```sh
+cd comments
+npm ci
 npm install @waline/worker@latest
 # 若上游新增了 migration，把新 SQL 复制到 migrations/ 后执行：
 npx wrangler d1 migrations apply DB --remote
