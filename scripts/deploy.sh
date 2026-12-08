@@ -83,6 +83,8 @@ info "构建通过"
 
 # --- 5. git + GitHub -------------------------------------------------------
 [ -d .git ] || { git init -b main >/dev/null; info "git 已初始化"; }
+cur=$(git branch --show-current)
+if [ "$cur" != "main" ]; then git branch -m "$cur" main; info "分支 $cur -> main"; fi
 git config user.name "$GH_USER"
 git config user.email "${GH_USER}@users.noreply.github.com"
 
