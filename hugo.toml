@@ -2,7 +2,7 @@
 # 站点基础配置
 # ---------------------------------------------------------------------------
 baseURL = "https://blog-err.pages.dev/"
-title = "石井的博客"
+title = "Exia 的博客"
 
 theme = "hugo-theme-stack"
 

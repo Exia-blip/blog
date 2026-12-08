@@ -1,4 +1,4 @@
-# 石井的博客
+# Exia 的博客
 
 Hugo + Stack v4 静态博客，托管在 GitHub + Cloudflare Pages。
 
