@@ -39,7 +39,7 @@ summaryLength = 140
     description = "逆向分析、二进制与协议拆解、Cloudflare 部署和硬件折腾的实操笔记，每篇都自己跑过一遍。"
     mainSections = ["post"]
     rssFullContent = true
-    favicon = "img/favicon.png"
+    favicon = "/img/favicon.png"   # 必须绝对路径，相对路径在 /p/xxx/ 下会 404
     # "default" | "lastmod"
     SortBy = "default"
 
