@@ -9,6 +9,7 @@
 #   -r <name>    仓库名，默认 blog（同时决定默认域名 https://<name>.pages.dev/）
 #   -p           私有仓库
 #   -t <title>   站点标题
+#   -d <domain>  线上域名，默认 <repo>.pages.dev（CF 分配的子域可能带后缀，用它覆盖）
 #   -s           跳过 Cloudflare 步骤
 # ---------------------------------------------------------------------------
 set -euo pipefail
@@ -16,13 +17,15 @@ set -euo pipefail
 REPO="blog"
 VISIBILITY="public"
 TITLE=""
+DOMAIN=""
 SKIP_CF=0
 
-while getopts "r:pt:sh" opt; do
+while getopts "r:pt:d:sh" opt; do
     case $opt in
         r) REPO="$OPTARG" ;;
         p) VISIBILITY="private" ;;
         t) TITLE="$OPTARG" ;;
+        d) DOMAIN="$OPTARG" ;;
         s) SKIP_CF=1 ;;
         h) sed -n '2,14p' "$0"; exit 0 ;;
         *) exit 1 ;;
@@ -62,7 +65,7 @@ fi
 info "GitHub 账号：$GH_USER"
 
 # --- 3. 改配置 -------------------------------------------------------------
-PAGES_URL="https://${REPO}.pages.dev/"
+PAGES_URL="https://${DOMAIN:-${REPO}.pages.dev}/"
 python - "$REPO" "$GH_USER" "$TITLE" "$PAGES_URL" <<'PY'
 import re, sys, pathlib
 repo, user, title, pages_url = sys.argv[1:5]
