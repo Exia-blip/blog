@@ -41,6 +41,9 @@ cd themes/hugo-theme-stack && git fetch --tags && git checkout v4.0.4 && cd ../.
 
 # 代码块静态审计（JS + GLSL，改动代码后跑）
 node scripts/audit-codeblocks.mjs
+
+# 额度体检（构建后跑，看文件数 / 单文件 / 构建次数余量）
+node scripts/check-quota.mjs .
 ```
 
 PowerShell 里如果 hugo 不在 PATH：
@@ -669,14 +672,14 @@ static/           原样拷贝（favicon、_headers）
 layouts/          覆盖主题模板（head 埋点、rss/sitemap、footer、waline 本地化）
 analytics/        访问统计 Worker + wrangler.toml
 comments/         Waline 评论 Worker + D1 migration
-scripts/          deploy.sh 部署脚本、gen-assets.mjs 占位图生成、audit-codeblocks.mjs 代码块审计
+scripts/          deploy.sh 部署脚本、gen-assets.mjs 占位图生成、audit-codeblocks.mjs 代码块审计、check-quota.mjs 额度体检
 ```
 
 ## 代码块审计（2026-12-09）
 
 入口：`node scripts/audit-codeblocks.mjs`。脚本在仓库内，换会话 / 换机器都能直接复跑；传参可指定别的仓库根目录。退出码 0 = 无 FAIL，有 FAIL 时非零。
 
-**基线**：JS 18 块（文章 11 + layouts/static-demo 内联 7）+ GLSL 11 块（文章 7 + demo shader 4）= 29 块。当前结果 `OK=29 WARN=0 INFO=1 FAIL=0`，GLSL **11 块全部过 glslang 真编译**（5 个完整 shader + 6 个补桩片段）。
+**基线**：JS 32 块（文章 21 + layouts/static-demo 内联 11）+ GLSL 11 块（文章 7 + demo shader 4）= 43 块。当前结果 `OK=43 WARN=0 INFO=1 FAIL=0`（另 1 块 `@audit-skip` 标注的反面教材不参与），GLSL **11 块全部过 glslang 真编译**（5 个完整 shader + 6 个补桩片段）。
 
 **校验范围**：
 - JS：`content/` 的 ` ```js ` / ` ```javascript ` 块、`layouts/` 与 `static/demo/` 的内联 `<script>`。走 `node --check`；Hugo 模板占位 `{{ ... }}` 先替成字符串字面量，模拟渲染后产物。
@@ -699,13 +702,20 @@ scripts/          deploy.sh 部署脚本、gen-assets.mjs 占位图生成、audi
 4. 两个 JS 块各自 `const before` 合法、粘贴到同一作用域即重复声明 → 校验脚本逐块跑抓不到，此处靠人工拼接复核。
 5. GLSL 片段 `vec3 c = /* 随时间运动的球心 */;`（2026-12-09 编译级校验抓到）→ 注释占位是伪代码，补成真实球心公式。定性为伪代码，不是"教学简写"。
 
-## 线上验证须知（三个已踩过的坑）
+## 线上验证须知（四个已踩过的坑）
 
-下面三条各踩过一次，再踩就是重复劳动：
+下面四条各踩过一次，再踩就是重复劳动：
 
 1. **沙盒出口可能拦请求**。我们的沙盒里 `curl` 直连 `blog-err.pages.dev` 会拿到 403 + 332 字节响应体，那是出口拦截，不是站点状态。加 `--noproxy '*'` 拿真实状态码；`curl -I` 贴原始响应头（含 `CF-RAY`），不要靠被拦的请求推线上结论。已知正确路径：`/p/webgl-pipeline/` 200；不存在 `/p/webgl-render-pipeline/`（404）。
 2. **Cloudflare 回源会 gzip / Brotli**。`curl` 不加 `--compressed` 时拿到压缩字节，`grep` 关键字会落空并误判「内容没生效」。
 3. **Hugo `--minify` + 代码高亮会把 token 拆进 `<span>`**。产物里 `async function` 中间可能插了标签，直接 `grep` 整词匹配不到。先 `sed 's/<[^>]*>//g'` 去标签再匹配，或改抓短子串。
+4. **去标签会连链接一起删掉**。`minify` 后产物里是 `href=/demo/event-loop` 这种无引号属性，整个 `<a ...>` 标签会被 `sed 's/<[^>]*>//g'` 一并吃掉。验证「页面上有没有这个链接」时不要先去掉标签，直接对原始产物 `grep -o 'demo/[a-z-]*'`。
+
+## 文章 front matter 的日期陷阱
+
+`date` 写成未来时间，Hugo 默认（`buildFuture = false`）**不构建**这个页面——构建输出里 Pages 数量不涨、产物目录没有对应文件夹，但也不报错。症状是「文件明明存在，构建成功，线上就是 404」。
+
+判断方法：`ls public/p/<slug>/` 看有没有产物；有 front matter 但没产物，先查 `date:` 是不是超过当前时间。
 
 ## 待办（自己填）
 
