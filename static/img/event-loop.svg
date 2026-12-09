@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360" role="img" aria-label="浏览器事件循环：任务队列、微任务队列与渲染步骤三者的交接关系">
+  <style>
+    .bg { fill: #0d1117; }
+    .panel { fill: #161b22; stroke: #30363d; stroke-width: 1; }
+    .ttl { fill: #e6edf3; font: 600 15px system-ui, sans-serif; }
+    .sub { fill: #8b949e; font: 12px system-ui, sans-serif; }
+    .h { fill: #8b949e; font: 600 11px ui-monospace, monospace; letter-spacing: .04em; }
+    .lbl { fill: #e6edf3; font: 11px ui-monospace, monospace; }
+    .task { fill: #1f6f8b; stroke: #58c4dc; stroke-width: 1; }
+    .micro { fill: #3d2f13; stroke: #f5a524; stroke-width: 1; }
+    .render { fill: #24312a; stroke: #7ee787; stroke-width: 1; }
+    .arrow { stroke: #58c4dc; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+    .arrow2 { stroke: #f5a524; stroke-width: 1.6; fill: none; marker-end: url(#ah2); }
+    .arrow3 { stroke: #7ee787; stroke-width: 1.6; fill: none; marker-end: url(#ah3); }
+    .note { fill: #f5a524; font: 11px system-ui, sans-serif; }
+    .ok { fill: #7ee787; font: 11px system-ui, sans-serif; }
+    .dim { fill: #6e7681; font: 11px system-ui, sans-serif; }
+  </style>
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 z" fill="#58c4dc"/>
+    </marker>
+    <marker id="ah2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 z" fill="#f5a524"/>
+    </marker>
+    <marker id="ah3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 z" fill="#7ee787"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="800" height="360" rx="10"/>
+  <text class="ttl" x="28" y="34">事件循环：队列是队列，渲染是步骤</text>
+  <text class="sub" x="28" y="54">三者性质不同，rAF 不在任何队列里</text>
+
+  <!-- 任务队列 -->
+  <rect class="panel" x="28" y="76" width="196" height="150" rx="8"/>
+  <text class="h" x="44" y="98">任务队列 / 宏任务</text>
+  <text class="sub" x="44" y="114" style="font-size:10.5px">每轮取一个</text>
+  <rect class="task" x="44" y="126" width="164" height="26" rx="4"/>
+  <text class="lbl" x="56" y="143">setTimeout 回调</text>
+  <rect class="task" x="44" y="158" width="164" height="26" rx="4"/>
+  <text class="lbl" x="56" y="175">click 事件</text>
+  <rect class="task" x="44" y="190" width="164" height="26" rx="4"/>
+  <text class="lbl" x="56" y="207">fetch 响应</text>
+
+  <!-- 微任务队列 -->
+  <rect class="panel" x="252" y="76" width="196" height="150" rx="8"/>
+  <text class="h" x="268" y="98">微任务队列</text>
+  <text class="sub" x="268" y="114" style="font-size:10.5px">同步代码结束后全部清空</text>
+  <rect class="micro" x="268" y="126" width="164" height="26" rx="4"/>
+  <text class="lbl" x="280" y="143">Promise.then</text>
+  <rect class="micro" x="268" y="158" width="164" height="26" rx="4"/>
+  <text class="lbl" x="280" y="175">queueMicrotask</text>
+  <rect class="micro" x="268" y="190" width="164" height="26" rx="4"/>
+  <text class="lbl" x="280" y="207" style="font-size:10px;fill:#f5a524">自旋 → 永不交还</text>
+
+  <!-- 渲染步骤 -->
+  <rect class="panel" x="476" y="76" width="196" height="150" rx="8"/>
+  <text class="h" x="492" y="98">渲染步骤（vsync 驱动）</text>
+  <text class="sub" x="492" y="114" style="font-size:10.5px">不保证每轮都跑</text>
+  <rect class="render" x="492" y="126" width="164" height="26" rx="4"/>
+  <text class="lbl" x="504" y="143">rAF 回调</text>
+  <rect class="render" x="492" y="158" width="164" height="26" rx="4"/>
+  <text class="lbl" x="504" y="175" style="font-size:10.5px">样式 / 布局 / 绘制</text>
+  <rect class="render" x="492" y="190" width="164" height="26" rx="4"/>
+  <text class="lbl" x="504" y="207">合成上屏</text>
+
+  <!-- 交接箭头 -->
+  <path class="arrow" d="M226 151 L246 151"/>
+  <path class="arrow2" d="M450 151 L470 151"/>
+  <text class="note" x="228" y="140" style="font-size:10px">清空</text>
+  <text class="ok" x="452" y="140" style="font-size:10px">可能</text>
+
+  <!-- 回到主循环 -->
+  <path class="arrow3" d="M574 232 L574 268 Q574 282 560 282 L120 282 Q106 282 106 268 L106 232"/>
+  <text class="ok" x="300" y="276" style="font-size:11px">一轮结束 → 取下一个宏任务</text>
+
+  <!-- 底部结论 -->
+  <rect class="panel" x="28" y="300" width="644" height="42" rx="8"/>
+  <text class="lbl" x="44" y="318" style="font-size:11px">实测：rAF 排在两个 setTimeout(0) 之后 60ms</text>
+  <text class="dim" x="44" y="333" style="font-size:10.5px">页面没有视觉变更时，渲染步骤可能整帧跳过，rAF 就一直挂着</text>
+</svg>

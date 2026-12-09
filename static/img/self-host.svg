@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" width="800" height="340" role="img" aria-label="自托管前后请求路径对比：从六个跨域资源变成三个同域资源">
+  <style>
+    .bg { fill: #0d1117; }
+    .panel { fill: #161b22; stroke: #30363d; stroke-width: 1; }
+    .ttl { fill: #e6edf3; font: 600 15px system-ui, sans-serif; }
+    .sub { fill: #8b949e; font: 12px system-ui, sans-serif; }
+    .h { fill: #8b949e; font: 600 11px ui-monospace, monospace; }
+    .node { fill: #1f6f8b; stroke: #58c4dc; stroke-width: 1; }
+    .ext { fill: #3a1d1d; stroke: #ff7b72; stroke-width: 1; }
+    .local { fill: #24312a; stroke: #7ee787; stroke-width: 1; }
+    .lbl { fill: #e6edf3; font: 11px ui-monospace, monospace; }
+    .bad { fill: #ff7b72; font: 11px system-ui, sans-serif; }
+    .good { fill: #7ee787; font: 11px system-ui, sans-serif; }
+    .line { stroke: #ff7b72; stroke-width: 1.3; fill: none; stroke-dasharray: 3 3; }
+    .line2 { stroke: #7ee787; stroke-width: 1.6; fill: none; }
+    .dim { fill: #6e7681; font: 10.5px system-ui, sans-serif; }
+  </style>
+
+  <rect class="bg" width="800" height="340" rx="10"/>
+  <text class="ttl" x="28" y="32">迁移前 vs 迁移后：跨域请求 6 → 3</text>
+  <text class="sub" x="28" y="52">自托管解决的是「可控」，不是「更快」</text>
+
+  <!-- 迁移前 -->
+  <text class="h" x="28" y="82">BEFORE · 三个外部域</text>
+  <rect class="panel" x="28" y="92" width="352" height="186" rx="8"/>
+
+  <rect class="node" x="46" y="110" width="104" height="34" rx="5"/>
+  <text class="lbl" x="58" y="132" style="font-size:10.5px">本站 HTML</text>
+
+  <rect class="ext" x="216" y="106" width="150" height="24" rx="4"/>
+  <text class="lbl" x="226" y="122" style="font-size:10px">jsdelivr · katex js/css</text>
+  <rect class="ext" x="216" y="138" width="150" height="24" rx="4"/>
+  <text class="lbl" x="226" y="154" style="font-size:10px">jsdelivr · katex 字体</text>
+  <rect class="ext" x="216" y="170" width="150" height="24" rx="4"/>
+  <text class="lbl" x="226" y="186" style="font-size:10px">unpkg · waline 客户端</text>
+  <rect class="ext" x="216" y="202" width="150" height="24" rx="4"/>
+  <text class="lbl" x="226" y="218" style="font-size:10px">unpkg · weibo emoji</text>
+  <rect class="ext" x="216" y="234" width="150" height="24" rx="4"/>
+  <text class="lbl" x="226" y="250" style="font-size:10px">googleapis · 字体 ×2</text>
+
+  <path class="line" d="M150 127 L212 118"/>
+  <path class="line" d="M150 127 L212 150"/>
+  <path class="line" d="M150 127 L212 182"/>
+  <path class="line" d="M150 127 L212 214"/>
+  <path class="line" d="M150 127 L212 246"/>
+  <text class="bad" x="46" y="266" style="font-size:10.5px">3 个域 · 5 类资源 · 任一抖动即残页</text>
+
+  <!-- 迁移后 -->
+  <text class="h" x="420" y="82">AFTER · 全部同域</text>
+  <rect class="panel" x="420" y="92" width="352" height="186" rx="8"/>
+
+  <rect class="node" x="438" y="110" width="104" height="34" rx="5"/>
+  <text class="lbl" x="450" y="132" style="font-size:10.5px">本站 HTML</text>
+
+  <rect class="local" x="606" y="106" width="150" height="24" rx="4"/>
+  <text class="lbl" x="616" y="122" style="font-size:10px">/katex/ · 24 文件</text>
+  <rect class="local" x="606" y="138" width="150" height="24" rx="4"/>
+  <text class="lbl" x="616" y="154" style="font-size:10px">/waline/ · 151 文件</text>
+  <rect class="local" x="606" y="170" width="150" height="24" rx="4"/>
+  <text class="lbl" x="616" y="186" style="font-size:10px">/fonts/ · 5 文件</text>
+
+  <path class="line2" d="M542 127 L602 118"/>
+  <path class="line2" d="M542 127 L602 150"/>
+  <path class="line2" d="M542 127 L602 182"/>
+  <text class="good" x="438" y="214" style="font-size:10.5px">1 个域 · 180 文件 · 1.26MB</text>
+  <text class="dim" x="438" y="234">占产物文件数 50.7%（180 / 355）</text>
+  <text class="dim" x="438" y="250">占产物体积 25%（1.26MB / 5.05MB）</text>
+  <text class="dim" x="438" y="266">缓存策略自己管 → 漏了一年才补</text>
+
+  <!-- 底部对照 -->
+  <rect class="panel" x="28" y="292" width="744" height="34" rx="8"/>
+  <text class="good" x="44" y="313" style="font-size:11px">收益：版本可追溯 · 请求可控 · 断网能跑 · CSP 面收窄</text>
+  <text class="bad" x="470" y="313" style="font-size:11px">代价：升级手动 · 缓存头自己管</text>
+</svg>

@@ -12,3 +12,11 @@
 
 /fonts/*
     Cache-Control: public, max-age=31536000, immutable
+
+# 自托管第三方库：文件名不带内容哈希，升级后 URL 不变。
+# 不能给 immutable——那会让老访客拿旧文件卡满一年。30 天是升级延迟与缓存收益的折中。
+/katex/*
+    Cache-Control: public, max-age=2592000
+
+/waline/*
+    Cache-Control: public, max-age=2592000

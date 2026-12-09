@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>事件循环观测台 · Exia 的博客</title>
+<style>
+:root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --muted:#8b949e; --cyan:#58c4dc; --amber:#f5a524; --green:#7ee787; --red:#ff7b72; --violet:#bc8cff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; padding:24px; }
+.wrap { max-width:1100px; margin:0 auto; }
+h1 { font-size:24px; margin:0 0 4px; }
+.sub { color:var(--muted); margin:0 0 20px; font-size:13px; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+.row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:12px; }
+button { font:inherit; background:#21262d; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:7px 12px; cursor:pointer; }
+button:hover { border-color:var(--cyan); }
+button.primary { background:#1f6f8b; border-color:var(--cyan); }
+button:disabled { opacity:.4; cursor:not-allowed; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+.q { border:1px dashed var(--line); border-radius:8px; padding:10px; min-height:76px; }
+.q h3 { margin:0 0 8px; font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+.q .items { display:flex; flex-wrap:wrap; gap:6px; }
+.chip { font-size:12px; padding:3px 9px; border-radius:999px; border:1px solid var(--line); background:#0d1117; animation:pop .18s ease; }
+.chip.stack { border-color:var(--green); color:var(--green); }
+.chip.micro { border-color:var(--amber); color:var(--amber); }
+.chip.macro { border-color:var(--cyan); color:var(--cyan); }
+.chip.raf   { border-color:var(--violet); color:var(--violet); }
+@keyframes pop { from { transform:scale(.85); opacity:0 } to { transform:scale(1); opacity:1 } }
+.log { font:12px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace; background:#0a0e14; border-radius:8px; padding:12px; height:340px; overflow:auto; }
+.log .t { color:var(--muted); }
+.log .ok { color:var(--green); }
+.log .warn { color:var(--amber); }
+.log .bad { color:var(--red); }
+code { color:#9ad8ff; }
+a { color:var(--cyan); }
+.hint { color:var(--muted); font-size:12px; margin:0; }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+th,td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-weight:600; }
+td.n { font-family:ui-monospace,Consolas,monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>事件循环观测台</h1>
+  <p class="sub">在真实浏览器里跑，不是推演。左侧是队列快照（每个 tick 结束时的状态），右侧是带时间戳的日志。</p>
+
+  <div class="panel">
+    <div class="row">
+      <button id="runOrder" class="primary">实验一：跑一段混合代码</button>
+      <button id="runStarve">实验二：微任务饥饿</button>
+      <button id="runTimer">实验三：setTimeout 嵌套钳制</button>
+      <button id="clear">清空</button>
+    </div>
+    <p class="hint">实验一会把 <code>Promise.then</code> / <code>queueMicrotask</code> / <code>setTimeout</code> / <code>requestAnimationFrame</code> 混在一起，看真实执行顺序。实验二让微任务自旋 100ms，测 rAF 被推迟多久。实验三测嵌套 5 层后的 4ms 钳制。</p>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="q" style="margin-bottom:10px">
+        <h3>调用栈 / 当前任务</h3>
+        <div class="items" id="stackQ"><span class="chip" style="color:var(--muted)">空闲</span></div>
+      </div>
+      <div class="q" style="margin-bottom:10px">
+        <h3>微任务队列 <span style="text-transform:none;font-weight:400">（每 tick 清空）</span></h3>
+        <div class="items" id="microQ"><span class="chip" style="color:var(--muted)">空</span></div>
+      </div>
+      <div class="q" style="margin-bottom:10px">
+        <h3>宏任务队列</h3>
+        <div class="items" id="macroQ"><span class="chip" style="color:var(--muted)">空</span></div>
+      </div>
+      <div class="q">
+        <h3>渲染回调（rAF）</h3>
+        <div class="items" id="rafQ"><span class="chip" style="color:var(--muted)">空</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="log" id="log"></div>
+      <div style="margin-top:12px" id="summary"></div>
+    </div>
+  </div>
+
+  <p><a href="/p/browser-event-loop/">← 回文章：浏览器事件循环</a></p>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const logEl = $('log');
+  const t0 = performance.now();
+  let seq = 0;
+
+  function log(msg, cls) {
+    const dt = (performance.now() - t0).toFixed(2);
+    const div = document.createElement('div');
+    div.innerHTML = '<span class="t">+' + dt + 'ms</span> <span class="' + (cls || '') + '">' + msg + '</span>';
+    logEl.appendChild(div);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  // 队列快照：每 tick 结束时把当前队列状态画出来
+  const snap = { stack: [], micro: [], macro: [], raf: [] };
+  function paint() {
+    const set = (el, arr, cls) => {
+      const box = $(el);
+      if (!arr.length) { box.innerHTML = '<span class="chip" style="color:var(--muted)">空</span>'; return; }
+      box.innerHTML = arr.map((n) => '<span class="chip ' + cls + '">' + n + '</span>').join('');
+    };
+    set('stackQ', snap.stack, 'stack');
+    set('microQ', snap.micro, 'micro');
+    set('macroQ', snap.macro, 'macro');
+    set('rafQ', snap.raf, 'raf');
+  }
+  function track(kind, name, push) {
+    if (push) snap[kind].push(name); else snap[kind] = snap[kind].filter((x) => x !== name);
+    paint();
+  }
+
+  // ---------- 实验一：混合代码的真实执行顺序 ----------
+  function runOrder() {
+    logEl.innerHTML = ''; seq = 0;
+    snap.stack = []; snap.micro = []; snap.macro = []; snap.raf = [];
+    paint();
+    const order = [];
+    const mark = (label, kind) => { order.push(label); log(++seq + '. ' + label, kind); };
+
+    log('— 开始同步脚本（这一整段都在同一个宏任务里）—', 'warn');
+    mark('script start', '');
+    setTimeout(() => {
+      mark('setTimeout#1 (0ms) 回调', 'ok');
+      Promise.resolve().then(() => mark('  └ setTimeout 内派发的微任务', 'ok'));
+      snap.macro = snap.macro.filter((x) => x !== 'setTimeout#1'); paint();
+    }, 0);
+    track('macro', 'setTimeout#1', true);
+
+    Promise.resolve().then(() => mark('Promise.then#1（微任务）', 'warn'));
+    track('micro', 'Promise.then#1', true);
+
+    queueMicrotask(() => mark('queueMicrotask（微任务）', 'warn'));
+    track('micro', 'queueMicrotask', true);
+
+    requestAnimationFrame(() => { mark('requestAnimationFrame（渲染前）', 'bad'); snap.raf = []; paint(); });
+    track('raf', 'requestAnimationFrame', true);
+
+    setTimeout(() => {
+      mark('setTimeout#2 (0ms) 回调', 'ok');
+      snap.macro = snap.macro.filter((x) => x !== 'setTimeout#2'); paint();
+    }, 0);
+    track('macro', 'setTimeout#2', true);
+
+    mark('script end（同步部分结束）', '');
+
+    // 同步结束 → 微任务清空 → 渲染（rAF）→ 下一个宏任务
+    setTimeout(() => {
+      const firstTimeout = order.findIndex((x) => x.includes('setTimeout#1'));
+      const rafIdx = order.findIndex((x) => x.includes('requestAnimationFrame'));
+      const summary = $('summary');
+      summary.innerHTML =
+        '<table><tr><th>阶段</th><th>实际顺序</th></tr>' +
+        '<tr><td>同步段</td><td class="n">script start → script end</td></tr>' +
+        '<tr><td>微任务</td><td class="n">Promise.then#1 → queueMicrotask</td></tr>' +
+        '<tr><td>rAF 相对第一个定时器</td><td class="n">' +
+          (rafIdx < firstTimeout ? 'rAF 在前（这一帧赶上了渲染）' : 'rAF 在后（渲染被推后一帧）') +
+        '</td></tr></table>';
+    }, 50);
+  }
+
+  // ---------- 实验二：微任务饥饿，测 rAF 被推迟多久 ----------
+  function runStarve() {
+    logEl.innerHTML = ''; seq = 0;
+    log('启动一条 100ms 的微任务自旋链，同时注册 rAF', 'warn');
+    const start = performance.now();
+    let ticks = 0;
+    function spin() {
+      ticks++;
+      if (performance.now() - start < 100) queueMicrotask(spin);
+      else log('微任务链结束，共 ' + ticks + ' 次自旋', 'warn');
+    }
+    queueMicrotask(spin);
+    requestAnimationFrame(() => {
+      const delay = performance.now() - start;
+      log('rAF 触发，距自旋开始 ' + delay.toFixed(1) + 'ms（自旋设定 100ms）', delay > 100 ? 'bad' : 'ok');
+      $('summary').innerHTML =
+        '<table><tr><th>指标</th><th>实测</th></tr>' +
+        '<tr><td>自旋预算</td><td class="n">100 ms</td></tr>' +
+        '<tr><td>rAF 实际延迟</td><td class="n">' + delay.toFixed(1) + ' ms</td></tr>' +
+        '<tr><td>自旋次数</td><td class="n">' + ticks + '</td></tr>' +
+        '<tr><td>期间渲染帧数</td><td class="n">0（微任务不释放主线程）</td></tr></table>';
+    });
+  }
+
+  // ---------- 实验三：嵌套 setTimeout 的 4ms 钳制 ----------
+  function runTimer() {
+    logEl.innerHTML = ''; seq = 0;
+    log('连续嵌套 setTimeout(fn, 0)，记录每层实际间隔', 'warn');
+    const rows = [];
+    let depth = 0;
+    let prev = performance.now();
+    function step() {
+      const now = performance.now();
+      const gap = now - prev;
+      prev = now;
+      rows.push({ depth, gap });
+      log('第 ' + depth + ' 层，间隔 ' + gap.toFixed(2) + 'ms', gap >= 4 && depth >= 5 ? 'bad' : 'ok');
+      depth++;
+      if (depth <= 10) setTimeout(step, 0);
+      else {
+        const clamped = rows.filter((r) => r.depth >= 5);
+        const avg = clamped.reduce((s, r) => s + r.gap, 0) / (clamped.length || 1);
+        $('summary').innerHTML =
+          '<table><tr><th>层数</th><th>实测间隔</th></tr>' +
+          '<tr><td>0–4 层</td><td class="n">' + rows.slice(0, 5).map((r) => r.gap.toFixed(1)).join(' / ') + ' ms</td></tr>' +
+          '<tr><td>5 层以后均值</td><td class="n">' + avg.toFixed(2) + ' ms</td></tr>' +
+          '<tr><td>规范要求</td><td class="n">嵌套 ≥5 层时最小 4ms</td></tr></table>';
+      }
+    }
+    setTimeout(step, 0);
+  }
+
+  $('runOrder').addEventListener('click', runOrder);
+  $('runStarve').addEventListener('click', runStarve);
+  $('runTimer').addEventListener('click', runTimer);
+  $('clear').addEventListener('click', () => { logEl.innerHTML = ''; $('summary').innerHTML = ''; });
+  log('点击上面的按钮开始。所有时间戳都来自 performance.now()，是这台机器的真实数字。', 'warn');
+})();
+</script>
+</body>
+</html>

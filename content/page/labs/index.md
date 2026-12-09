@@ -1,7 +1,7 @@
 ---
 title: "实验室"
 slug: "labs"
-description: "可运行的前端实验合集：排序可视化、CSS 粒子、Raymarching 着色器、WebGL 管线探针、限流器、布隆过滤器、LRU 缓存。"
+description: "可运行的前端实验合集：排序可视化、CSS 粒子、Raymarching 着色器、WebGL 管线探针、事件循环观测台、限流器、布隆过滤器、LRU 缓存。"
 date: 2026-12-09
 menu:
     main:
@@ -31,6 +31,10 @@ menu:
 {{< demo name="webgl-pipeline" title="WebGL 管线探针" desc="读上下文参数、测 shader 编译耗时、列出活跃 uniform、量单帧 GPU 时间" >}}
 
 [拆解笔记：一个 drawArrays 怎么变成屏幕上的像素](/p/webgl-pipeline/) —— 七个阶段逐层拆，附 timer query 的正确用法。
+
+{{< demo name="event-loop" title="事件循环观测台" desc="队列快照逐 tick 刷新，三组实验：混合代码执行顺序 / 微任务饥饿 / setTimeout 嵌套钳制" >}}
+
+[拆解笔记：rAF 为什么排在两个 setTimeout 之后](/p/browser-event-loop/) —— 实测微任务自旋 100ms 让渲染推迟 123.3ms，嵌套第 6 层起钳到 4ms 以上。
 
 ## 系统类
 
