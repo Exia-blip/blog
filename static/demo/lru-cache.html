@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LRU 缓存 demo · Exia 的博客</title>
+<style>
+:root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --muted:#8b949e; --cyan:#58c4dc; --amber:#f5a524; --green:#7ee787; --red:#ff7b72; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; padding:24px; }
+.wrap { max-width:1040px; margin:0 auto; }
+h1 { font-size:24px; margin:0 0 4px; }
+.sub { color:var(--muted); margin:0 0 20px; font-size:13px; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+.controls { display:flex; flex-wrap:wrap; gap:14px 22px; align-items:center; }
+label { color:var(--muted); font-size:12px; display:flex; flex-direction:column; gap:4px; }
+select, button { font:inherit; background:#21262d; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:7px 12px; cursor:pointer; }
+button.primary { background:#1f6f8b; border-color:var(--cyan); }
+canvas { width:100%; height:260px; display:block; border-radius:8px; background:#0a0e14; }
+.slots { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+.slot { padding:3px 7px; border-radius:4px; font:11px ui-monospace,monospace; border:1px solid var(--line); color:var(--muted); }
+.slot.hit { border-color:var(--green); color:var(--green); }
+.slot.new { border-color:var(--cyan); color:var(--cyan); }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-top:14px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+.card b { font-size:20px; display:block; margin:4px 0 2px; font-variant-numeric:tabular-nums; }
+.card small { color:var(--muted); font-size:12px; }
+code { color:#9ad8ff; }
+a { color:var(--cyan); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>LRU 缓存模拟</h1>
+  <p class="sub">Zipf(1/i) 访问分布，调容量与 key 数量，实时看命中率和淘汰过程。绿色 = 命中，青色 = 新写入。</p>
+  <div class="panel">
+    <div class="controls">
+      <label>容量<input id="cap" type="range" min="5" max="300" value="50"></label>
+      <label>key 总数<input id="keys" type="range" min="100" max="2000" step="100" value="1000"></label>
+      <label>访问次数<input id="acc" type="range" min="1000" max="20000" step="1000" value="10000"></label>
+      <button id="run" class="primary">重新跑</button>
+    </div>
+  </div>
+  <div class="panel"><canvas id="c"></canvas><div class="slots" id="slots"></div></div>
+  <div class="stats" id="stats"></div>
+  <p><a href="/p/repro-lru-cache/">← 回文章：复现 LRU 缓存</a></p>
+</div>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const c = $('c'), ctx = c.getContext('2d');
+
+  // 预生成 Zipf CDF，用于逆变换采样
+  function zipfSampler(keys) {
+    const cdf = []; let acc = 0;
+    for (let i = 1; i <= keys; i++) { acc += 1 / i; cdf.push(acc); }
+    for (let i = 0; i < cdf.length; i++) cdf[i] /= acc;
+    return function pick() {
+      const r = Math.random();
+      let lo = 0, hi = cdf.length - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (cdf[mid] < r) lo = mid + 1; else hi = mid; }
+      return lo;
+    };
+  }
+
+  class LRU {
+    constructor(cap) { this.cap = cap; this.map = new Map(); }
+    get(k) {
+      if (!this.map.has(k)) return false;
+      const v = this.map.get(k);
+      this.map.delete(k); this.map.set(k, v);
+      return true;
+    }
+    set(k) {
+      if (this.map.has(k)) this.map.delete(k);
+      else if (this.map.size >= this.cap) this.map.delete(this.map.keys().next().value);
+      this.map.set(k, 1);
+    }
+  }
+
+  function draw(hits, windowSize) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    c.width = rect.width * dpr; c.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = rect.width, H = rect.height, pL = 46, pB = 24, pT = 12, pR = 12;
+    ctx.clearRect(0, 0, W, H);
+    // 滑窗命中率曲线
+    const pts = [];
+    for (let i = windowSize; i < hits.length; i += windowSize) {
+      const win = hits.slice(i - windowSize, i);
+      pts.push(win.reduce((a, b) => a + b, 0) / windowSize);
+    }
+    ctx.strokeStyle = '#21262d';
+    for (let i = 0; i <= 4; i++) { const y = pT + (H - pT - pB) * i / 4; ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(W - pR, y); ctx.stroke(); }
+    ctx.fillStyle = '#8b949e'; ctx.font = '11px ui-monospace, monospace';
+    ctx.fillText('100%', 2, pT + 8); ctx.fillText('0', 2, H - pB + 4);
+    ctx.beginPath(); ctx.strokeStyle = '#58c4dc'; ctx.lineWidth = 2;
+    pts.forEach((v, i) => {
+      const x = pL + (W - pL - pR) * i / Math.max(1, pts.length - 1);
+      const y = pT + (H - pT - pB) * (1 - v);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  function run() {
+    const cap = +$('cap').value, keys = +$('keys').value, acc = +$('acc').value;
+    const pick = zipfSampler(keys);
+    const lru = new LRU(cap);
+    const hits = [];
+    let hit = 0, miss = 0;
+    for (let i = 0; i < acc; i++) {
+      const k = pick();
+      if (lru.get(k)) { hit++; hits.push(1); }
+      else { miss++; lru.set(k); hits.push(0); }
+    }
+    draw(hits, Math.max(200, Math.floor(acc / 40)));
+
+    // 展示当前缓存里的 key（按新旧排序，前 60 个）
+    const keysArr = [...lru.map.keys()].slice(-60);
+    $('slots').innerHTML = keysArr.map((k, i) => `<span class="slot ${i >= keysArr.length - 5 ? 'new' : ''}">${k}</span>`).join('');
+
+    const rate = hit / acc;
+    $('stats').innerHTML = `
+      <div class="card"><small>命中率</small><b style="color:#58c4dc">${(rate * 100).toFixed(2)}%</b><small>${hit} 命中 / ${miss} miss</small></div>
+      <div class="card"><small>容量占用</small><b>${lru.map.size}/${cap}</b><small>填充率 ${(lru.map.size / cap * 100).toFixed(0)}%</small></div>
+      <div class="card"><small>参考：容量=${keys}</small><b>100%</b><small>全量缓存上限</small></div>
+      <div class="card"><small>每 1000 次 miss</small><b style="color:#f5a524">${Math.round(miss / acc * 100000)}</b><small>按比例外推</small></div>`;
+  }
+
+  $('run').addEventListener('click', run);
+  ['cap', 'keys', 'acc'].forEach(id => $(id).addEventListener('input', run));
+  window.addEventListener('resize', run);
+  run();
+})();
+</script>
+</body>
+</html>

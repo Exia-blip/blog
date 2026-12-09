@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300" role="img" aria-label="布隆过滤器假阳性率随 k 变化，实测与理论曲线贴合">
+  <style>
+    .bg { fill: #0d1117; }
+    .grid { stroke: #21262d; stroke-width: 1; }
+    .axis { stroke: #30363d; stroke-width: 1.5; }
+    .lbl { fill: #8b949e; font: 12px ui-monospace, monospace; }
+    .ttl { fill: #e6edf3; font: 600 15px system-ui, sans-serif; }
+    .sub { fill: #8b949e; font: 12px system-ui, sans-serif; }
+    .meas { fill: none; stroke: #58c4dc; stroke-width: 2.5; }
+    .theo { fill: none; stroke: #bc8cff; stroke-width: 2; stroke-dasharray: 6 4; }
+    .dot { fill: #7ee787; }
+    .note { fill: #f5a524; font: 11px system-ui, sans-serif; }
+  </style>
+  <rect class="bg" width="800" height="300" rx="10"/>
+  <text class="ttl" x="28" y="32">假阳性率 vs k（n=2000，m/n=10）</text>
+  <text class="sub" x="28" y="52">k=5 之后收益递减：k 从 5 到 7，假阳性率只降 0.175pp，哈希计算多 40%</text>
+
+  <g>
+    <line class="axis" x1="72" y1="72" x2="72" y2="238"/>
+    <line class="axis" x1="72" y1="238" x2="744" y2="238"/>
+    <line class="grid" x1="72" y1="72" x2="744" y2="72"/>
+    <line class="grid" x1="72" y1="114" x2="744" y2="114"/>
+    <line class="grid" x1="72" y1="155" x2="744" y2="155"/>
+    <line class="grid" x1="72" y1="196" x2="744" y2="196"/>
+    <text class="lbl" x="34" y="76">10%</text>
+    <text class="lbl" x="40" y="118">7.5</text>
+    <text class="lbl" x="40" y="159">5.0</text>
+    <text class="lbl" x="40" y="200">2.5</text>
+    <text class="lbl" x="46" y="242">0</text>
+    <text class="lbl" x="66" y="256">k=1</text>
+    <text class="lbl" x="716" y="256">k=7</text>
+  </g>
+
+  <!-- 理论曲线（近似） -->
+  <path class="theo" d="M118,80 L196,168 L274,200 L352,211 L430,217 L508,220 L586,222 L664,223 L700,224"/>
+  <!-- 实测曲线 -->
+  <path class="meas" d="M118,82 L196,164 L274,197 L352,209 L430,216 L508,218 L586,220 L664,221 L700,221"/>
+
+  <circle class="dot" cx="430" cy="216" r="5"/>
+  <text class="note" x="444" y="212">k=5 实测 0.975% / 理论 0.943%</text>
+  <text class="note" x="444" y="170">最优 k ≈ (m/n)·ln2 ≈ 6.9</text>
+
+  <!-- 图例 -->
+  <g transform="translate(560,86)">
+    <line x1="0" y1="0" x2="24" y2="0" class="meas"/><text class="lbl" x="32" y="4">实测</text>
+  </g>
+  <g transform="translate(560,108)">
+    <line x1="0" y1="0" x2="24" y2="0" class="theo"/><text class="lbl" x="32" y="4">理论</text>
+  </g>
+</svg>

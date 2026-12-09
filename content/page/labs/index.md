@@ -1,7 +1,7 @@
 ---
 title: "实验室"
 slug: "labs"
-description: "可运行的前端实验合集：排序可视化、CSS 粒子、Raymarching 着色器、WebGL 管线探针。"
+description: "可运行的前端实验合集：排序可视化、CSS 粒子、Raymarching 着色器、WebGL 管线探针、限流器、布隆过滤器、LRU 缓存。"
 date: 2026-12-09
 menu:
     main:
@@ -31,6 +31,20 @@ menu:
 {{< demo name="webgl-pipeline" title="WebGL 管线探针" desc="读上下文参数、测 shader 编译耗时、列出活跃 uniform、量单帧 GPU 时间" >}}
 
 [拆解笔记：一个 drawArrays 怎么变成屏幕上的像素](/p/webgl-pipeline/) —— 七个阶段逐层拆，附 timer query 的正确用法。
+
+## 系统类
+
+{{< demo name="rate-limiter" title="限流器对比" desc="令牌桶 / 漏桶 / 固定窗口，同一份突发流量的放行曲线" >}}
+
+[复现笔记：三种限流器到底差在哪](/p/repro-rate-limiter/) —— 实测令牌桶 24/50、漏桶 25/50、固定窗口 20/50，边界突刺一秒放 40。
+
+{{< demo name="bloom-filter" title="布隆过滤器" desc="调 m/n 与 k，实时看假阳性率与理论公式的贴合" >}}
+
+[复现笔记：把假阳性率调到理论线附近](/p/repro-bloom-filter/) —— 实测 k=5 时 0.975%，理论 0.943%。
+
+{{< demo name="lru-cache" title="LRU 缓存" desc="Zipf 访问分布下，容量对命中率的影响" >}}
+
+[复现笔记：容量翻 10 倍命中率能涨多少](/p/repro-lru-cache/) —— 容量 10→500，命中率 20.97%→84.26%。
 
 ## 怎么用
 

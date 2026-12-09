@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320" role="img" aria-label="LRU 缓存容量与命中率关系，容量 100 附近是拐点">
+  <style>
+    .bg { fill: #0d1117; }
+    .grid { stroke: #21262d; stroke-width: 1; }
+    .axis { stroke: #30363d; stroke-width: 1.5; }
+    .lbl { fill: #8b949e; font: 12px ui-monospace, monospace; }
+    .ttl { fill: #e6edf3; font: 600 15px system-ui, sans-serif; }
+    .sub { fill: #8b949e; font: 12px system-ui, sans-serif; }
+    .curve { fill: none; stroke: #58c4dc; stroke-width: 2.5; }
+    .area { fill: #58c4dc; opacity: 0.1; }
+    .dot { fill: #7ee787; }
+    .knee { stroke: #f5a524; stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .note { fill: #f5a524; font: 11px system-ui, sans-serif; }
+    .val { fill: #7ee787; font: 11px ui-monospace, monospace; }
+  </style>
+  <rect class="bg" width="800" height="320" rx="10"/>
+  <text class="ttl" x="28" y="32">容量 → 命中率（Zipf 分布，1000 key，10000 次访问）</text>
+  <text class="sub" x="28" y="52">10 → 100 涨 35pp；100 → 500 容量翻 5 倍只涨 27pp，边际收益明显下降</text>
+
+  <g>
+    <line class="axis" x1="76" y1="72" x2="76" y2="252"/>
+    <line class="axis" x1="76" y1="252" x2="744" y2="252"/>
+    <line class="grid" x1="76" y1="72" x2="744" y2="72"/>
+    <line class="grid" x1="76" y1="117" x2="744" y2="117"/>
+    <line class="grid" x1="76" y1="162" x2="744" y2="162"/>
+    <line class="grid" x1="76" y1="207" x2="744" y2="207"/>
+    <text class="lbl" x="38" y="76">100%</text>
+    <text class="lbl" x="44" y="121">75</text>
+    <text class="lbl" x="44" y="166">50</text>
+    <text class="lbl" x="44" y="211">25</text>
+    <text class="lbl" x="50" y="256">0</text>
+    <text class="lbl" x="74" y="272">10</text>
+    <text class="lbl" x="290" y="272">100</text>
+    <text class="lbl" x="572" y="272">300</text>
+    <text class="lbl" x="690" y="272">500</text>
+  </g>
+
+  <path class="area" d="M118,252 L118,215 L196,169 L274,138 L430,116 L700,84 L700,252 Z"/>
+  <path class="curve" d="M118,215 L196,169 L274,138 L430,116 L700,84"/>
+
+  <!-- 数据点 -->
+  <circle class="dot" cx="118" cy="215" r="4"/><text class="val" x="96" y="206">21%</text>
+  <circle class="dot" cx="196" cy="169" r="4"/><text class="val" x="178" y="160">46%</text>
+  <circle class="dot" cx="274" cy="138" r="4"/><text class="val" x="256" y="129">57%</text>
+  <circle class="dot" cx="430" cy="116" r="4"/><text class="val" x="412" y="107">68%</text>
+  <circle class="dot" cx="700" cy="84" r="4"/><text class="val" x="672" y="75">84%</text>
+
+  <line class="knee" x1="274" y1="72" x2="274" y2="252"/>
+  <text class="note" x="282" y="240">拐点 ~100：之前大投入小，之后小投入大</text>
+</svg>

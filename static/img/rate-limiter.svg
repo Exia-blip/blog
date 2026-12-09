@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" width="800" height="340" role="img" aria-label="三种限流器在突发流量下的累计放行曲线对比">
+  <style>
+    .bg { fill: #0d1117; }
+    .grid { stroke: #21262d; stroke-width: 1; }
+    .axis { stroke: #30363d; stroke-width: 1.5; }
+    .lbl { fill: #8b949e; font: 12px ui-monospace, monospace; }
+    .ttl { fill: #e6edf3; font: 600 15px system-ui, sans-serif; }
+    .sub { fill: #8b949e; font: 12px system-ui, sans-serif; }
+    .tb { fill: none; stroke: #58c4dc; stroke-width: 2.5; }
+    .lb { fill: none; stroke: #f5a524; stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .fw { fill: none; stroke: #7ee787; stroke-width: 2.5; stroke-dasharray: 2 4; }
+    .zonetxt { fill: #ff7b72; font: 11px system-ui, sans-serif; }
+  </style>
+  <rect class="bg" width="800" height="340" rx="10"/>
+  <text class="ttl" x="28" y="34">突发流量下的累计放行数（速率 10/s，容量 20，50 个请求）</text>
+  <text class="sub" x="28" y="56">令牌桶与漏桶在 ~220ms 后开始拒绝；固定窗口在 200ms 撞满 20 次后拒绝，但换窗口即清零</text>
+
+  <g>
+    <line class="axis" x1="70" y1="78" x2="70" y2="272"/>
+    <line class="axis" x1="70" y1="272" x2="740" y2="272"/>
+    <line class="grid" x1="70" y1="78" x2="740" y2="78"/>
+    <line class="grid" x1="70" y1="126" x2="740" y2="126"/>
+    <line class="grid" x1="70" y1="175" x2="740" y2="175"/>
+    <line class="grid" x1="70" y1="223" x2="740" y2="223"/>
+    <text class="lbl" x="34" y="82">50</text>
+    <text class="lbl" x="34" y="130">38</text>
+    <text class="lbl" x="34" y="179">25</text>
+    <text class="lbl" x="34" y="227">13</text>
+    <text class="lbl" x="30" y="276">0</text>
+    <text class="lbl" x="66" y="292">0ms</text>
+    <text class="lbl" x="690" y="292">490ms</text>
+    <text class="lbl" x="26" y="60" transform="rotate(-90 26 60)">累计</text>
+  </g>
+
+  <!-- 令牌桶：24 放行，线性爬到 220ms 后平 -->
+  <path class="tb" d="M70,272 L70,180 L186,140 L320,140 L740,140"/>
+  <!-- 漏桶：25 放行，略晚 -->
+  <path class="lb" d="M70,272 L70,175 L196,133 L330,133 L740,133"/>
+  <!-- 固定窗口：20 放行到 200ms，之后平（若换窗口则再涨，红色标注） -->
+  <path class="fw" d="M70,272 L70,188 L156,188 L740,188"/>
+
+  <!-- 固定窗口边界突刺示意 -->
+  <line x1="156" y1="188" x2="156" y2="272" stroke="#ff7b72" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+  <text class="zonetxt" x="162" y="238">窗口边界：换窗即清零</text>
+  <text class="zonetxt" x="162" y="254">两窗各放 20，1 秒内实际 40</text>
+
+  <!-- 图例 -->
+  <g transform="translate(430,92)">
+    <line x1="0" y1="0" x2="22" y2="0" class="tb"/>
+    <text class="lbl" x="30" y="4">令牌桶 24/50</text>
+  </g>
+  <g transform="translate(430,114)">
+    <line x1="0" y1="0" x2="22" y2="0" class="lb"/>
+    <text class="lbl" x="30" y="4">漏桶 25/50</text>
+  </g>
+  <g transform="translate(430,136)">
+    <line x1="0" y1="0" x2="22" y2="0" class="fw"/>
+    <text class="lbl" x="30" y="4">固定窗口 20/50</text>
+  </g>
+</svg>

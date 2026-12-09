@@ -190,6 +190,11 @@ function wrapFragment(src) {
 
 function checkGlsl(label, src, stage) {
   glslBlocks++;
+  // 文章里显式标注的反面教材 / 错误示例不参与编译：它们本来就该编译失败
+  if (/@audit-skip/.test(src)) {
+    row('GLSL', 'SKIP', label, '标注 @audit-skip，反面教材不参与校验');
+    return;
+  }
   const err = balance(src);
   if (err) {
     row('GLSL', 'FAIL', label, err);

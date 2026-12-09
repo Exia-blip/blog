@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>布隆过滤器 demo · Exia 的博客</title>
+<style>
+:root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --muted:#8b949e; --cyan:#58c4dc; --amber:#f5a524; --green:#7ee787; --purple:#bc8cff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; padding:24px; }
+.wrap { max-width:1040px; margin:0 auto; }
+h1 { font-size:24px; margin:0 0 4px; }
+.sub { color:var(--muted); margin:0 0 20px; font-size:13px; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+.controls { display:flex; flex-wrap:wrap; gap:14px 22px; align-items:center; }
+label { color:var(--muted); font-size:12px; display:flex; flex-direction:column; gap:4px; }
+input[type=range] { width:140px; accent-color:var(--cyan); }
+button { font:inherit; background:#21262d; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:7px 12px; cursor:pointer; }
+button.primary { background:#1f6f8b; border-color:var(--cyan); }
+canvas { width:100%; height:260px; display:block; border-radius:8px; background:#0a0e14; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:14px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+.card b { font-size:20px; display:block; margin:4px 0 2px; font-variant-numeric:tabular-nums; }
+.card small { color:var(--muted); font-size:12px; }
+table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+th { color:var(--muted); font-weight:500; font-size:12px; }
+tr.hl td { color:var(--green); }
+code { color:#9ad8ff; }
+a { color:var(--cyan); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>布隆过滤器</h1>
+  <p class="sub">调 m/n 与 k，实测假阳性率并与理论公式对比。插入 2000 个元素，再用 20000 个不存在的元素探测。</p>
+  <div class="panel">
+    <div class="controls">
+      <label>m/n 位/元素<input id="mn" type="range" min="2" max="24" value="10"></label>
+      <label>哈希次数 k<input id="k" type="range" min="1" max="12" value="5"></label>
+      <label>元素数 n<input id="n" type="range" min="500" max="5000" step="500" value="2000"></label>
+      <button id="run" class="primary">重新测</button>
+    </div>
+  </div>
+  <div class="panel"><canvas id="c"></canvas></div>
+  <div class="stats" id="stats"></div>
+  <div class="panel" style="overflow:auto"><table id="tbl"><thead><tr><th>k</th><th>实测假阳性率</th><th>理论值</th><th>状态</th></tr></thead><tbody></tbody></table></div>
+  <p><a href="/p/repro-bloom-filter/">← 回文章：复现布隆过滤器</a></p>
+</div>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const c = $('c'), ctx = c.getContext('2d');
+
+  function fnv1a(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h >>> 0;
+  }
+  function mix(x) {
+    x ^= x >>> 16; x = Math.imul(x, 0x7feb352d) >>> 0;
+    x ^= x >>> 15; x = Math.imul(x, 0x846ca68b) >>> 0;
+    x ^= x >>> 16; return x >>> 0;
+  }
+  function makeBloom(mBits, k) {
+    const bits = new Uint8Array(Math.ceil(mBits / 8));
+    const pos = (s) => {
+      const h1 = fnv1a(s), h2 = (mix(h1 ^ 0x9e3779b9) | 1) >>> 0;
+      const out = [];
+      for (let i = 0; i < k; i++) out.push(mix(h1 + i * h2) % mBits);
+      return out;
+    };
+    return {
+      add(s) { for (const b of pos(s)) bits[b >> 3] |= 1 << (b & 7); },
+      has(s) { for (const b of pos(s)) if (!(bits[b >> 3] & (1 << (b & 7)))) return false; return true; },
+    };
+  }
+
+  function measure(mBits, k, n) {
+    const bf = makeBloom(mBits, k);
+    for (let i = 0; i < n; i++) bf.add('item-' + i);
+    let fp = 0; const trials = 20000;
+    for (let i = 0; i < trials; i++) if (bf.has('absent-' + i)) fp++;
+    return fp / trials;
+  }
+  const theo = (m, n, k) => Math.pow(1 - Math.exp(-k * n / m), k);
+
+  function draw(curve, selK) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = c.getBoundingClientRect();
+    c.width = rect.width * dpr; c.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = rect.width, H = rect.height, pL = 52, pB = 26, pT = 14, pR = 14;
+    ctx.clearRect(0, 0, W, H);
+    const maxY = Math.max(...curve.map(p => Math.max(p.meas, p.theory))) * 1.15 || 1;
+    ctx.strokeStyle = '#21262d';
+    for (let i = 0; i <= 4; i++) { const y = pT + (H - pT - pB) * i / 4; ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(W - pR, y); ctx.stroke(); }
+    ctx.fillStyle = '#8b949e'; ctx.font = '11px ui-monospace, monospace';
+    ctx.fillText((maxY * 100).toFixed(1) + '%', 4, pT + 8);
+    ctx.fillText('0', 4, H - pB + 4);
+
+    const xOf = (k) => pL + (W - pL - pR) * (k - 1) / Math.max(1, curve.length - 1);
+    const yOf = (v) => pT + (H - pT - pB) * (1 - v / maxY);
+    const line = (key, color, dash) => {
+      ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dash || []);
+      curve.forEach((p, i) => { const x = xOf(p.k), y = yOf(p[key]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    line('theory', '#bc8cff', [4, 4]);
+    line('meas', '#58c4dc');
+    // 标记当前 k
+    const cur = curve.find(p => p.k === selK);
+    if (cur) {
+      ctx.beginPath(); ctx.arc(xOf(cur.k), yOf(cur.meas), 4, 0, 7); ctx.fillStyle = '#7ee787'; ctx.fill();
+    }
+    ctx.fillText('k=1', pL, H - pB + 16);
+    ctx.fillText('k=' + curve[curve.length - 1].k, W - pR - 24, H - pB + 16);
+  }
+
+  function run() {
+    const mn = +$('mn').value, k = +$('k').value, n = +$('n').value;
+    const m = n * mn;
+    const meas = measure(m, k, n);
+    const th = theo(m, n, k);
+
+    // 扫 k=1..12 出曲线
+    const curve = [];
+    for (let kk = 1; kk <= 12; kk++) curve.push({ k: kk, meas: measure(m, kk, n), theory: theo(m, n, kk) });
+    draw(curve, k);
+
+    $('stats').innerHTML = `
+      <div class="card"><small>当前配置</small><b>${mn} 位/元素 · k=${k}</b><small>m=${m} 位（${(m / 8 / 1024).toFixed(1)} KB）</small></div>
+      <div class="card"><small>实测假阳性率</small><b style="color:#58c4dc">${(meas * 100).toFixed(3)}%</b><small>20000 次探测</small></div>
+      <div class="card"><small>理论值</small><b style="color:#bc8cff">${(th * 100).toFixed(3)}%</b><small>(1 - e^(-kn/m))^k</small></div>
+      <div class="card"><small>偏差</small><b style="color:#f5a524">${((meas - th) * 100).toFixed(3)} pp</b><small>采样噪声内属正常</small></div>`;
+
+    const best = curve.reduce((a, b) => b.meas < a.meas ? b : a);
+    const tb = $('tbl').querySelector('tbody');
+    tb.innerHTML = curve.map(p => `<tr class="${p.k === best.k ? 'hl' : ''}"><td>${p.k}</td><td>${(p.meas * 100).toFixed(3)}%</td><td>${(p.theory * 100).toFixed(3)}%</td><td>${p.k === best.k ? '本配置实测最优' : ''}</td></tr>`).join('');
+  }
+
+  $('run').addEventListener('click', run);
+  ['mn', 'k', 'n'].forEach(id => $(id).addEventListener('input', run));
+  window.addEventListener('resize', run);
+  run();
+})();
+</script>
+</body>
+</html>

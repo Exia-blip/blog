@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320" role="img" aria-label="四轮审计覆盖演进：11 到 18 到 29 块">
+  <style>
+    .bg { fill: #0d1117; }
+    .ttl { fill: #e6edf3; font: 600 15px system-ui, sans-serif; }
+    .sub { fill: #8b949e; font: 12px system-ui, sans-serif; }
+    .lbl { fill: #8b949e; font: 12px ui-monospace, monospace; }
+    .big { fill: #58c4dc; font: 700 30px ui-monospace, monospace; }
+    .box { fill: #161b22; stroke: #30363d; stroke-width: 1; }
+    .arrow { stroke: #30363d; stroke-width: 1.5; }
+    .js { fill: #58c4dc; }
+    .glsl { fill: #bc8cff; }
+    .tag { fill: #ff7b72; font: 11px system-ui, sans-serif; }
+    .gain { fill: #7ee787; font: 12px system-ui, sans-serif; }
+  </style>
+  <rect class="bg" width="800" height="320" rx="10"/>
+  <text class="ttl" x="28" y="32">四轮审计：覆盖的代码块从 11 到 29</text>
+  <text class="sub" x="28" y="52">每轮都是被问出来的——漏掉的比抓到的多</text>
+
+  <!-- 四轮卡片 -->
+  <g>
+    <rect class="box" x="40" y="80" width="160" height="150" rx="8"/>
+    <text class="lbl" x="56" y="104">第一轮</text>
+    <text class="big" x="56" y="140">11</text>
+    <text class="lbl" x="56" y="162">仅文章 ```js</text>
+    <text class="tag" x="56" y="184">漏 7 个内联脚本</text>
+    <text class="tag" x="56" y="202">GLSL 排除在外</text>
+  </g>
+
+  <g>
+    <rect class="box" x="232" y="80" width="160" height="150" rx="8"/>
+    <text class="lbl" x="248" y="104">第二轮</text>
+    <text class="big" x="248" y="140">18</text>
+    <text class="lbl" x="248" y="162">+ 内联 script</text>
+    <text class="gain" x="248" y="184">补 7 个</text>
+    <text class="tag" x="248" y="202">GLSL 仍静态配平</text>
+  </g>
+
+  <g>
+    <rect class="box" x="424" y="80" width="160" height="150" rx="8"/>
+    <text class="lbl" x="440" y="104">第三轮</text>
+    <text class="big" x="440" y="140">29</text>
+    <text class="lbl" x="440" y="162">+ GLSL 纳入</text>
+    <text class="gain" x="440" y="184">装 glslang</text>
+    <text class="tag" x="440" y="202">6 片段仅配平</text>
+  </g>
+
+  <g>
+    <rect class="box" x="616" y="80" width="148" height="150" rx="8"/>
+    <text class="lbl" x="632" y="104">第四轮</text>
+    <text class="big" x="632" y="140">29</text>
+    <text class="lbl" x="632" y="162">片段补桩</text>
+    <text class="gain" x="632" y="184">11/11 编译级</text>
+    <text class="tag" x="632" y="202">抓出第 4 处伪代码</text>
+  </g>
+
+  <!-- 箭头 -->
+  <line class="arrow" x1="202" y1="155" x2="228" y2="155" marker-end="url(#a)"/>
+  <line class="arrow" x1="396" y1="155" x2="422" y2="155" marker-end="url(#a)"/>
+  <line class="arrow" x1="588" y1="155" x2="614" y2="155" marker-end="url(#a)"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#30363d"/>
+    </marker>
+  </defs>
+
+  <!-- 底部统计条 -->
+  <g transform="translate(40,258)">
+    <rect class="box" x="0" y="0" width="724" height="42" rx="6"/>
+    <text class="lbl" x="16" y="18">最终基线</text>
+    <text class="lbl" x="16" y="34" style="fill:#58c4dc">JS 18（文章 11 + 内联 7）</text>
+    <text class="lbl" x="260" y="34" style="fill:#bc8cff">GLSL 11（完整 5 + 补桩 6，全部编译级）</text>
+    <text class="lbl" x="620" y="34" style="fill:#7ee787">OK=29 FAIL=0</text>
+  </g>
+</svg>
