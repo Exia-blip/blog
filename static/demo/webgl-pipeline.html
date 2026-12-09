@@ -51,11 +51,17 @@ const n = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
 
 // 3. GPU 时间：必须走 timer query，performance.now() 量不到
 const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
-const q = gl.createQuery();
-gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+const q = ext && gl.createQuery();          // 扩展不支持时不要碰 ext.TIME_ELAPSED_EXT
+if (ext) gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
 gl.drawArrays(gl.TRIANGLES, 0, 3);
-gl.endQuery(ext.TIME_ELAPSED_EXT);
-// 下一个事件循环里再读 QUERY_RESULT，结果没就绪就再等</pre>
+if (ext) gl.endQuery(ext.TIME_ELAPSED_EXT);
+// 下一个事件循环里再读 QUERY_RESULT，结果没就绪就再等
+if (ext) (function poll() {
+  const ready = gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE);
+  const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
+  if (!ready) return requestAnimationFrame(poll);
+  console.log(!disjoint ? gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6 + ' ms' : '读取失败');
+})();</pre>
   </details>
 </main>
 <script>

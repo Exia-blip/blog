@@ -74,13 +74,18 @@ async function bubble(a, ctx) {
 快排把 pivot 染成紫色，分割过程中比较的是 `a[j]` 和 pivot：
 
 ```js
-const p = a[hi];
-let i = lo;
-for (let j = lo; j < hi; j++) {
-  if (await ctx.compare(j, hi, 'pivot')) return;
-  if (a[j] < p) { if (i !== j) await ctx.swap(i, j); i++; }
+async function quickSort(a, lo, hi, ctx) {
+  if (lo >= hi) return;
+  const p = a[hi];
+  let i = lo;
+  for (let j = lo; j < hi; j++) {
+    if (await ctx.compare(j, hi, 'pivot')) return;
+    if (a[j] < p) { if (i !== j) await ctx.swap(i, j); i++; }
+  }
+  await ctx.swap(i, hi);
+  await quickSort(a, lo, i - 1, ctx);
+  await quickSort(a, i + 1, hi, ctx);
 }
-await ctx.swap(i, hi);
 ```
 
 ## 为什么要固定种子

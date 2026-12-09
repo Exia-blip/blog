@@ -104,14 +104,19 @@ for (int i = 0; i < 60; i++) {
 
 ```js
 const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
-const q = gl.createQuery();
-gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+const q = ext && gl.createQuery();          // 扩展不支持时不要碰 ext.TIME_ELAPSED_EXT
+if (ext) gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
 gl.drawArrays(gl.TRIANGLES, 0, 3);
-gl.endQuery(ext.TIME_ELAPSED_EXT);
+if (ext) gl.endQuery(ext.TIME_ELAPSED_EXT);
+
 // 隔一个事件循环再读，没就绪就继续等
-const ready = gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE);
-const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
-const ns = ready && !disjoint ? gl.getQueryParameter(q, gl.QUERY_RESULT) : null;
+if (ext) (function poll() {
+  const ready = gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE);
+  const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
+  if (!ready) return requestAnimationFrame(poll);
+  const ns = !disjoint ? gl.getQueryParameter(q, gl.QUERY_RESULT) : null;
+  console.log(ns === null ? '读取失败' : ns / 1e6 + ' ms');
+})();
 ```
 
 探针读到单帧 0.009ms，重跑正式 demo 是 0.0597ms——差了 6 倍，仍同属微秒级。这些是软件渲染下的读数，只证明 timer query 通路可用，**不能当成显卡性能**；有价值的结论是"读数可重复获得"和它所在的量级，不是小数点后几位。上一篇里同步循环算出 Infinity FPS，根因就在这里——`performance.now()` 量的是 CPU 入队，不是 GPU 执行。
