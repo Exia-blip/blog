@@ -203,12 +203,22 @@ menu:
      ```
 
   3. 验证：`hugo config | grep -i '^enablegitinfo'` 必须输出 `enablegitinfo = true`。出现在 `[outputs]` 段里的 `enablegitinfo = ['true']` 不算。
-  4. 再跑一次 `hugo --gc --minify`，`grep -o '<lastmod>[^<]*</lastmod>' public/sitemap.xml | head -1` 应该带真实提交时刻（如 `21:59:46`），不再是 `00:00:00`。
-  5. 通用规则：以后往 `hugo.toml` 加顶层键（如 `enableGitInfo`、`enableRobotsTXT`），一律放第一张表之前；放表后面不会报错，只会静默失效。
+  4. 通用规则：以后往 `hugo.toml` 加顶层键（如 `enableGitInfo`、`enableRobotsTXT`），一律放第一张表之前；放表后面不会报错，只会静默失效。
 
-**「最后更新」触发条件**：主题只在 `Lastmod ≠ Date` 时渲染。开了 `enableGitInfo` 后时间取该文件最后一次 git 提交（front matter 手写 `lastmod` 优先），所以文章改过一次就会显示。实测 Cloudflare Pages 构建环境带 `.git`，线上能拿到真实提交时间；万一某次浅克隆拿不到，Hugo 回退 `date`，不会构建失败。
+- **后续（2026-12-10）**：`lastmod` 已不再取 git 提交时间（见下方「最后更新」触发条件与 `LASTMOD-DIAGNOSIS.md`），所以上面第 4 步原来的「验证 lastmod 出现提交时刻」不再适用。这个 TOML 位置坑本身仍然有效，只是不再由 `enableGitInfo` 触发。
 
-<time datetime>`、opengraph `article:published_time` 不受 `dateFormat` 影响；归档页年份由 `GroupByDate "2006"` 决定。
+**「最后更新」触发条件**：主题只在 `Lastmod ≠ Date` 时渲染（`themes/hugo-theme-stack/layouts/_partials/article/components/footer.html` 第 11 行 `ne .Lastmod .Date`）。现在的解析链由 `config/_default/hugo.toml` 的 `[frontmatter]` 显式指定：
+
+```toml
+[frontmatter]
+    lastmod = ["lastmod", "date"]
+```
+
+即 **先读 front matter 手写的 `lastmod`，没写就回退 `date`**。想让某篇显示「最后更新」，在它的 front matter 加一行 `lastmod:` 即可，四条链路（页面 footer / `og:article:modified_time` / sitemap `<lastmod>` / RSS `<lastBuildDate>`）自动跟进。
+
+> **不要再把 `:git` 放回这条链里**。原来的默认链是 `[":git", "lastmod", "modified"]`，`:git` 排第一，而 Cloudflare Pages 用 `git clone --depth=1` 浅克隆，每篇文件的「最后一次提交」都等于那一次构建提交 —— 实测线上 64/68 条 `lastmod` 全变成构建时刻，所有文章页「最后更新」显示同一个时间。完整取证与复现命令见 `LASTMOD-DIAGNOSIS.md`。
+
+注意：`<time datetime>` 属性、opengraph `article:published_time` 不受 `dateFormat` 影响，模板里写死 RFC 3339；归档页年份由 `GroupByDate "2006"` 决定。
 
 ## 文章
 
