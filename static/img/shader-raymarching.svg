@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" width="860" height="470" role="img" aria-label="Raymarching 沿相机射线按 SDF 距离逐步前进直到命中球面的示意图">
+  <rect width="860" height="470" fill="#0d1117"/>
+  <text x="30" y="44" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="22" font-weight="700">Raymarching：沿射线按 SDF 距离步进</text>
+  <text x="30" y="70" fill="#8b949e" font-family="system-ui,sans-serif" font-size="13">每一步前进的距离 = 当前点到最近表面的距离；距离趋零即命中</text>
+  <defs>
+    <marker id="r" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#f5a524"/></marker>
+    <marker id="n" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#7ee787"/></marker>
+    <radialGradient id="sph"><stop offset="0%" stop-color="#8fd8f5"/><stop offset="100%" stop-color="#2c6f96"/></radialGradient>
+  </defs>
+  <g font-family="system-ui,sans-serif">
+    <!-- camera -->
+    <rect x="30" y="170" width="86" height="44" rx="6" fill="#132b38" stroke="#58c4dc"/>
+    <text x="73" y="197" fill="#58c4dc" font-size="13" font-weight="700" text-anchor="middle">相机 ro</text>
+    <!-- ray -->
+    <line x1="118" y1="192" x2="600" y2="192" stroke="#f5a524" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#r)"/>
+    <text x="200" y="180" fill="#f5a524" font-size="12">rd</text>
+    <!-- steps -->
+    <g fill="#f5a524">
+      <circle cx="150" cy="192" r="4"/><circle cx="215" cy="192" r="4"/><circle cx="290" cy="192" r="4"/><circle cx="360" cy="192" r="4"/>
+    </g>
+    <g fill="#8b949e" font-size="10">
+      <text x="142" y="214">t=0</text><text x="207" y="214">+d₁</text><text x="282" y="214">+d₂</text><text x="352" y="214">+d₃</text>
+    </g>
+    <!-- sphere -->
+    <circle cx="600" cy="230" r="76" fill="url(#sph)" stroke="#8fd8f5" stroke-width="2"/>
+    <circle cx="600" cy="192" r="4" fill="#7ee787"/>
+    <text x="612" y="184" fill="#7ee787" font-size="12">命中：d &lt; ε</text>
+    <!-- normal -->
+    <line x1="600" y1="192" x2="600" y2="130" stroke="#7ee787" stroke-width="2" marker-end="url(#n)"/>
+    <text x="612" y="140" fill="#7ee787" font-size="12">法线 n（中心差分）</text>
+    <!-- shadow ray -->
+    <line x1="600" y1="192" x2="680" y2="110" stroke="#bc8cff" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#n)"/>
+    <text x="684" y="108" fill="#bc8cff" font-size="12">光源方向 → 软阴影</text>
+    <!-- ground -->
+    <line x1="30" y1="400" x2="830" y2="400" stroke="#30363d" stroke-width="2"/>
+    <text x="30" y="424" fill="#8b949e" font-size="11">地面：sdPlane(p) = p.y + 1</text>
+    <!-- code block -->
+    <rect x="30" y="290" width="400" height="84" rx="6" fill="#161b22" stroke="#30363d"/>
+    <text x="45" y="314" fill="#c9d1d9" font-size="12" font-family="monospace">float sdSphere(vec3 p, float r) {</text>
+    <text x="45" y="333" fill="#c9d1d9" font-size="12" font-family="monospace">    return length(p) - r;</text>
+    <text x="45" y="352" fill="#c9d1d9" font-size="12" font-family="monospace">}</text>
+    <text x="45" y="370" fill="#8b949e" font-size="11">场景 = min(地面, 球1, 球2, 球3)</text>
+  </g>
+</svg>

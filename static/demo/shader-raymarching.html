@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raymarching SDF 着色器 demo · Exia 的博客</title>
+<style>
+:root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --muted:#8b949e; --cyan:#58c4dc; --amber:#f5a524; --green:#7ee787; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; padding:24px; }
+.wrap { max-width:1040px; margin:0 auto; }
+h1 { font-size:24px; margin:0 0 4px; }
+.sub { color:var(--muted); margin:0 0 20px; font-size:13px; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+.controls { display:flex; flex-wrap:wrap; gap:14px 20px; align-items:center; }
+label { color:var(--muted); font-size:12px; display:flex; flex-direction:column; gap:4px; }
+select,button { font:inherit; background:#21262d; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:6px 10px; cursor:pointer; }
+button.primary { background:#1f6f8b; border-color:var(--cyan); }
+canvas { width:100%; aspect-ratio:16/9; display:block; border-radius:8px; background:#050811; }
+.stats { display:flex; flex-wrap:wrap; gap:20px; margin-top:12px; font-variant-numeric:tabular-nums; }
+.stats b { color:var(--cyan); font-size:17px; }
+.stats .warn { color:var(--amber); }
+.stats .good { color:var(--green); }
+.note { color:var(--muted); font-size:12px; margin-top:10px; }
+a { color:var(--cyan); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Raymarching SDF 着色器</h1>
+  <p class="sub">纯 WebGL2 + 一段 fragment shader，没有外部库。相机射线沿 SDF 距离场步进直到命中球面；法线用中心差分算，阴影用沿光源方向的二次 marching。全部参数可调。</p>
+  <div class="panel">
+    <div class="controls">
+      <label>步进上限 <select id="steps"><option>24</option><option selected>60</option><option>100</option><option>140</option></select></label>
+      <label>球数量 <select id="balls"><option selected>1</option><option>2</option><option>3</option></select></label>
+      <label>分辨率 <select id="scale"><option value="0.4">0.4×(省电)</option><option value="0.6">0.6×</option><option value="1" selected>1× 原生</option></select></label>
+      <label>动画速度 <select id="speed"><option value="0">暂停</option><option value="0.4">0.4×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+      <button id="reset" class="primary">重置相机</button>
+    </div>
+    <div class="stats"><span>FPS <b id="fps">--</b></span><span>帧耗时 <b id="ms">--</b></span><span>渲染分辨率 <b id="res">--</b></span><span>画布 <b id="css">--</b></span></div>
+    <p class="note">FPS 是本机实时值，受 GPU / 浏览器 / 页面可见性影响。想看差异：先固定球数与速度，只改步进上限和分辨率。</p>
+  </div>
+  <div class="panel"><canvas id="c"></canvas></div>
+  <p><a href="/p/repro-shader-raymarching/">← 回文章：复现 Raymarching SDF 着色器</a></p>
+</div>
+<script id="vs" type="x-shader/x-fragment">#version 300 es
+in vec2 aPos;
+void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }
+</script>
+<script id="fs" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+out vec4 fragColor;
+uniform vec2 uRes;
+uniform float uTime;
+uniform int uSteps;
+uniform int uBalls;
+
+float sdSphere(vec3 p, float r) { return length(p) - r; }
+float sdPlane(vec3 p) { return p.y + 1.0; }
+
+float map(vec3 p) {
+    float t = uTime;
+    float d = sdPlane(p);
+    for (int i = 0; i < 3; i++) {
+        if (i >= uBalls) break;
+        float fi = float(i);
+        float a = t * 0.5 + fi * 2.0944;
+        vec3 c = vec3(cos(a) * 1.6, 0.1 + sin(t * 0.8 + fi * 2.0944) * 0.55, sin(a) * 1.6);
+        d = min(d, sdSphere(p - c, 0.85));
+    }
+    return d;
+}
+
+vec3 calcNormal(vec3 p) {
+    vec2 e = vec2(0.0012, 0.0);
+    return normalize(vec3(
+        map(p + e.xyy) - map(p - e.xyy),
+        map(p + e.yxy) - map(p - e.yxy),
+        map(p + e.yyx) - map(p - e.yyx)));
+}
+
+float softShadow(vec3 ro, vec3 rd) {
+    float res = 1.0;
+    float t = 0.02;
+    for (int i = 0; i < 24; i++) {
+        float h = map(ro + rd * t);
+        res = min(res, 8.0 * h / t);
+        t += clamp(h, 0.02, 0.25);
+        if (h < 0.001 || t > 8.0) break;
+    }
+    return clamp(res, 0.0, 1.0);
+}
+
+void main() {
+    vec2 uv = (gl_FragCoord.xy * 2.0 - uRes) / uRes.y;
+    vec3 ro = vec3(0.0, 1.4, 5.2);
+    vec3 rd = normalize(vec3(uv, -2.0));
+    float t = 0.0;
+    bool hit = false;
+    for (int i = 0; i < 140; i++) {
+        if (i >= uSteps) break;
+        vec3 p = ro + rd * t;
+        float d = map(p);
+        if (d < 0.001) { hit = true; break; }
+        t += d;
+        if (t > 30.0) break;
+    }
+    vec3 col = vec3(0.015, 0.025, 0.045);
+    if (hit) {
+        vec3 p = ro + rd * t;
+        vec3 n = calcNormal(p);
+        vec3 light = normalize(vec3(0.7, 0.9, -0.4));
+        float diff = max(dot(n, light), 0.0);
+        float sh = softShadow(p + n * 0.01, light);
+        vec3 base = vec3(0.25, 0.65, 0.92);
+        if (p.y < -0.99) {
+            float chk = mod(floor(p.x) + floor(p.z), 2.0);
+            base = mix(vec3(0.07, 0.09, 0.13), vec3(0.16, 0.19, 0.24), chk);
+        }
+        col = base * (0.16 + diff * sh);
+        col += pow(max(dot(reflect(light, n), -rd), 0.0), 32.0) * 0.45 * sh;
+        col *= 1.0 / (1.0 + t * 0.012);
+    }
+    col = pow(col, vec3(0.4545));
+    fragColor = vec4(col, 1.0);
+}
+</script>
+<script>
+(function(){
+  const c = document.getElementById('c');
+  const gl = c.getContext('webgl2', { antialias:false, alpha:false });
+  if (!gl) { c.replaceWith(Object.assign(document.createElement('p'), {textContent:'当前浏览器不支持 WebGL2，无法显示 demo。'})); return; }
+
+  function compile(type, id) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, document.getElementById(id).textContent.trim());
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, 'vs'));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, 'fs'));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  const U = n => gl.getUniformLocation(prog, n);
+  const uRes = U('uRes'), uTime = U('uTime'), uSteps = U('uSteps'), uBalls = U('uBalls');
+
+  let last = 0, elapsed = 0, frames = 0, acc = 0;
+  const $ = id => document.getElementById(id);
+
+  function resize() {
+    const scale = parseFloat($('scale').value);
+    const rect = c.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width * scale));
+    const h = Math.max(1, Math.round(rect.height * scale));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    gl.viewport(0, 0, w, h);
+    $('res').textContent = w + '×' + h;
+    $('css').textContent = Math.round(rect.width) + '×' + Math.round(rect.height);
+  }
+
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    const speed = parseFloat($('speed').value);
+    elapsed += dt * speed;
+    resize();
+    gl.uniform2f(uRes, c.width, c.height);
+    gl.uniform1f(uTime, elapsed);
+    gl.uniform1i(uSteps, parseInt($('steps').value, 10));
+    gl.uniform1i(uBalls, parseInt($('balls').value, 10));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    frames++; acc += dt;
+    if (acc >= 0.5) {
+      const fps = frames / acc;
+      $('fps').textContent = fps.toFixed(1);
+      $('ms').textContent = (1000 / fps).toFixed(1) + 'ms';
+      const el = $('fps');
+      el.className = fps >= 50 ? 'good' : (fps < 25 ? 'warn' : '');
+      frames = 0; acc = 0;
+    }
+    requestAnimationFrame(frame);
+  }
+  $('reset').addEventListener('click', () => { elapsed = 0; });
+  window.addEventListener('resize', resize);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -657,7 +657,7 @@ static/fonts/     自托管 woff2
 static/katex/     自托管 KaTeX（含 woff2 字体）
 static/waline/    自托管评论客户端 + emoji
 static/img/       配图 SVG（握手时序、渲染管线、CDN 链路、排序/粒子示意、缓存排查）
-static/demo/      可运行前端 demo（sort-visualizer.html / css-particles.html），走 /demo/ 直接访问
+static/demo/      可运行前端 demo（sort-visualizer / css-particles / shader-raymarching），走 /demo/<name> 直接访问
 static/           原样拷贝（favicon、_headers）
 layouts/          覆盖主题模板（head 埋点、rss/sitemap、footer、waline 本地化）
 analytics/        访问统计 Worker + wrangler.toml
