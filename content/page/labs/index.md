@@ -1,7 +1,7 @@
 ---
 title: "实验室"
 slug: "labs"
-description: "可运行的前端实验合集：排序可视化、CSS 粒子、Raymarching 着色器。"
+description: "可运行的前端实验合集：排序可视化、CSS 粒子、Raymarching 着色器、WebGL 管线探针。"
 date: 2026-12-09
 menu:
     main:
@@ -14,7 +14,7 @@ menu:
 
 这里放能亲手点的东西。每篇复现笔记对应一个独立 demo，纯静态 HTML、无外部依赖，单独打开也能跑。
 
-## 三件套
+## 四件套
 
 {{< demo name="sort-visualizer" title="排序可视化" desc="冒泡 / 插入 / 快排逐帧对比，实时统计比较与交换次数" >}}
 
@@ -27,6 +27,10 @@ menu:
 {{< demo name="shader-raymarching" title="Raymarching SDF" desc="WebGL2 光线步进，球数 / 步数 / 分辨率可调" >}}
 
 [复现笔记：一个 fragment shader 画出一个球](/p/repro-shader-raymarching/) —— SDF、中心差分法线、软阴影，附参数回填表。
+
+{{< demo name="webgl-pipeline" title="WebGL 管线探针" desc="读上下文参数、测 shader 编译耗时、列出活跃 uniform、量单帧 GPU 时间" >}}
+
+[拆解笔记：一个 drawArrays 怎么变成屏幕上的像素](/p/webgl-pipeline/) —— 七个阶段逐层拆，附 timer query 的正确用法。
 
 ## 怎么用
 

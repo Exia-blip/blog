@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebGL 管线探针</title>
+<style>
+  :root{color-scheme:dark;--bg:#0d1117;--panel:#161b22;--line:#30363d;--fg:#e6edf3;--muted:#8b949e;--cyan:#58c4dc;--green:#7ee787;--amber:#f5a524;--purple:#bc8cff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.7 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px 20px 60px}
+  main{max-width:860px;margin:0 auto}
+  h1{font-size:24px;margin:0 0 6px}
+  .lead{color:var(--muted);margin:0 0 22px}
+  button{background:var(--cyan);color:#05202b;border:0;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer}
+  button:hover{filter:brightness(1.12)}
+  button:disabled{opacity:.5;cursor:default}
+  .note{margin:18px 0 24px;padding:12px 16px;border-left:3px solid var(--amber);background:var(--panel);color:var(--muted);border-radius:0 8px 8px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:20px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin:0 0 12px}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:13px}
+  dt{color:var(--muted)}
+  dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .good{color:var(--green)}.warn{color:var(--amber)}.purple{color:var(--purple)}
+  details{margin-top:24px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 16px}
+  summary{cursor:pointer;color:var(--cyan);font-weight:700}
+  pre{overflow:auto;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--fg)}
+  #status{color:var(--muted);margin-left:12px}
+</style>
+</head>
+<body>
+<main>
+  <h1>WebGL 管线探针</h1>
+  <p class="lead">在你的浏览器里跑一遍：读上下文参数、编译一段 raymarching shader、测编译/链接耗时、列出活跃 uniform，并用 timer query 量单帧 GPU 时间。</p>
+  <button id="run">运行探针</button><span id="status"></span>
+  <p class="note">数字只看相对关系，别当性能基准。headless 或软件渲染（SwiftShader / llvmpipe）下的耗时和真实显卡差几个数量级；vsync 也会把帧率钉在 60。</p>
+
+  <div class="grid" id="out"></div>
+
+  <details>
+    <summary>看核心测量代码</summary>
+<pre>const gl = canvas.getContext('webgl2');
+
+// 1. 编译耗时：CPU 侧同步调用，量得到
+const t0 = performance.now();
+gl.compileShader(shader);
+const ms = performance.now() - t0;
+
+// 2. 活跃 uniform：编译器会做死代码消除
+const n = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+
+// 3. GPU 时间：必须走 timer query，performance.now() 量不到
+const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+const q = gl.createQuery();
+gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+gl.drawArrays(gl.TRIANGLES, 0, 3);
+gl.endQuery(ext.TIME_ELAPSED_EXT);
+// 下一个事件循环里再读 QUERY_RESULT，结果没就绪就再等</pre>
+  </details>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const out = $('out');
+
+const VS = `#version 300 es
+void main(){
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+const FS = `#version 300 es
+precision highp float;
+out vec4 fragColor;
+uniform vec2 uRes;
+uniform float uTime;
+float sdSphere(vec3 p, float r){ return length(p) - r; }
+float map(vec3 p){ return sdSphere(p - vec3(0.0, 0.0, 3.0), 1.0); }
+void main(){
+  vec2 uv = (gl_FragCoord.xy * 2.0 - uRes) / uRes.y;
+  vec3 ro = vec3(0.0), rd = normalize(vec3(uv, 1.5));
+  float t = 0.0;
+  for (int i = 0; i < 60; i++) {
+    float d = map(ro + rd * t);
+    if (d < 0.001 || t > 8.0) break;
+    t += d;
+  }
+  fragColor = vec4(vec3(t > 8.0 ? 0.0 : 1.0), 1.0);
+}`;
+
+function card(title, rows, cls) {
+  const s = document.createElement('section');
+  s.innerHTML = '<h2>' + title + '</h2><dl>' +
+    rows.map(([k, v, c]) => `<dt>${k}</dt><dd class="${c || ''}">${v}</dd>`).join('') + '</dl>';
+  return s;
+}
+
+function compile(gl, type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  const t0 = performance.now();
+  gl.compileShader(s);
+  return { s, ms: performance.now() - t0,
+           ok: gl.getShaderParameter(s, gl.COMPILE_STATUS),
+           log: gl.getShaderInfoLog(s) || '' };
+}
+
+function run() {
+  $('run').disabled = true;
+  $('status').textContent = '采样中…';
+  out.innerHTML = '';
+  setTimeout(() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 512;
+    const gl = c.getContext('webgl2', { antialias: false });
+    if (!gl) { $('status').textContent = '此浏览器不支持 WebGL2'; $('run').disabled = false; return; }
+
+    out.append(card('环境', [
+      ['VERSION', gl.getParameter(gl.VERSION)],
+      ['GLSL', gl.getParameter(gl.SHADING_LANGUAGE_VERSION)],
+      ['VENDOR', gl.getParameter(gl.VENDOR)],
+      ['RENDERER', gl.getParameter(gl.RENDERER)],
+    ], 'env'));
+
+    const exts = gl.getSupportedExtensions();
+    out.append(card('能力上限', [
+      ['扩展数量', exts.length, 'good'],
+      ['timer query', exts.includes('EXT_disjoint_timer_query_webgl2') ? '可用' : '不可用', exts.includes('EXT_disjoint_timer_query_webgl2') ? 'good' : 'warn'],
+      ['MAX_TEXTURE_SIZE', gl.getParameter(gl.MAX_TEXTURE_SIZE)],
+      ['片段 uniform 向量', gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS)],
+      ['varying 向量', gl.getParameter(gl.MAX_VARYING_VECTORS)],
+      ['MAX_SAMPLES', gl.getParameter(gl.MAX_SAMPLES)],
+    ]));
+
+    const v = compile(gl, gl.VERTEX_SHADER, VS);
+    const f = compile(gl, gl.FRAGMENT_SHADER, FS);
+    const p = gl.createProgram();
+    gl.attachShader(p, v.s); gl.attachShader(p, f.s);
+    const t0 = performance.now();
+    gl.linkProgram(p);
+    const linkMs = performance.now() - t0;
+    gl.useProgram(p);
+
+    const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    const names = [];
+    for (let i = 0; i < n; i++) names.push(gl.getActiveUniform(p, i).name);
+
+    out.append(card('编译与链接', [
+      ['顶点着色器', v.ms.toFixed(3) + ' ms · ' + (v.ok ? '成功' : '失败'), v.ok ? 'good' : 'warn'],
+      ['片元着色器', f.ms.toFixed(3) + ' ms · ' + (f.ok ? '成功' : '失败'), f.ok ? 'good' : 'warn'],
+      ['链接', linkMs.toFixed(3) + ' ms · ' + (gl.getProgramParameter(p, gl.LINK_STATUS) ? '成功' : '失败'), 'good'],
+      ['声明 / 活跃 uniform', '2 / ' + n, n < 2 ? 'warn' : ''],
+      ['活跃名字', names.join(', ')],
+    ]));
+
+    gl.bindVertexArray(gl.createVertexArray());
+    gl.uniform2f(gl.getUniformLocation(p, 'uRes'), c.width, c.height);
+    const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+    const q = ext && gl.createQuery();
+    if (ext) gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (ext) gl.endQuery(ext.TIME_ELAPSED_EXT);
+
+    const timing = card('单帧计时', [
+      ['GPU 时间', ext ? '等待结果…' : '扩展不可用', ext ? '' : 'warn'],
+    ]);
+    out.append(timing);
+    $('status').textContent = '';
+    $('run').disabled = false;
+
+    if (!ext) return;
+    let tries = 0;
+    (function poll() {
+      const ready = gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE);
+      const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
+      if (ready || ++tries > 180) {
+        const ns = ready && !disjoint ? gl.getQueryParameter(q, gl.QUERY_RESULT) : null;
+        const row = timing.querySelectorAll('dd')[0];
+        row.textContent = ns === null ? '读取失败（disjoint 或超时）'
+          : (ns / 1e6).toFixed(4) + ' ms';
+        row.className = ns === null ? 'warn' : 'good';
+      } else requestAnimationFrame(poll);
+    })();
+  }, 30);
+}
+
+$('run').addEventListener('click', run);
+</script>
+</body>
+</html>

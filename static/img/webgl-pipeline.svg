@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 460" width="860" height="460" role="img" aria-label="WebGL2 从 JS 调用到屏幕的七个管线阶段，附本机实测数据">
+  <rect width="860" height="460" fill="#0d1117"/>
+  <text x="30" y="44" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="22" font-weight="700">从 drawArrays 到像素：WebGL2 七阶段</text>
+  <text x="30" y="70" fill="#8b949e" font-family="system-ui,sans-serif" font-size="13">本机 headless Chrome 实测 · WebGL 2.0 (OpenGL ES 3.0) · 32 个扩展 · 编译 &lt; 0.1ms</text>
+  <defs><marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#58c4dc"/></marker></defs>
+  <g font-family="system-ui,sans-serif">
+    <rect x="26" y="108" width="105" height="68" rx="8" fill="#132b38" stroke="#58c4dc"/>
+    <text x="78" y="134" fill="#58c4dc" font-size="12" font-weight="700" text-anchor="middle">1 JS 调用</text>
+    <text x="78" y="154" fill="#8b949e" font-size="10" text-anchor="middle">drawArrays</text>
+    <text x="78" y="168" fill="#8b949e" font-size="10" text-anchor="middle">uniform1f</text>
+
+    <rect x="143" y="108" width="105" height="68" rx="8" fill="#132b38" stroke="#58c4dc"/>
+    <text x="195" y="134" fill="#58c4dc" font-size="12" font-weight="700" text-anchor="middle">2 上下文</text>
+    <text x="195" y="154" fill="#8b949e" font-size="10" text-anchor="middle">webgl2</text>
+    <text x="195" y="168" fill="#8b949e" font-size="10" text-anchor="middle">状态机就绪</text>
+
+    <rect x="260" y="108" width="105" height="68" rx="8" fill="#2d1f3d" stroke="#bc8cff"/>
+    <text x="312" y="134" fill="#bc8cff" font-size="12" font-weight="700" text-anchor="middle">3 顶点着色器</text>
+    <text x="312" y="154" fill="#8b949e" font-size="10" text-anchor="middle">gl_VertexID</text>
+    <text x="312" y="168" fill="#8b949e" font-size="10" text-anchor="middle">全屏三角形</text>
+
+    <rect x="377" y="108" width="105" height="68" rx="8" fill="#2d1f3d" stroke="#bc8cff"/>
+    <text x="429" y="134" fill="#bc8cff" font-size="12" font-weight="700" text-anchor="middle">4 图元装配</text>
+    <text x="429" y="154" fill="#8b949e" font-size="10" text-anchor="middle">裁切空间</text>
+    <text x="429" y="168" fill="#8b949e" font-size="10" text-anchor="middle">→ 三角形</text>
+
+    <rect x="494" y="108" width="105" height="68" rx="8" fill="#3a2a12" stroke="#f5a524"/>
+    <text x="546" y="134" fill="#f5a524" font-size="12" font-weight="700" text-anchor="middle">5 光栅化</text>
+    <text x="546" y="154" fill="#8b949e" font-size="10" text-anchor="middle">插值</text>
+    <text x="546" y="168" fill="#8b949e" font-size="10" text-anchor="middle">生成片元</text>
+
+    <rect x="611" y="108" width="105" height="68" rx="8" fill="#3a2a12" stroke="#f5a524"/>
+    <text x="663" y="134" fill="#f5a524" font-size="12" font-weight="700" text-anchor="middle">6 片元着色器</text>
+    <text x="663" y="154" fill="#8b949e" font-size="10" text-anchor="middle">SDF 步进</text>
+    <text x="663" y="168" fill="#8b949e" font-size="10" text-anchor="middle">60 次循环</text>
+
+    <rect x="728" y="108" width="105" height="68" rx="8" fill="#163b2a" stroke="#7ee787"/>
+    <text x="780" y="134" fill="#7ee787" font-size="12" font-weight="700" text-anchor="middle">7 帧缓冲</text>
+    <text x="780" y="154" fill="#8b949e" font-size="10" text-anchor="middle">混合 / 深度</text>
+    <text x="780" y="168" fill="#8b949e" font-size="10" text-anchor="middle">→ 屏幕</text>
+
+    <line x1="133" y1="142" x2="141" y2="142" stroke="#58c4dc" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="250" y1="142" x2="258" y2="142" stroke="#58c4dc" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="367" y1="142" x2="375" y2="142" stroke="#bc8cff" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="484" y1="142" x2="492" y2="142" stroke="#f5a524" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="601" y1="142" x2="609" y2="142" stroke="#f5a524" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="718" y1="142" x2="726" y2="142" stroke="#7ee787" stroke-width="2" marker-end="url(#a)"/>
+
+    <rect x="26" y="212" width="807" height="222" rx="10" fill="#161b22" stroke="#30363d"/>
+    <text x="48" y="242" fill="#e6edf3" font-size="14" font-weight="700">探针实测（headless Chrome，软件渲染）</text>
+    <line x1="48" y1="256" x2="810" y2="256" stroke="#30363d"/>
+
+    <text x="48" y="282" fill="#8b949e" font-size="12">VERSION</text>
+    <text x="230" y="282" fill="#e6edf3" font-size="12">WebGL 2.0 (OpenGL ES 3.0 Chromium)</text>
+    <text x="48" y="306" fill="#8b949e" font-size="12">GLSL</text>
+    <text x="230" y="306" fill="#e6edf3" font-size="12">WebGL GLSL ES 3.00</text>
+    <text x="48" y="330" fill="#8b949e" font-size="12">扩展</text>
+    <text x="230" y="330" fill="#7ee787" font-size="12">32 个，含 EXT_disjoint_timer_query_webgl2</text>
+    <text x="48" y="354" fill="#8b949e" font-size="12">编译 / 链接</text>
+    <text x="230" y="354" fill="#e6edf3" font-size="12">VS 0ms · FS 0ms · link 0~0.1ms</text>
+    <text x="48" y="378" fill="#8b949e" font-size="12">活跃 uniform</text>
+    <text x="230" y="378" fill="#f5a524" font-size="12">1 / 声明 2 —— uTime 被死代码消除</text>
+    <text x="48" y="402" fill="#8b949e" font-size="12">单帧 GPU 时间</text>
+    <text x="230" y="402" fill="#e6edf3" font-size="12">0.009~0.06ms（软件渲染，不代表显卡）</text>
+  </g>
+</svg>

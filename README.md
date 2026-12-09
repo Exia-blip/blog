@@ -626,7 +626,7 @@ Stack 自带 6 个，主题模板在 `themes/hugo-theme-stack/layouts/_shortcode
 
 本站新增 `demo`：`{{< demo name="sort-visualizer" title="..." desc="..." >}}`，把 `static/demo/<name>.html` 包成一张卡片。`name` 必填，其余可选。样式在 `assets/scss/custom.scss` 的 `.demo-card`。
 
-三个 demo 的索引页在 `content/page/labs/index.md`（`/labs/`，侧栏菜单项，图标 `assets/icons/flask.svg`）。新增 demo 时同步在这里加卡片和笔记链接。
+四个 demo 的索引页在 `content/page/labs/index.md`（`/labs/`，侧栏菜单项，图标 `assets/icons/flask.svg`）。新增 demo 时同步在这里加卡片和笔记链接。
 
 技术文的「踩坑记录」只写在 front matter 的 `pitfalls` 数组里，由 `layouts/_partials/article/components/pitfalls.html` 自动注入文末——不要在正文再手写一节，会出现两个踩坑列表。测 WebGL 性能别用同步循环加 `performance.now()`：GPU 命令异步入队，量到的是 CPU 入队时间；要量 GPU 耗时用 `EXT_disjoint_timer_query_webgl2`，看整体流畅度就采样 rAF 帧间隔。
 
@@ -661,7 +661,7 @@ static/fonts/     自托管 woff2
 static/katex/     自托管 KaTeX（含 woff2 字体）
 static/waline/    自托管评论客户端 + emoji
 static/img/       配图 SVG（握手时序、渲染管线、CDN 链路、排序/粒子示意、缓存排查）
-static/demo/      可运行前端 demo（sort-visualizer / css-particles / shader-raymarching），走 /demo/<name> 直接访问
+static/demo/      可运行前端 demo（sort-visualizer / css-particles / shader-raymarching / webgl-pipeline），走 /demo/<name> 直接访问
 static/           原样拷贝（favicon、_headers）
 layouts/          覆盖主题模板（head 埋点、rss/sitemap、footer、waline 本地化）
 analytics/        访问统计 Worker + wrangler.toml
