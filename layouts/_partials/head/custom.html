@@ -63,3 +63,11 @@
 </script>
 {{- end }}
 {{- end }}
+
+{{- /* 功能页（无正文）：sitemap 已在 layouts/sitemap.xml 里按同一键排除，这里同步 noindex */ -}}
+{{- if .Params.noSitemap }}
+<meta name="robots" content="noindex, follow">
+{{- end }}
+
+{{- /* iOS「添加到主屏幕」图标；没有这张时系统会拿页面截图缩放，图标会糊。由 scripts/gen-assets.mjs 生成 */ -}}
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">

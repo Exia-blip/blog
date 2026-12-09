@@ -1,0 +1,28 @@
+{{- /*
+  覆盖主题 data/title.html：<title> 的中文化
+
+  主题原版两处英文硬编码：
+    · 分页 -> "Page %d"，产出 "Page 2 - Exia 的博客"
+    · 404  -> 用 Hugo 内置页面的 .Title，即 "404 Page not found"
+
+  这里只换这两处文案，其余逻辑（分页在前、站点名兜底、分隔符 " - "）与主题一致。
+  单语中文站，不引 i18n 键，避免为两个字符串加一层间接。
+*/ -}}
+
+{{- $pageTitle := .Title -}}
+{{- $siteTitle := .Site.Title -}}
+{{- $paginator := partial "helper/paginator.html" . -}}
+
+{{- $title := slice -}}
+
+{{- if and $paginator $paginator.HasPrev -}}
+    {{- $title = $title | append (printf "第 %d 页" $paginator.PageNumber) -}}
+{{- end -}}
+
+{{- if eq .Kind "404" -}}
+    {{- $pageTitle = "页面不存在" -}}
+{{- end -}}
+
+{{- $title = $title | append (default $siteTitle $pageTitle) -}}
+
+{{ return delimit $title " - " }}

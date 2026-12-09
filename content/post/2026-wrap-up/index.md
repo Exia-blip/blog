@@ -4,6 +4,9 @@ description: "开站两个月，把一套博客从空壳折腾到自托管统计
 date: 2026-12-02T09:50:00+08:00
 categories:
     - 记录
+tags:
+    - 博客
+    - 自托管
 image: ""
 keywords:
     - 博客

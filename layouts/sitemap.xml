@@ -11,6 +11,8 @@
 {{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML -}}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   {{- range .Pages }}
+  {{- /* noSitemap: true 的功能页（如 /search/）不进 sitemap —— 无正文内容，收录只会拉低站点质量分 */ -}}
+  {{- if not .Params.noSitemap }}
   <url>
     <loc>{{ .Permalink }}</loc>
     {{- if not .Lastmod.IsZero }}
@@ -28,5 +30,6 @@
       {{- end }}
     {{- end }}
   </url>
+  {{- end }}
   {{- end }}
 </urlset>

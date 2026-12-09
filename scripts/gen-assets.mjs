@@ -82,4 +82,6 @@ mkdirSync(resolve(root, 'assets/img'), { recursive: true });
 mkdirSync(resolve(root, 'static/img'), { recursive: true });
 writeFileSync(resolve(root, 'assets/img/avatar.png'), png(512, 512, painter));
 writeFileSync(resolve(root, 'static/img/favicon.png'), png(192, 192, painter));
-console.log('generated assets/img/avatar.png + static/img/favicon.png');
+// iOS「添加到主屏幕」用 180×180；不提供的话系统会拿页面截图缩放，图标会糊
+writeFileSync(resolve(root, 'static/img/apple-touch-icon.png'), png(180, 180, painter));
+console.log('generated assets/img/avatar.png + static/img/favicon.png + static/img/apple-touch-icon.png');

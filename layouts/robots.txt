@@ -1,0 +1,11 @@
+{{- /*
+  覆盖 Hugo 内置 robots.txt
+
+  内置模板在 enableRobotsTXT = true 且无自定义模板时只输出一行 "User-agent: *"，
+  缺 Sitemap 声明。搜索引擎仍能靠 /sitemap.xml 默认路径猜，但显式声明是标准做法，
+  也便于 robots 与 sitemap 不一致时排查。
+*/ -}}
+User-agent: *
+Allow: /
+
+Sitemap: {{ "sitemap.xml" | absURL }}
