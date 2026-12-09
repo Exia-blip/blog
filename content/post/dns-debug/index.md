@@ -2,6 +2,7 @@
 title: "一次 DNS 解析失败的完整排查"
 description: "从 dig 到 curl --resolve，逐层定位解析失败到底发生在哪一环。"
 date: 2026-11-30T21:00:00+08:00
+lastmod: 2026-12-10T01:12:00+08:00
 categories:
     - 拆解
 tags:
@@ -102,3 +103,7 @@ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/
 ```
 
 五条命令跑完，问题一定落在某一层上。DNS 排查的难点从来不是技术，是缺少顺序。
+
+---
+
+> 这一跳在整条链路里的位置，见[《从 URL 到像素：一次请求在我这条链路上发生了什么》](/p/url-to-pixel/)。

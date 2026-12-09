@@ -2,6 +2,7 @@
 title: "一次 HTTPS 握手拆开看：TLS 1.3 到底发了几个包"
 description: "用真实连接数据拆开 TLS 1.3 握手：1-RTT 的四个时刻、证书在哪一包，以及和 TLS 1.2 的差别。"
 date: 2026-12-03T21:00:00+08:00
+lastmod: 2026-12-10T01:12:00+08:00
 categories:
     - 拆解
 tags:
@@ -73,3 +74,7 @@ Wireshark 里用 `tls.handshake.type == 1` 看 ClientHello，`tls.record.version
 ## 结论
 
 一次 TLS 1.3 完整握手：逻辑上三个步骤，网络上一个 RTT，证书链和密钥协商在第一个往返里全部完成。TLS 1.2 需要两个 RTT，这就是 143ms 链路里那 70ms 的来源。
+
+---
+
+> 这一跳在整条链路里的位置，见[《从 URL 到像素：一次请求在我这条链路上发生了什么》](/p/url-to-pixel/)。

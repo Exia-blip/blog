@@ -2,6 +2,7 @@
 title: "拆 Hugo 渲染 pipeline：一个 Markdown 怎么变成 index.html"
 description: "从 config、content 到模板查找和资源管道，用 debug 日志拆开 Hugo 把 Markdown 变成 HTML 的全过程。"
 date: 2026-12-04T22:00:00+08:00
+lastmod: 2026-12-10T01:12:00+08:00
 categories:
     - 拆解
 tags:
@@ -67,3 +68,7 @@ hugo --logLevel debug --gc --minify
 ## 为什么这个顺序重要
 
 改了 `params.toml` 没生效？先看是不是写在表里了。改了模板没生效？先看覆盖路径是不是和主题内一致。改了样式没生效？先看图片和 SCSS 是不是放在了 Pipes 能拿到的目录。管线拆清楚之后，这些问题都能定位到具体一段。
+
+---
+
+> 这一跳在整条链路里的位置，见[《从 URL 到像素：一次请求在我这条链路上发生了什么》](/p/url-to-pixel/)。

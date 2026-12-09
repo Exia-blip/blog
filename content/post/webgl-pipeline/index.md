@@ -2,6 +2,7 @@
 title: "拆 WebGL 渲染管线：一个 drawArrays 怎么变成屏幕上的像素"
 description: "从 JS 调用到帧缓冲，用本机 WebGL2 探针拆开七个阶段：编译与链接、图元装配、光栅化、片元执行，以及 GPU 计时为什么不能用 performance.now()。"
 date: 2026-12-09T22:40:00+08:00
+lastmod: 2026-12-10T01:12:00+08:00
 categories:
     - 拆解
 tags:
@@ -234,3 +235,7 @@ function auditUniforms(gl, program, declared) {
 WebGL 的性能问题几乎从来不在"代码写得长不长"，而在"每个片元跑了多少次"和"计时工具用对没有"。把管线拆成七段之后，哪一段是当前瓶颈、该拿什么工具量，就能定位了。
 
 下一篇复现篇会回到 shader 本身，用 raymarching 的旋钮把这里的"每个片元多少次"变成可以自己填的表。
+
+---
+
+> 这一跳在整条链路里的位置，见[《从 URL 到像素：一次请求在我这条链路上发生了什么》](/p/url-to-pixel/)。
