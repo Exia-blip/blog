@@ -24,15 +24,34 @@ enableEmoji = true
 summaryLength = 140
 timeZone = "Asia/Shanghai"
 
-# 用 git 提交时间当 .Lastmod（front matter 里手写 lastmod 优先）
-# 作用：文章改过之后页面出现「最后更新」，RSS lastBuildDate / sitemap lastmod 跟着变准
-# 实测 Cloudflare Pages 构建环境带 .git，线上能拿到真实提交时间；
-# 万一下次浅克隆拿不到，Hugo 回退 date，不会构建失败。
+# .GitInfo 元数据（提交哈希 / 作者 / 提交时间），供模板按需取用。
+# 注意：它不参与 .Lastmod 计算 —— 解析链见下方 [frontmatter]。
+# 起因：Cloudflare Pages 用 git clone --depth=1 浅克隆，每篇文件「最后一次提交」
+# 都等于那一次构建提交，实测线上 64/68 条 sitemap lastmod 全变成构建时刻，
+# 而本地完整历史下有 11 个不同值。浅克隆里 :git 拿到的不是内容真实修改时间，
+# 所以 lastmod 不再走 git。
 enableGitInfo = true
 
 # 分页
 [pagination]
     pagerSize = 6
+
+# ---------------------------------------------------------------------------
+# .Lastmod 解析链 —— 显式覆盖 Hugo 默认值
+#
+# Hugo 默认：lastmod = [":git", "lastmod", "modified"]
+#   ":git" 排在第一位，git 提交时间压过 front matter 手写 lastmod。
+#   浅克隆下它就等于构建时刻（见上方 enableGitInfo 注释）。这里摘掉 ":git"：
+#     先读 front matter 的 lastmod，没有再回退 date（date 的默认链已含 lastmod，
+#     所以只写 lastmod 不写 date 的文章依然成立）。
+# 后果，必须知道：
+#   · sitemap <lastmod>、RSS <lastBuildDate>、页面「最后更新」全部只认 front matter
+#   · 没手写 lastmod 的文章 Lastmod == Date，主题判 `ne .Lastmod .Date` 为假，
+#     页面不渲染「最后更新」行 —— 想让某篇显示，就在 front matter 写 lastmod
+#   · 不再随构建时间漂移：完整克隆 / 浅克隆 / Direct Upload 构建结果一致
+# ---------------------------------------------------------------------------
+[frontmatter]
+    lastmod = ["lastmod", "date"]
 
 # 生成干净的 URL：/p/slug/、/关于页 slug/
 [permalinks]

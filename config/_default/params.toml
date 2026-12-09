@@ -73,7 +73,7 @@
         # 默认 "Jan 02, 2006"
         published = "2006年1月2日"
         # 默认 "Jan 02, 2006 15:04 MST"；站点单时区，省略 MST
-        # 仅当文章 Lastmod ≠ Date 时显示（启用 enableGitInfo 后改文章即触发）
+        # 仅当文章 Lastmod ≠ Date 时显示（需手写 lastmod，解析链见 hugo.toml [frontmatter]）
         lastUpdated = "2006年1月2日 15:04"
 
         # 机器可读（订阅器 / 搜索引擎解析用）。必须走规范格式，不能中文化：

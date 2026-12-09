@@ -2,10 +2,10 @@
   覆盖 Hugo 内置 sitemap 模板：lastmod 格式由 params.dateFormat.sitemap 控制
   默认 "2006-01-02T15:04:05-07:00"（W3C Datetime，sitemaps.org 规范要求）
 
-  lastmod 来源 = 页面 .Lastmod：
-    · front matter 手写 lastmod
-    · 否则 enableGitInfo 取该文件最后一次提交时间
-    · 再否则回退 date
+  lastmod 来源 = 页面 .Lastmod，解析链在 config/_default/hugo.toml 的 [frontmatter]：
+    · front matter 手写 lastmod / modified
+    · 否则回退 date
+  不再取 git 提交时间：Cloudflare Pages 浅克隆会让它全等于构建时刻（64/68 条被污染过）。
 */ -}}
 {{- $dateFmt := site.Params.dateFormat.sitemap | default "2006-01-02T15:04:05-07:00" -}}
 {{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML -}}
