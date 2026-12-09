@@ -38,6 +38,9 @@ hugo new content post/my-post/index.md
 
 # 更新主题到最新 tag
 cd themes/hugo-theme-stack && git fetch --tags && git checkout v4.0.4 && cd ../..
+
+# 代码块静态审计（JS + GLSL，改动代码后跑）
+node scripts/audit-codeblocks.mjs
 ```
 
 PowerShell 里如果 hugo 不在 PATH：
@@ -666,8 +669,37 @@ static/           原样拷贝（favicon、_headers）
 layouts/          覆盖主题模板（head 埋点、rss/sitemap、footer、waline 本地化）
 analytics/        访问统计 Worker + wrangler.toml
 comments/         Waline 评论 Worker + D1 migration
-scripts/          deploy.sh 部署脚本、gen-assets.mjs 占位图生成
+scripts/          deploy.sh 部署脚本、gen-assets.mjs 占位图生成、audit-codeblocks.mjs 代码块审计
 ```
+
+## 代码块审计（2026-12-09）
+
+入口：`node scripts/audit-codeblocks.mjs`。脚本在仓库内，换会话 / 换机器都能直接复跑；传参可指定别的仓库根目录。退出码 0 = 无 FAIL，有 FAIL 时非零。
+
+**基线**：JS 18 块（文章 11 + layouts/static-demo 内联 7）+ GLSL 11 块（文章 7 + demo shader 4）= 29 块。当前结果 `OK=29 WARN=0 INFO=1 FAIL=0`。
+
+**校验范围**：
+- JS：`content/` 的 ` ```js ` / ` ```javascript ` 块、`layouts/` 与 `static/demo/` 的内联 `<script>`。走 `node --check`；Hugo 模板占位 `{{ ... }}` 先替成字符串字面量，模拟渲染后产物。
+- GLSL：`content/` 的 ` ```glsl ` 块、demo 里 `type="x-shader/*"` 的 shader、JS 中 ` ```#version ` 模板字符串。本机无 glslangValidator / naga，做的是括号配平 + uniform 声明与 JS 侧 `getUniformLocation` / `U()` 双向比对，**不等于真编译**。
+- uniform 比对以「文件 + program」为单位：VS/FS 的声明合并成一个集合再对，不能拿单个 shader 的声明去套 JS。
+
+**排除项**：`themes/`、`node_modules/`、`static/katex/`、`static/waline/`（第三方 vendor）。这些目录里的 `placeholder` / `TODO` 命中是噪声。
+
+**已知 INFO**：`webgl-pipeline.html` 的 FS 声明了 `uTime` 但 JS 未取，shader 里也没实际使用——编译器 DCE 会消除它，属于预期静默，正是 `b0c4f26` 那篇讲的坑，不要用「补一个 getUniformLocation」去"修"。
+
+**2026-12-09 修复记录**（commit `c852342`，此前 `b0c4f26` / `1d98547`）：
+1. `EXT_disjoint_timer_query_webgl2` 取扩展后未判空就在同步路径读结果 → 补 `ext &&` 判空 + 下一事件循环轮询 `QUERY_RESULT`，并检查 `GPU_DISJOINT_EXT`。
+2. 一致性哈希 `remove` 片段注释承诺统计迁移去向却没实现 → 补实测迁移率数字。
+3. 快排片段顶层 `await` 在顶层上下文复制即用会报错 → 补 `async function` 签名。**定性为可复制性缺陷，不是伪代码 / 假阳性**：片段在原上下文合法，但读者直接抄走跑不动。
+4. 两个 JS 块各自 `const before` 合法、粘贴到同一作用域即重复声明 → 校验脚本逐块跑抓不到，此处靠人工拼接复核。
+
+## 线上验证须知（三个已踩过的坑）
+
+下面三条各踩过一次，再踩就是重复劳动：
+
+1. **沙盒出口可能拦请求**。我们的沙盒里 `curl` 直连 `blog-err.pages.dev` 会拿到 403 + 332 字节响应体，那是出口拦截，不是站点状态。加 `--noproxy '*'` 拿真实状态码；`curl -I` 贴原始响应头（含 `CF-RAY`），不要靠被拦的请求推线上结论。已知正确路径：`/p/webgl-pipeline/` 200；不存在 `/p/webgl-render-pipeline/`（404）。
+2. **Cloudflare 回源会 gzip / Brotli**。`curl` 不加 `--compressed` 时拿到压缩字节，`grep` 关键字会落空并误判「内容没生效」。
+3. **Hugo `--minify` + 代码高亮会把 token 拆进 `<span>`**。产物里 `async function` 中间可能插了标签，直接 `grep` 整词匹配不到。先 `sed 's/<[^>]*>//g'` 去标签再匹配，或改抓短子串。
 
 ## 待办（自己填）
 

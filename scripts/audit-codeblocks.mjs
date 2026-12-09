@@ -1,0 +1,211 @@
+#!/usr/bin/env node
+/**
+ * 代码块静态审计 —— 本站自有代码（content/ + layouts/ + static/）
+ *
+ * 用法：node scripts/audit-codeblocks.mjs [repoRoot]
+ *   repoRoot 默认为脚本所在仓库根目录，也可传入路径。
+ *
+ * 校验范围：
+ *   1. JS  ：文章 ```js / ```javascript 块 + layouts//static/demo 内联 <script>
+ *            -> node --check（ESM 模式，模板占位 {{ ... }} 替换为字符串字面量）
+ *   2. GLSL：文章 ```glsl 块 + demo 的 type="x-shader/*" 块 + JS 里的 GLSL 模板字符串
+ *            -> 括号配平、uniform 声明与 JS 侧 getUniformLocation 双向比对
+ *
+ * 排除项：themes/、node_modules/、static/katex/、static/waline/（第三方 vendor）
+ * 注意  ：静态校验不等于 glslangValidator 真编译；本机无 GLSL 工具链时以此兜底。
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(process.argv[2] || path.join(SCRIPT_DIR, '..'));
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-codeblocks-'));
+const VENDOR = ['node_modules', 'themes', 'katex', 'waline'];
+
+function walk(dir, exts) {
+  const out = [];
+  if (!fs.existsSync(dir)) return out;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (VENDOR.includes(e.name)) continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...walk(p, exts));
+    else if (exts.some((x) => e.name.endsWith(x))) out.push(p);
+  }
+  return out;
+}
+
+const rel = (f) => path.relative(ROOT, f).replace(/\\/g, '/');
+const rows = [];
+function row(kind, status, label, detail = '') {
+  rows.push({ kind, status, label, detail });
+}
+
+/* ---------- JS 校验 ---------- */
+function checkJs(label, code) {
+  const f = path.join(TMP, `chunk${rows.length}.mjs`);
+  fs.writeFileSync(f, code, 'utf8');
+  try {
+    execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
+    row('JS', 'OK', label);
+  } catch (err) {
+    row('JS', 'FAIL', label, String(err.stderr || '').trim().split('\n').slice(0, 2).join(' / '));
+  }
+}
+
+const mds = walk(path.join(ROOT, 'content'), ['.md']);
+let jsBlocks = 0;
+for (const file of mds) {
+  const txt = fs.readFileSync(file, 'utf8');
+  const re = /```(?:js|javascript)\s*\r?\n([\s\S]*?)```/g;
+  let m;
+  let i = 0;
+  while ((m = re.exec(txt))) checkJs(`${rel(file)}#js${++i}`, m[1]), jsBlocks++;
+}
+
+const htmls = [...walk(path.join(ROOT, 'layouts'), ['.html']), ...walk(path.join(ROOT, 'static', 'demo'), ['.html'])];
+let jsInline = 0;
+for (const file of htmls) {
+  const txt = fs.readFileSync(file, 'utf8');
+  const re = /<script(?![^>]*\bsrc\s*=)([^>]*)>([\s\S]*?)<\/script>/gi;
+  let m;
+  let i = 0;
+  while ((m = re.exec(txt))) {
+    if (/\btype\s*=\s*["'](?!text\/javascript|module|application\/javascript)[^"']*["']/i.test(m[1])) continue;
+    checkJs(`${rel(file)}#inline${++i}`, m[2].replace(/\{\{[\s\S]*?\}\}/g, '"__TPL__"'));
+    jsInline++;
+  }
+}
+
+/* ---------- GLSL 静态校验 ---------- */
+function stripComments(src) {
+  let out = '';
+  let i = 0;
+  while (i < src.length) {
+    if (src[i] === '/' && src[i + 1] === '/') {
+      while (i < src.length && src[i] !== '\n') i++;
+      continue;
+    }
+    if (src[i] === '/' && src[i + 1] === '*') {
+      i += 2;
+      while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) i++;
+      i += 2;
+      continue;
+    }
+    out += src[i++];
+  }
+  return out;
+}
+
+function balance(src) {
+  const s = stripComments(src);
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  const stack = [];
+  for (const c of s) {
+    if ('([{'.includes(c)) stack.push(c);
+    else if (')]}'.includes(c) && stack.pop() !== pairs[c]) return `括号不匹配: 多余 ${c}`;
+  }
+  return stack.length ? `括号未闭合: ${stack.join('')}` : null;
+}
+
+function declaredUniforms(src) {
+  const s = stripComments(src);
+  const re = /^\s*uniform\s+(?:lowp\s+|mediump\s+|highp\s+)?\w+\s+(\w+)\s*(?:\[[^\]]*\])?\s*;/gm;
+  const out = new Set();
+  let m;
+  while ((m = re.exec(s))) out.add(m[1]);
+  return out;
+}
+
+function jsUniformNames(js) {
+  const out = new Set();
+  let m;
+  const re1 = /getUniformLocation\s*\([^,]+,\s*['"]([\w.]+)['"]/g;
+  while ((m = re1.exec(js))) out.add(m[1].replace(/\[0\]$/, ''));
+  const re2 = /\bU\s*\(\s*['"]([\w.]+)['"]\s*\)/g;
+  while ((m = re2.exec(js))) out.add(m[1].replace(/\[0\]$/, ''));
+  return out;
+}
+
+function usedUniforms(src, decls) {
+  const s = stripComments(src).replace(/^\s*uniform\b.*;$/gm, '');
+  const used = new Set();
+  for (const u of decls) if (new RegExp(`\\b${u}\\b`).test(s)) used.add(u);
+  return used;
+}
+
+let glslBlocks = 0;
+function checkGlsl(label, src) {
+  glslBlocks++;
+  const err = balance(src);
+  row('GLSL', err ? 'FAIL' : 'OK', label, err);
+}
+
+// uniform 比对以「文件+程序」为单位：JS 侧 getUniformLocation 面向的是链接后的 program，
+// 声明分散在 VS/FS 两个 shader 里，不能拿单 shader 的声明集合去套。
+function compareUniforms(fileLabel, shaders, jsContext) {
+  const decls = new Set();
+  const used = new Set();
+  for (const src of shaders) {
+    const d = declaredUniforms(src);
+    for (const name of d) decls.add(name);
+    for (const name of usedUniforms(src, d)) used.add(name);
+  }
+  const jsNames = jsUniformNames(jsContext);
+  for (const name of jsNames) {
+    if (!decls.has(name)) {
+      row('UNIFORM', 'FAIL', `${fileLabel} -> JS 取了 "${name}" 但 program 内无 shader 声明`, '静默失效：getUniformLocation 返回 null');
+    }
+  }
+  for (const name of decls) {
+    if (!jsNames.has(name)) {
+      const why = used.has(name) ? 'shader 活跃但 JS 未取' : 'shader 声明未使用（DCE 消除，预期静默）';
+      row('UNIFORM', used.has(name) ? 'WARN' : 'INFO', `${fileLabel} -> 声明 "${name}" JS 未取`, why);
+    }
+  }
+}
+
+for (const file of mds) {
+  const txt = fs.readFileSync(file, 'utf8');
+  const re = /```glsl\s*\r?\n([\s\S]*?)```/g;
+  let m;
+  let i = 0;
+  while ((m = re.exec(txt))) checkGlsl(`${rel(file)}#glsl${++i}`, m[1]);
+}
+
+for (const file of htmls) {
+  const txt = fs.readFileSync(file, 'utf8');
+  const shaders = [];
+  // <script type="x-shader/*"> 块
+  const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  let m;
+  let i = 0;
+  while ((m = re.exec(txt))) {
+    if (!/\btype\s*=\s*["']x-shader\//i.test(m[1])) continue;
+    const id = (m[1].match(/id\s*=\s*["']([^"']+)/) || [])[1] || `shader${++i}`;
+    shaders.push(m[2]);
+    checkGlsl(`${rel(file)}#shader:${id}`, m[2]);
+  }
+  // JS 里的 GLSL 模板字符串（const VS/FS = `#version ...`）
+  const tre = /const\s+(\w+)\s*=\s*`([\s\S]*?#version[\s\S]*?)`/g;
+  let t;
+  while ((t = tre.exec(txt))) {
+    shaders.push(t[2]);
+    checkGlsl(`${rel(file)}#template:${t[1]}`, t[2]);
+  }
+  if (shaders.length) compareUniforms(rel(file), shaders, txt);
+}
+
+/* ---------- 汇总 ---------- */
+console.log(`ROOT: ${ROOT}`);
+console.log(`SCAN: md=${mds.length} html=${htmls.length} | JS blocks=${jsBlocks}+${jsInline}=${jsBlocks + jsInline} | GLSL blocks=${glslBlocks}`);
+for (const r of rows) {
+  console.log(`${r.status.padEnd(4)} ${r.kind.padEnd(7)} ${r.label}${r.detail ? '  |  ' + r.detail : ''}`);
+}
+const fail = rows.filter((r) => r.status === 'FAIL').length;
+const warn = rows.filter((r) => r.status === 'WARN').length;
+const info = rows.filter((r) => r.status === 'INFO').length;
+console.log(`RESULT: OK=${rows.filter((r) => r.status === 'OK').length} WARN=${warn} INFO=${info} FAIL=${fail}`);
+process.exitCode = fail ? 1 : 0;
