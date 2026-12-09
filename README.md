@@ -676,12 +676,16 @@ scripts/          deploy.sh 部署脚本、gen-assets.mjs 占位图生成、audi
 
 入口：`node scripts/audit-codeblocks.mjs`。脚本在仓库内，换会话 / 换机器都能直接复跑；传参可指定别的仓库根目录。退出码 0 = 无 FAIL，有 FAIL 时非零。
 
-**基线**：JS 18 块（文章 11 + layouts/static-demo 内联 7）+ GLSL 11 块（文章 7 + demo shader 4）= 29 块。当前结果 `OK=29 WARN=0 INFO=1 FAIL=0`。
+**基线**：JS 18 块（文章 11 + layouts/static-demo 内联 7）+ GLSL 11 块（文章 7 + demo shader 4）= 29 块。当前结果 `OK=29 WARN=0 INFO=1 FAIL=0`，其中 5 个完整 shader 过 glslang 真编译。
 
 **校验范围**：
 - JS：`content/` 的 ` ```js ` / ` ```javascript ` 块、`layouts/` 与 `static/demo/` 的内联 `<script>`。走 `node --check`；Hugo 模板占位 `{{ ... }}` 先替成字符串字面量，模拟渲染后产物。
-- GLSL：`content/` 的 ` ```glsl ` 块、demo 里 `type="x-shader/*"` 的 shader、JS 中 ` ```#version ` 模板字符串。本机无 glslangValidator / naga，做的是括号配平 + uniform 声明与 JS 侧 `getUniformLocation` / `U()` 双向比对，**不等于真编译**。
+- GLSL：`content/` 的 ` ```glsl ` 块、demo 里 `type="x-shader/*"` 的 shader、JS 中 ` ```#version ` 模板字符串。全部做括号配平；**含 `#version` 的完整 shader 走 glslang 真编译**（本机 5 个）；无 `#version` 的文章片段只能配平。外加 uniform 声明与 JS 侧 `getUniformLocation` / `U()` 双向比对。
 - uniform 比对以「文件 + program」为单位：VS/FS 的声明合并成一个集合再对，不能拿单个 shader 的声明去套 JS。
+
+**glslang 安装**（16.7.0，2026-12-01 发布）：本机无 winget / choco / scoop，从 KhronosGroup/glslang 官方 release 直接下载 `glslang-16.7.0-windows-x86_64-release.zip`（约 13 MB），解压到 `C:/Users/Exia/tools/glslang/`，二进制在 `bin/glslang.exe`。新版把 `glslangValidator` 合并进 `glslang.exe`，`--version` 输出 `Glslang Version: 11:16.7.0`。脚本按 `GLSLANG` 环境变量 → PATH → 上述固定路径顺序探测；缺失时自动退回静态配平，不会让审计失败。
+- 关键用法：直接 `glslang.exe file.vert|frag` 是纯编译校验（退出码 0 / 2）；**不要加 `--client opengl100` 或 `-G/-V`**——那会切到 SPIR-V 路径，ES 3.00 直接报 `ES shaders for SPIR-V require version 310 or higher`。
+- 编译级能力已用变异验证：`gl_Position = vec5(...)` → `ERROR: 'vec5' : no matching overloaded function found`，退出码 2。
 
 **排除项**：`themes/`、`node_modules/`、`static/katex/`、`static/waline/`（第三方 vendor）。这些目录里的 `placeholder` / `TODO` 命中是噪声。
 

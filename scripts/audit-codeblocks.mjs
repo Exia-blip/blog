@@ -136,11 +136,55 @@ function usedUniforms(src, decls) {
   return used;
 }
 
+/* ---------- glslang 编译级校验（可选，自动探测） ---------- */
+function findGlslang() {
+  const candidates = [
+    process.env.GLSLANG,
+    'glslangValidator',
+    'glslang',
+    'C:/Users/Exia/tools/glslang/bin/glslang.exe',
+  ].filter(Boolean);
+  for (const c of candidates) {
+    if (c.includes('/') || c.includes('\\')) {
+      if (fs.existsSync(c)) return c;
+      continue;
+    }
+    try {
+      execFileSync(c, ['--version'], { stdio: 'pipe' });
+      return c;
+    } catch { /* PATH lookup failed */ }
+  }
+  return null;
+}
+const GLSLANG = findGlslang();
+
 let glslBlocks = 0;
-function checkGlsl(label, src) {
+let glslCompiled = 0;
+function checkGlsl(label, src, stage) {
   glslBlocks++;
   const err = balance(src);
-  row('GLSL', err ? 'FAIL' : 'OK', label, err);
+  if (err) {
+    row('GLSL', 'FAIL', label, err);
+    return;
+  }
+  // 完整 shader（含 #version）走 glslang 真编译；文章片段无 #version，只能静态配平。
+  if (GLSLANG && /#version\s+\d+\s+es/i.test(src)) {
+    const ext = stage === 'vert' ? 'vert' : 'frag';
+    const f = path.join(TMP, `shader${glslBlocks}.${ext}`);
+    fs.writeFileSync(f, src.trim() + '\n', 'utf8');
+    try {
+      execFileSync(GLSLANG, [f], { stdio: 'pipe' });
+      row('GLSL', 'OK', label, 'glslang 编译通过');
+      glslCompiled++;
+    } catch (e) {
+      // glslang.exe 可能把编译错误写 stdout 或 stderr，两个都收
+      const raw = [e.stdout, e.stderr].filter(Boolean).map(String).join('\n');
+      const msg = raw.trim().split('\n').filter(Boolean).slice(0, 3).join(' / ');
+      row('GLSL', 'FAIL', label, `glslang 编译失败: ${msg}`);
+    }
+  } else {
+    row('GLSL', 'OK', label, GLSLANG ? '片段（无 #version），静态配平' : '静态配平（未找到 glslang）');
+  }
 }
 
 // uniform 比对以「文件+程序」为单位：JS 侧 getUniformLocation 面向的是链接后的 program，
@@ -172,7 +216,11 @@ for (const file of mds) {
   const re = /```glsl\s*\r?\n([\s\S]*?)```/g;
   let m;
   let i = 0;
-  while ((m = re.exec(txt))) checkGlsl(`${rel(file)}#glsl${++i}`, m[1]);
+  while ((m = re.exec(txt))) {
+    const src = m[1];
+    const stage = /\bgl_Position\b/.test(src) ? 'vert' : 'frag';
+    checkGlsl(`${rel(file)}#glsl${++i}`, src, stage);
+  }
 }
 
 for (const file of htmls) {
@@ -185,22 +233,26 @@ for (const file of htmls) {
   while ((m = re.exec(txt))) {
     if (!/\btype\s*=\s*["']x-shader\//i.test(m[1])) continue;
     const id = (m[1].match(/id\s*=\s*["']([^"']+)/) || [])[1] || `shader${++i}`;
+    // GLSL ES 里 VS 用 gl_Position、FS 用 gl_FragCoord；按 id/关键字推断 stage
+    const stage = /vert|vs/i.test(id) ? 'vert' : 'frag';
     shaders.push(m[2]);
-    checkGlsl(`${rel(file)}#shader:${id}`, m[2]);
+    checkGlsl(`${rel(file)}#shader:${id}`, m[2], stage);
   }
   // JS 里的 GLSL 模板字符串（const VS/FS = `#version ...`）
   const tre = /const\s+(\w+)\s*=\s*`([\s\S]*?#version[\s\S]*?)`/g;
   let t;
   while ((t = tre.exec(txt))) {
+    const stage = /vert|^vs$/i.test(t[1]) ? 'vert' : 'frag';
     shaders.push(t[2]);
-    checkGlsl(`${rel(file)}#template:${t[1]}`, t[2]);
+    checkGlsl(`${rel(file)}#template:${t[1]}`, t[2], stage);
   }
   if (shaders.length) compareUniforms(rel(file), shaders, txt);
 }
 
 /* ---------- 汇总 ---------- */
 console.log(`ROOT: ${ROOT}`);
-console.log(`SCAN: md=${mds.length} html=${htmls.length} | JS blocks=${jsBlocks}+${jsInline}=${jsBlocks + jsInline} | GLSL blocks=${glslBlocks}`);
+console.log(`GLSLANG: ${GLSLANG || 'not found (静态配平兜底)'}`);
+console.log(`SCAN: md=${mds.length} html=${htmls.length} | JS blocks=${jsBlocks}+${jsInline}=${jsBlocks + jsInline} | GLSL blocks=${glslBlocks} (编译级 ${glslCompiled})`);
 for (const r of rows) {
   console.log(`${r.status.padEnd(4)} ${r.kind.padEnd(7)} ${r.label}${r.detail ? '  |  ' + r.detail : ''}`);
 }
