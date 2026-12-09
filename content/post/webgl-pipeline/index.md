@@ -125,6 +125,94 @@ const ns = ready && !disjoint ? gl.getQueryParameter(q, gl.QUERY_RESULT) : null;
 3. `gl.getShaderInfoLog()` 和 `gl.getProgramInfoLog()` 即使编译成功也要看，驱动常在这里写警告。
 4. `gl.getError()` 在每次状态变更之后调一次，别攒到最后——WebGL 只保留一个错误码。
 
+## 展开：一个 uniform 是怎么静默消失的
+
+"编译器真的会删代码"在探针里只占一行，但它是 WebGL 里一类**静默失败**的典型——没有报错、没有警告，只有画面不动。值得单独拆开。
+
+### 声明不等于活跃
+
+链接 program 时，GLSL 编译器做的是依赖图分析：从 `fragColor` 往回追溯，只有能影响到最终输出的变量才被标记为 active uniform。`uniform float uTime;` 这一行只是声明，不构成"使用"。
+
+探针的片元着色器里，颜色只由 `gl_FragCoord`、`uRes` 和 SDF 步进结果决定。`uTime` 没有任何路径通往 `fragColor`，于是链接器把它从活跃表里摘掉——`ACTIVE_UNIFORMS` 从 2 变成 1。
+
+### 为什么静默
+
+WebGL 规范写得很明确：**location 为 `null` 时，`uniform*` 调用被静默忽略，不产生任何错误**。这是设计选择，目的是让开发者能安全地写：
+
+```js
+const loc = gl.getUniformLocation(p, "uTime");
+if (loc) gl.uniform1f(loc, t);   // 合法写法
+```
+
+代价是拼错名字和变量被优化掉表现完全一样：都返回 `null`，赋值无声无息。`gl.getError()` 干净，控制台干净，只有画面不动。
+
+### 四种触发场景
+
+| 场景 | 例子 | 本质 |
+|---|---|---|
+| 重构残留 | 删掉动画代码，声明和 JS 赋值留着 | 死代码消除（DCE） |
+| 常量折叠 | `if (1.0 > 2.0) c = sin(uTime);` 整枝被消 | DCE |
+| 条件编译 | `#if 0 ... uTime ... #endif` | 预处理阶段就没了 |
+| 名字不一致 | JS 写 `uTime`，GLSL 写 `u_time` | 不是 DCE，症状相同 |
+
+区分方法：查 `gl.getActiveUniform(p, i).name` 的完整列表。名字根本不在表里 → 被优化掉；名字在表里但 `getUniformLocation` 仍返回 `null` → 多半是拼写或数组下标写法问题（数组 uniform 的名字会带 `[0]` 后缀）。
+
+### 三份 shader 的对照
+
+| Shader | `uTime` 用途 | 活跃列表 | 结果 |
+|---|---|---|---|
+| raymarching demo | 球的位置动画，`map()` 里直接引用 | 含 `uTime` | 动画正常 |
+| 正式管线 demo（页面里的探针） | 声明了，`main()` 完全没引用 | 只有 `uRes`（2 / 1） | `getUniformLocation` 返回 `null` |
+| 临时探针简化版（已删） | 从 raymarching 简化时删了动画，声明和赋值忘了同步删 | 只有 `uRes`（2 / 1） | 同上，最初就是这么踩到的 |
+
+最初踩坑的是第三行那个临时探针：它从 raymarching shader 简化而来，我把动画删了，声明和 JS 赋值留在原处，属于"重构残留"那一类。正式 demo 是整理后的版本，为了展示"声明 2 / 活跃 1"这个现象保留了同样的写法——别以为只有临时版会中招。
+
+### 为什么跨平台会"玄学"
+
+DCE 是**允许**的优化，不是**强制**的。编译器可以选择保守保留未使用的 uniform。所以同一份 shader：
+
+- 桌面驱动：可能保留 `uTime`，动画照常
+- 移动 GPU（Mali / Adreno）：大概率消除，动画不动
+- 本机 ANGLE + SwiftShader：实测消除
+
+"我电脑上是好的"不能证明代码正确——这类 bug 按设备分布，不按代码版本分布。
+
+### 代码检查清单
+
+- [ ] **取值即判空**：`getUniformLocation` 返回 `null` 就记日志，不要直接传给 `uniform*`。
+- [ ] **启动时对账**：把源码里声明的 uniform 名和 `ACTIVE_UNIFORMS` 列表比一遍，缺的逐个报错。
+- [ ] **归一化数组名**：对账前去掉 `name[0]` 的 `[0]` 后缀，否则数组 uniform 永远对不上。
+- [ ] **重构后重查**：删动画、改分支、动 `#if` 之后重新列一次活跃表，别信上次的结论。
+- [ ] **跨设备过一遍**：桌面和移动端各跑一次，只在本机正常不算验证通过。
+- [ ] **别依赖保留行为**：不要假设"没用到的 uniform 编译器会留着"——DCE 非强制。
+
+配套两个函数，可以直接抄：
+
+```js
+function setUniform1f(gl, program, name, value) {
+  const loc = gl.getUniformLocation(program, name);
+  if (loc === null) {
+    console.warn(`[WebGL] uniform "${name}" 不存在或已被优化掉`);
+    return false;
+  }
+  gl.uniform1f(loc, value);
+  return true;
+}
+
+function auditUniforms(gl, program, declared) {
+  const active = new Set();
+  const n = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) {
+    active.add(gl.getActiveUniform(program, i).name.replace(/\[0\]$/, ""));
+  }
+  for (const name of declared) {
+    if (!active.has(name)) console.error(`[WebGL] uniform 未激活: ${name}`);
+  }
+}
+```
+
+第一个挡住"赋值无效"，第二个在启动时把声明与活跃表的差异一次性暴露出来。探针面板上的"声明 / 活跃 2 / 1"就是第二段的实时版。
+
 ## 拆到底
 
 | 对象 | 入口 | 拆开看什么 |
