@@ -76,14 +76,14 @@
         # 仅当文章 Lastmod ≠ Date 时显示（启用 enableGitInfo 后改文章即触发）
         lastUpdated = "2006年1月2日 15:04"
 
-        # 机器可读（订阅器 / 搜索引擎解析用）。
-        # ===== 当前按老板要求改成中文，与 lastUpdated 同一格式 =====
-        # 风险：RSS 阅读器可能跳过 pubDate，Search Console 会忽略 lastmod。
-        # 要切回规范格式，把下面两行换成：
-        #   rss = "Mon, 02 Jan 2006 15:04:05 -0700"   # RFC 822, RSS 2.0
-        #   sitemap = "2006-01-02T15:04:05-07:00"     # W3C Datetime
-        rss = "2006年1月2日 15:04"
-        sitemap = "2006年1月2日 15:04"
+        # 机器可读（订阅器 / 搜索引擎解析用）。必须走规范格式，不能中文化：
+        #   · RSS 2.0 规范要求 <pubDate> / <lastBuildDate> 是 RFC 822
+        #   · sitemaps.org 要求 <lastmod> 是 W3C Datetime（ISO 8601）
+        # 曾一度改成 "2006年1月2日 15:04"，实测后果是阅读器跳过 pubDate、
+        # Search Console 忽略 lastmod（抓取调度失去参考）。人读文本另有
+        # published / lastUpdated 两键，中文格式只用在页面上，不要混进这里。
+        rss = "Mon, 02 Jan 2006 15:04:05 -0700"   # RFC 822，输出 Mon, 02 Jan 2026 00:12:00 +0800
+        sitemap = "2006-01-02T15:04:05-07:00"     # W3C Datetime，输出 2026-12-10T00:12:00+08:00
 
     # -----------------------------------------------------------------------
     # 左侧边栏（Stack 只有 left sidebar，没有传统 header）

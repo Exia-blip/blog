@@ -138,31 +138,29 @@ menu:
 
 作用于三处：列表卡片日期、文章页发布日期、文章页「最后更新」。
 
-机器可读用另外两个键，同样归 `dateFormat` 管。**当前按老板要求，两处已改成中文**，与 `lastUpdated` 同一格式：
+机器可读用另外两个键，同样归 `dateFormat` 管。**这两个必须走规范格式，不能中文化**：
 
 ```toml
 [params.dateFormat]
-    rss     = "2006年1月2日 15:04"
-    sitemap = "2006年1月2日 15:04"
-
-    # 要切回机器规范格式，换成这两行（推荐值，保留回滚用）：
-    # rss     = "Mon, 02 Jan 2006 15:04:05 -0700"   # RFC 822，RSS 2.0 要求
-    # sitemap = "2006-01-02T15:04:05-07:00"         # W3C Datetime，sitemaps.org 要求
+    rss     = "Mon, 02 Jan 2006 15:04:05 -0700"   # RFC 822，RSS 2.0 要求
+    sitemap = "2006-01-02T15:04:05-07:00"         # W3C Datetime，sitemaps.org 要求
 ```
 
 - `layouts/rss.xml`：覆盖主题同名文件，`lastBuildDate` 与每个 `pubDate` 读 `dateFormat.rss`
 - `layouts/sitemap.xml`：覆盖 Hugo 内置模板，`lastmod` 读 `dateFormat.sitemap`，保留 `changefreq` / `priority` / 多语言 `xhtml:link`
 
-四处时间同源同格式（`pubDate` 例外，它固定取 `date`，所以是 00:00）：
+四处时间各走各的格式（`pubDate` 例外，它固定取 `date`，所以是 00:00）：
 
-| 位置 | 当前输出（同一篇文章） |
-| --- | --- |
-| 文章页发布日期 / 列表卡片 | `2026年12月8日` |
-| 文章页「最后更新」 | `2026年12月8日 20:37` |
-| `sitemap.xml` 该页条目 | `2026年12月8日 20:37` |
-| `index.xml` 该条 `pubDate` | `2026年12月8日 00:00` |
+| 位置 | 当前输出（同一篇文章） | 格式来源 |
+| --- | --- | --- |
+| 文章页发布日期 / 列表卡片 | `2026年12月8日` | `dateFormat.published` |
+| 文章页「最后更新」 | `2026年12月8日 20:37` | `dateFormat.lastUpdated` |
+| `sitemap.xml` 该页条目 | `2026-12-08T20:37:00+08:00` | `dateFormat.sitemap` |
+| `index.xml` 该条 `pubDate` | `Tue, 08 Dec 2026 00:00:00 +0800` | `dateFormat.rss` |
 
-**中文化的代价（确认前必读）**：RSS 2.0 规范要求 RFC 822，Search Console 要 W3C Datetime。当前输出 XML 合法、浏览器能看，但 Feedly / Inoreader 一类阅读器可能把 `pubDate` 当无效值跳过，Search Console 会忽略 `lastmod`（等于放弃「文章有更新」这个信号）。真出现订阅异常，按上面注释里的两行切回即可，模板不用动。
+**为什么这两处不能中文化（2026-12-10 已实测回滚）**：RSS 2.0 规范要求 `<pubDate>` 是 RFC 822，sitemaps.org 要求 `<lastmod>` 是 W3C Datetime。中途按「全站日期统一中文」把这两个键也改成 `2006年1月2日 15:04`，产出 XML 语法合法、浏览器能看，但机器读不懂：Feedly / Inoreader 一类阅读器会把 `pubDate` 当无效值跳过，Search Console 直接忽略 `lastmod` —— 等于主动放弃「文章有更新」这个抓取信号。现在已切回规范格式，校验通过：24 条 `pubDate` 全部匹配 RFC 822 正则、68 条 `lastmod` 全部匹配 W3C Datetime 正则。
+
+**规则**：人读文本用 `published` / `lastUpdated`（可以中文），机器接口用 `rss` / `sitemap`（必须规范格式）。两者不要混。
 
 ### 踩过的两个坑 · 修复步骤
 
@@ -672,7 +670,7 @@ static/           原样拷贝（favicon、_headers）
 layouts/          覆盖主题模板（head 埋点、rss/sitemap、footer、waline 本地化）
 analytics/        访问统计 Worker + wrangler.toml
 comments/         Waline 评论 Worker + D1 migration
-scripts/          deploy.sh 部署脚本、gen-assets.mjs 占位图生成、audit-codeblocks.mjs 代码块审计、check-quota.mjs 额度体检
+scripts/          deploy.sh 部署脚本、gen-assets.mjs 占位图生成（含 apple-touch-icon）、audit-codeblocks.mjs 代码块审计、check-quota.mjs 额度体检、gen-demo-meta.py 给 demo 页补 head 元信息
 ```
 
 ## 代码块审计（2026-12-09）
