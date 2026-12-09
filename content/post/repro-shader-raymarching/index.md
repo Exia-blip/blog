@@ -47,11 +47,13 @@ float map(vec3 p) {
     float d = sdPlane(p);
     for (int i = 0; i < 3; i++) {
         if (i >= uBalls) break;
-        vec3 c = /* 随时间运动的球心 */;
+        float a = uTime * 0.5 + float(i) * 2.0944;
+        vec3 c = vec3(cos(a) * 1.6, 0.1 + sin(a) * 0.55, sin(a) * 1.6);
         d = min(d, sdSphere(p - c, 0.85));
     }
     return d;
 }
+// uBalls / uTime 是 JS 侧传入的 uniform：球数量与时间
 ```
 
 步进循环因此非常短：

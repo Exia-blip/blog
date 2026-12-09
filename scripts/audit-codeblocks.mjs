@@ -160,6 +160,34 @@ const GLSLANG = findGlslang();
 
 let glslBlocks = 0;
 let glslCompiled = 0;
+let glslWrapped = 0;
+
+// 文章里的 GLSL 片段是完整 shader 的切片，缺 #version / precision / 依赖声明。
+// 补最小桩让它成为可编译单元；桩只补外部依赖，不动片段本身——伪代码会因此暴露。
+function wrapFragment(src) {
+  const head = '#version 300 es\nprecision highp float;\n';
+  const code = stripComments(src);
+  const has = (re) => re.test(code);
+  const stubs = [];
+  const add = (cond, line) => { if (cond) stubs.push(line); };
+  add(!has(/\bfloat\s+map\s*\(/), 'float map(vec3 p){ return 0.0; }');
+  add(has(/\buBalls\b/), 'uniform int uBalls;');
+  add(has(/\buSteps\b/), 'uniform int uSteps;');
+  add(has(/\buTime\b/), 'uniform float uTime;');
+  add(has(/\buRes\b/), 'uniform vec2 uRes;');
+
+  const isDef = /^\s*(?:float|vec2|vec3|vec4|void|bool|int)\s+\w+\s*\(/m.test(code);
+  if (isDef) {
+    // 函数定义片段：只补它调用的外部函数（自身已定义的不补，避免重定义）
+    add(!has(/\bfloat\s+sdSphere\s*\(/), 'float sdSphere(vec3 p, float r){ return length(p) - r; }');
+    add(!has(/\bfloat\s+sdPlane\s*\(/), 'float sdPlane(vec3 p){ return p.y + 1.0; }');
+    return head + stubs.join('\n') + '\n#line 1\n' + src.trim() + '\n';
+  }
+  // 裸语句片段（如 for 循环）：包进 main 并补循环里引用的外部变量
+  stubs.push('float t = 0.0;', 'vec3 ro = vec3(0.0);', 'vec3 rd = vec3(0.0, 0.0, -1.0);', 'bool hit = false;');
+  return head + stubs.join('\n') + '\nvoid main(){\n#line 1\n' + src.trim() + '\n}\n';
+}
+
 function checkGlsl(label, src, stage) {
   glslBlocks++;
   const err = balance(src);
@@ -167,23 +195,25 @@ function checkGlsl(label, src, stage) {
     row('GLSL', 'FAIL', label, err);
     return;
   }
-  // 完整 shader（含 #version）走 glslang 真编译；文章片段无 #version，只能静态配平。
-  if (GLSLANG && /#version\s+\d+\s+es/i.test(src)) {
-    const ext = stage === 'vert' ? 'vert' : 'frag';
-    const f = path.join(TMP, `shader${glslBlocks}.${ext}`);
-    fs.writeFileSync(f, src.trim() + '\n', 'utf8');
-    try {
-      execFileSync(GLSLANG, [f], { stdio: 'pipe' });
-      row('GLSL', 'OK', label, 'glslang 编译通过');
-      glslCompiled++;
-    } catch (e) {
-      // glslang.exe 可能把编译错误写 stdout 或 stderr，两个都收
-      const raw = [e.stdout, e.stderr].filter(Boolean).map(String).join('\n');
-      const msg = raw.trim().split('\n').filter(Boolean).slice(0, 3).join(' / ');
-      row('GLSL', 'FAIL', label, `glslang 编译失败: ${msg}`);
-    }
-  } else {
-    row('GLSL', 'OK', label, GLSLANG ? '片段（无 #version），静态配平' : '静态配平（未找到 glslang）');
+  if (!GLSLANG) {
+    row('GLSL', 'OK', label, '静态配平（未找到 glslang）');
+    return;
+  }
+  const full = /#version\s+\d+\s+es/i.test(src);
+  const compileSrc = full ? src.trim() : wrapFragment(src);
+  const ext = stage === 'vert' ? 'vert' : 'frag';
+  const f = path.join(TMP, `shader${glslBlocks}.${ext}`);
+  fs.writeFileSync(f, compileSrc + '\n', 'utf8');
+  try {
+    execFileSync(GLSLANG, [f], { stdio: 'pipe' });
+    row('GLSL', 'OK', label, full ? 'glslang 编译通过' : 'glslang 编译通过（补桩片段）');
+    glslCompiled++;
+    if (!full) glslWrapped++;
+  } catch (e) {
+    // glslang.exe 可能把编译错误写 stdout 或 stderr，两个都收
+    const raw = [e.stdout, e.stderr].filter(Boolean).map(String).join('\n');
+    const msg = raw.trim().split('\n').filter(Boolean).slice(0, 3).join(' / ');
+    row('GLSL', 'FAIL', label, `glslang 编译失败${full ? '' : '（补桩片段）'}: ${msg}`);
   }
 }
 
@@ -252,7 +282,7 @@ for (const file of htmls) {
 /* ---------- 汇总 ---------- */
 console.log(`ROOT: ${ROOT}`);
 console.log(`GLSLANG: ${GLSLANG || 'not found (静态配平兜底)'}`);
-console.log(`SCAN: md=${mds.length} html=${htmls.length} | JS blocks=${jsBlocks}+${jsInline}=${jsBlocks + jsInline} | GLSL blocks=${glslBlocks} (编译级 ${glslCompiled})`);
+console.log(`SCAN: md=${mds.length} html=${htmls.length} | JS blocks=${jsBlocks}+${jsInline}=${jsBlocks + jsInline} | GLSL blocks=${glslBlocks} (编译级 ${glslCompiled}，其中补桩片段 ${glslWrapped})`);
 for (const r of rows) {
   console.log(`${r.status.padEnd(4)} ${r.kind.padEnd(7)} ${r.label}${r.detail ? '  |  ' + r.detail : ''}`);
 }
