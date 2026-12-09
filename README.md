@@ -626,6 +626,10 @@ Stack 自带 6 个，主题模板在 `themes/hugo-theme-stack/layouts/_shortcode
 
 本站新增 `demo`：`{{< demo name="sort-visualizer" title="..." desc="..." >}}`，把 `static/demo/<name>.html` 包成一张卡片。`name` 必填，其余可选。样式在 `assets/scss/custom.scss` 的 `.demo-card`。
 
+三个 demo 的索引页在 `content/page/labs/index.md`（`/labs/`，侧栏菜单项，图标 `assets/icons/flask.svg`）。新增 demo 时同步在这里加卡片和笔记链接。
+
+技术文的「踩坑记录」只写在 front matter 的 `pitfalls` 数组里，由 `layouts/_partials/article/components/pitfalls.html` 自动注入文末——不要在正文再手写一节，会出现两个踩坑列表。测 WebGL 性能别用同步循环加 `performance.now()`：GPU 命令异步入队，量到的是 CPU 入队时间；要量 GPU 耗时用 `EXT_disjoint_timer_query_webgl2`，看整体流畅度就采样 rAF 帧间隔。
+
 ### Frontmatter 字段
 
 文档列出的 9 个字段，`archetypes/post.md` 已全部带齐（留空的走 `config/_default/params.toml`）：
@@ -649,7 +653,7 @@ Stack 自带 6 个，主题模板在 `themes/hugo-theme-stack/layouts/_shortcode
 ```text
 config/_default/  站点配置（hugo / params / menu / languages / markup / related）
 content/post/     文章，一篇文章一个目录 + index.md
-content/page/     独立页面（about / archives / search / links）
+content/page/     独立页面（about / archives / search / links / labs）
 i18n/zh.toml      站级文案覆盖（只写要改的键）
 assets/scss/      custom.scss —— 字体 @font-face 与主题变量覆盖
 assets/img/       需要 Hugo 处理的图片（头像走这里）
