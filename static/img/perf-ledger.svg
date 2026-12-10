@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400" role="img" aria-label="一篇文章页 243.7 KB 的传输字节去向，以及去掉按需项后的对比">
+  <style>
+    .bg { fill: #0d1117; }
+    .ttl { fill: #e6edf3; font: 600 15px system-ui, sans-serif; }
+    .sub { fill: #8b949e; font: 12px system-ui, sans-serif; }
+    .lab { fill: #e6edf3; font: 600 12px ui-monospace, monospace; }
+    .num { fill: #8b949e; font: 11px ui-monospace, monospace; }
+    .in  { fill: #0d1117; font: 600 10.5px ui-monospace, monospace; }
+    .note { fill: #6e7681; font: 10.5px system-ui, sans-serif; }
+    .sep { stroke: #30363d; stroke-width: 1; }
+  </style>
+
+  <rect class="bg" width="800" height="400" rx="10"/>
+  <text class="ttl" x="28" y="30">一篇文章页 243.7 KB，花在哪</text>
+  <text class="sub" x="28" y="50">实测 url-to-pixel，gzip 传输字节，17 个请求</text>
+
+  <!-- 第一条：现状 -->
+  <text class="lab" x="28" y="88">现在</text>
+  <text class="num" x="28" y="104">243.7 KB</text>
+
+  <!-- 堆叠条起点 x=100，总宽 660，比例 243.7KB -> 660px (2.7088 px/KB) -->
+  <!-- KaTeX 79.6 -> 215.6 -->
+  <rect x="100" y="78" width="215.6" height="26" fill="#ff7b72"/>
+  <text class="in" x="112" y="95">KaTeX 79.6</text>
+  <!-- 字体 114.2 -> 309.3 -->
+  <rect x="315.6" y="78" width="309.3" height="26" fill="#f5a524"/>
+  <text class="in" x="327" y="95">字体 114.2</text>
+  <!-- CSS+HTML 27.3 -> 73.9 -->
+  <rect x="624.9" y="78" width="73.9" height="26" fill="#58a6ff"/>
+  <text class="in" x="632" y="95" style="font-size:9.5px">27.3</text>
+  <!-- 其他 22.6 -> 61.2 -->
+  <rect x="698.8" y="78" width="61.2" height="26" fill="#7ee787"/>
+  <text class="in" x="706" y="95" style="font-size:9.5px">22.6</text>
+
+  <!-- 第二条：改后 -->
+  <text class="lab" x="28" y="146">改后</text>
+  <text class="num" x="28" y="162">118.4 KB</text>
+  <!-- 同一比例尺，总宽 118.4*2.7088 = 320.7 -->
+  <rect x="100" y="136" width="309.3" height="26" fill="#f5a524"/>
+  <text class="in" x="112" y="153">字体 114.2</text>
+  <rect x="409.3" y="136" width="73.9" height="26" fill="#58a6ff"/>
+  <text class="in" x="416" y="153" style="font-size:9.5px">27.3</text>
+  <rect x="483.2" y="136" width="61.2" height="26" fill="#7ee787"/>
+  <text class="in" x="490" y="153" style="font-size:9.5px">22.6</text>
+  <text class="num" x="556" y="153" style="fill:#ff7b72">-51.4%</text>
+
+  <line class="sep" x1="28" y1="186" x2="772" y2="186"/>
+
+  <!-- 分项说明 -->
+  <text class="lab" x="28" y="214" style="fill:#ff7b72">KaTeX 79.6 KB（32.7%）</text>
+  <text class="note" x="28" y="230">25 篇里只有 2 篇带公式，模板无条件加载</text>
+
+  <text class="lab" x="28" y="264" style="fill:#f5a524">字体 114.2 KB（46.9%）</text>
+  <text class="note" x="28" y="280">5 个 woff2 全下载，preload 只写了 3 个</text>
+
+  <text class="lab" x="28" y="314" style="fill:#58a6ff">CSS + HTML 27.3 KB（11.2%）</text>
+  <text class="note" x="28" y="330">CSS 带内容哈希，却设了 must-revalidate</text>
+
+  <text class="lab" x="28" y="364" style="fill:#7ee787">其他 22.6 KB（9.3%）</text>
+  <text class="note" x="28" y="380">头像 10.5 + favicon 3.2 + 自研 JS 6.6 + 配图 2.3</text>
+</svg>

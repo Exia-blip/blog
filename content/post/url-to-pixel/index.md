@@ -2,6 +2,7 @@
 title: "从 URL 到像素：一次请求在我这条链路上发生了什么"
 description: "215ms 到首字节，之后还有浏览器的一整段。用 curl -w 把请求切成五段实测，逐段拆开，并标出哪几个数字不能信。"
 date: 2026-12-10T01:00:00+08:00
+lastmod: 2026-12-10T20:40:00+08:00
 categories:
     - 拆解
 tags:
@@ -169,7 +170,9 @@ Hugo 把这 1.3 秒花在哪、模板怎么被查找到、`static/` 和 `assets/
 
 三个字体 `preload` 是为了让文字尽早用正确字体绘制，避免 FOUT 造成的视觉跳动；CSS 是**渲染阻塞**资源 —— 它没下载解析完，浏览器不会画第一个像素。
 
-`katex.css`、`katex.min.js`、`waline.js` 都在 `<body>` 里，不在关键路径上。但注意 `waline.js`（163KB → 58KB gzip）**没有 `defer`**，是同步脚本，会阻塞它后面的解析。这是一个可以再优化的点，代价是评论区会晚一点可用。
+`katex.css`、`katex.min.js` 在 `<body>` 里，带 `defer`，不阻塞首屏绘制。它们每页都会加载，代价写在[《性能账本》](/p/perf-ledger/)里。
+
+`waline.js` 看起来也在 `<body>` 里，但**它包在 `<template id="comments-template">` 里面** —— template 的内容不执行、不发起请求，要等用户同意 functional cookie 后由 `commentsConsent.ts` 用 `cloneNode` 注入。所以它对首屏的字节成本是 0。（这一段原先写的是「没有 `defer`，同步阻塞解析」，是错的；`grep '<script src=...>'` 只看到了标签，没看它包在哪层。修正记录在《性能账本》。）
 
 浏览器什么时候有机会执行这些脚本、`requestAnimationFrame` 又排在什么位置，在[《拆解浏览器事件循环》](/p/browser-event-loop/)里用三组实验量过。
 
