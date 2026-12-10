@@ -6,6 +6,58 @@
 
 ---
 
+## 2026-12-11 — 两篇新文：Hugo 增量构建账本、HTTP/2 单连接
+
+**提交**：`416a663` · **类型**：内容与互链 · **影响面**：新增 2 篇 + 2 张配图，6 篇旧文补链，sitemap / RSS / 首页
+
+### 变更内容
+
+| 文件 | 改动 |
+|---|---|
+| `content/post/hugo-incremental-build/index.md` | 新文《改一个字母，重写 211 个文件》——425 个产物 / 211 个被重写 / 10 个字节真变的三层账 |
+| `content/post/http2-single-connection/index.md` | 新文《HTTP/2 在这条链路上省了什么》——13 个请求在 h2 / h1.1 / h1.0 下的连接数 1 / 4 / 13 |
+| `static/img/{hugo-incremental-build,http2-single-connection}.svg` | 两张配图，860 宽暗色面板 |
+| `content/post/url-to-pixel/index.md` | 导航补 2 条，正文 ⑤ 传输段补 HTTP/2 篇硬链 |
+| `content/post/https-handshake/index.md` | 结尾补「握手付一次的前提是复用」→ HTTP/2 篇 |
+| `content/post/cdn-origin/index.md` | 结论段补协议层排列 → HTTP/2 篇 |
+| `content/post/cf-pages-quota/index.md` | 「构建耗时留 98% 余量」处补 → 增量构建篇，并首发 `lastmod` |
+| `content/post/pages-build-deploy/index.md` | 导航补增量构建篇 |
+| `content/post/hugo-render-pipeline/index.md` | 结尾补「这次构建到底重做了什么」→ 增量构建篇 |
+
+### 关键实测（均为本轮当场跑出）
+
+- **增量构建**：425 个产物文件，改一句正文后 211 个 mtime 变（152 个 `index.html` + RSS/JSON），字节真变只有 10 个（文章页 + 5 个 tag RSS + 分类 RSS + 全站 RSS + 搜索索引）。什么都不改重跑，照样 211 个重写。
+- **冷热缓存**：热 801 / 785 / 802 ms，冷（每次 `rm -rf resources/_gen`）801 / 803 / 877 ms，差在噪声内；`--ignoreCache` 1321 ms 的增量来自 Dart Sass 冷启动（单次编译 194 ms，9,743 B → 9,296 B）。
+- **分段耗时**：`collect files` 15.28 ms、`render html` 425.57 ms、`render json` 32.05 ms、`render rss` 64.06 ms，`render pages 156 content 105`。
+- **连接复用**：同页面 13 个请求，线上 h2 = 1 条连接（id 404，复用 12 次）；本地 node h1.1 keep-alive = 4 条（2/2/5/4）；本地 python h1.0 = 13 条。
+- **握手成本**：`dns` 6.1–11.1 ms、`tcp` 6.8–12.0 ms、`tls` 144.4–169.3 ms、`ttfb` 206.1–255.9 ms。
+- **SETTINGS 帧**：`maxConcurrentStreams 256`、`initialWindowSize 65536`、`maxFrameSize 16777215`、`headerTableSize 4096`。本站主 CSS 60,856 B，离触发窗口调整差 4,680 B。
+- **两处工具坑**：`curl -sI` 状态行永远 `HTTP/1.1`；系统 libcurl 不支持 `--http2`（报错原文进了正文）。
+
+### 验证
+
+| 项 | 结果 |
+|---|---|
+| 本地构建 | `hugo --gc --minify --ignoreCache` 成功，134 页，927 ms |
+| 产物体积 | 40,897 B / 42,028 B，配图 3,887 B / 4,641 B |
+| 横向溢出 | headless Chrome 逐页量，两篇 `pre` 0 处、`body` 0；配图 `naturalWidth=860` |
+| 代码块审计 | `OK=55 WARN=0 INFO=1 FAIL=0`（基线 53 → 55，新增两块走真实校验） |
+| 站内链接 | 8 篇合计 62 个唯一链接，缺失 0 |
+| sitemap | 83 条（原 81） |
+| 线上 | 两篇 HTTP 200，字节 40,897 / 42,028 与本地完全一致；sitemap 83 |
+
+### 一处过程记录
+
+新文初稿是 CRLF 写入（Write 工具在 Windows 的默认行为），与仓库的 LF 不一致。git 提示「CRLF will be replaced by LF the next time Git touches it」，但工作区里还是 CRLF。转 LF 后重建，产物体积**没变**（40,897 B，CR 字节 0）——顺手做了个反向验证：把同一篇转回 CRLF 再构建，产物仍是 40,897 B、0 个 CR 字节。Hugo 渲染 Markdown 时已经把换行归一，CRLF 不会漏进 HTML。
+
+体积从 40,370 涨到 40,897，是代码块折行那次改动带来的（长行拆成多行，多了反斜杠续行和缩进），不是换行符。两个数字差 527 B，看着小，但足够把人误判成「CRLF 漏进产物」——这类数字必须做反向验证才能定性。
+
+### 配额
+
+`416a663` 是内容变更，正常吃 1 次 Cloudflare Pages 构建。本篇变更说明走 `[CF-Pages-Skip]`。
+
+---
+
 ## 2026-12-11 — 渲染线五篇代码块折行，横向溢出清零
 
 **提交**：`4b7592c` · **类型**：内容格式修正 · **影响面**：4 篇正文代码块，页面 HTML 字节
