@@ -1,0 +1,13 @@
+const port=process.argv[2];
+const t=(await (await fetch('http://127.0.0.1:9223/json/new?http://127.0.0.1:'+port+'/p/url-to-pixel/',{method:'PUT'})).json());
+const ws=new WebSocket(t.webSocketDebuggerUrl);
+let id=0;const pend=new Map();
+ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id&&pend.has(m.id)){pend.get(m.id)(m);pend.delete(m.id);}};
+await new Promise(r=>ws.onopen=r);
+const send=(m,p={})=>new Promise(r=>{const i=++id;pend.set(i,r);ws.send(JSON.stringify({id:i,method:m,params:p}));});
+const ev=async e=>{const r=await send('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true});return r.result&&r.result.result?r.result.result.value:JSON.stringify(r);};
+await new Promise(r=>setTimeout(r,2500));
+await ev(`document.querySelector('a.image-link').click();'x'`);
+await new Promise(r=>setTimeout(r,2500));
+console.log(await ev(`(()=>{const p=document.querySelector('.pswp');if(!p)return 'none';const i=p.querySelector('.pswp__img');return JSON.stringify({open:p.classList.contains('pswp--open'),slides:p.querySelectorAll('.pswp__slide, .pswp__item img').length,imgs:p.querySelectorAll('img').length,src:i&&i.src.split('/').pop(),w:i&&i.naturalWidth,url:location.href})})()`));
+await send('Page.close');ws.close();

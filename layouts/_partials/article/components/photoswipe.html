@@ -48,8 +48,6 @@
             // 同一个节点上 PhotoSwipe init 时会再挂一个监听，同一次事件别处理两遍
             e.stopImmediatePropagation();
 
-            const index = [...links].indexOf(link);
-
             pending = (async () => {
                 const style = document.createElement('link');
                 style.rel = 'stylesheet';
@@ -64,7 +62,11 @@
                     pswpModule: () => import("{{ $psCore.RelPermalink }}")
                 });
                 lightbox.init();
-                lightbox.loadAndOpen(index);
+                // 不要用 loadAndOpen(index)：那条路径不经过 getClickedIndex，
+                // 实测拿到 0 个 item（弹层开了、里面是空的）。这里重新派发一次
+                // click，让 PhotoSwipe 走它自己的点击路径算下标本索引；
+                // 我们的监听在 pending 已置位时直接 return，不会递归。
+                link.click();
             })().catch(() => {
                 // 模块挂了就退回原图：宁可跳原图，也别留一次「点了没反应」
                 pending = null;

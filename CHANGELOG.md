@@ -53,10 +53,14 @@
 headless Chrome + CDP 实测 `/p/url-to-pixel/`：
 
 - 页面加载完成时 photoswipe 相关请求 **0 个**；
-- 点击配图 → 3 个请求到齐（css 7,003 B / lightbox 14,338 B / core 54,270 B 未压缩），`.pswp--open` 出现，`pswp__img` 的 `src` 指向 `/img/url-to-pixel.svg`；
-- 关闭后再点，走 PhotoSwipe 自己的监听，不再请求；
+- 点击配图 → 3 个请求到齐（css 7,003 B / lightbox 14,338 B / core 54,270 B 未压缩），`.pswp--open` 出现，`.pswp__item img` 的 `src` 指向 `/img/url-to-pixel.svg`、`naturalWidth` 为 860；
+- 关闭后再点能重新打开，且不再发请求（走 PhotoSwipe 自己的监听）；
 - 空 `<p>` 计算样式 `display: none`；
 - 无配图页（`/p/dns-debug/`）：0 个 `image-link`、0 个 photoswipe 请求。
+
+### 补一刀：第一版懒加载是坏的
+
+第一版在首次点击里调 `lightbox.loadAndOpen(index)`，弹层确实开了（`pswp--open` 为真、`pswp__item` 有 3 个），但里面 **0 个 slide、0 个 img** —— `loadAndOpen` 不走 `getClickedIndex`，拿不到条目。**判据只看「弹层开了」就会漏掉这一层**，线上第一次验证就是这么被骗过去的。现在改成 `init()` 之后重新派发一次 `link.click()`，让 PhotoSwipe 走它自己的点击路径算索引；我们的监听在这个时刻 `pending` 已置位，直接返回，不会递归。
 
 `scripts/audit-codeblocks.mjs` 基线未变：`OK=45 WARN=0 INFO=1 FAIL=0`。
 
