@@ -2,6 +2,7 @@
 title: "复现 Raymarching SDF 着色器：一个 fragment shader 画出一个球"
 description: "从 SDF 距离函数到光线步进，再到中心差分法线和软阴影，用一段 WebGL2 fragment shader 从零复现经典 raymarching 场景。"
 date: 2026-12-09T21:00:00+08:00
+lastmod: 2026-12-10T22:28:00+08:00
 categories:
     - 复现
 tags:
@@ -133,4 +134,6 @@ float softShadow(vec3 ro, vec3 rd) {
 ## 为什么这算「复现」
 
 整段 shader 不到 100 行，没有引入任何库，也不依赖 Shadertoy 的运行时。SDF 组合、光线步进、中心差分、软阴影——这四个部件拼起来就是经典 raymarching 的完整骨架。看懂之后，任何 SDF 场景（文字、分形、机械零件）都只是替换 `map` 函数而已。
+
+另一种画法是完全不写 shader——[CSS 粒子](/p/repro-css-particles/)那篇里 80 个 div 就能出效果，代价的位置也从"每片元步数"换成了"合成层数量"。这段 shader 后来还当了另一篇的探针样本：它的 941 字节被 ANGLE 翻译成 5,175 字节 HLSL，`normalize(vec3(0.8,0.6,0.4))` 在编译期就被折叠成一个常量三元组，见[《拆 fragment shader 的编译链》](/p/glsl-compile-chain/)。
 

@@ -2,7 +2,7 @@
 title: "拆解浏览器事件循环：同一段代码，rAF 为什么排在两个 setTimeout 之后"
 description: "在真实 Chromium 里跑三组实验，拿带时间戳的执行序列：微任务必须等同步段跑完才清空；rAF 不进宏任务队列，页面上没有动画时它会迟到 60ms；微任务自旋 100ms 让渲染推迟 123.3ms；嵌套 setTimeout 从第 6 层起被钳到 4ms 以上。"
 date: 2026-12-09T19:30:00+08:00
-lastmod: 2026-12-10T01:12:00+08:00
+lastmod: 2026-12-10T22:28:00+08:00
 categories:
     - 拆解
 tags:
@@ -211,6 +211,8 @@ function processChunk(items, i, done) {
 5. **看到页面完全冻住而不是卡顿** → 先查微任务链，`Promise.then` 里递归是最常见的元凶。
 
 第 5 条是这篇最想留的东西。卡顿和冻结是两种病：卡顿是渲染慢，冻结是渲染根本没机会跑。前者查性能，后者查事件循环。
+
+判断"渲染慢"的时候还得记住一件事：rAF 的间隔不是 shader 的执行时间，它混着合成、vsync 和主线程调度。[拆 WebGL 渲染管线](/p/webgl-pipeline/)里拆过这七段各自该用什么工具量，而[拆 fragment shader 的编译链](/p/glsl-compile-chain/)里实测 `gl.finish()` 在这个后端上恒返回 0——想拿到 GPU 自己的时间戳又没有计时扩展，最后能用的尺子还是这里说的帧节拍。
 
 ---
 

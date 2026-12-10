@@ -2,6 +2,7 @@
 title: "不用 WebGL，用 CSS 复现一个粒子效果"
 description: "80 个 span 加一条 CSS keyframes 实现粒子漂浮，不用 canvas 和 WebGL，附可运行 demo。"
 date: 2026-12-07T21:00:00+08:00
+lastmod: 2026-12-10T22:28:00+08:00
 categories:
     - 复现
 tags:
@@ -88,3 +89,7 @@ p.style.setProperty('--o', (.35 + rnd() * .6).toFixed(2));
 ## 结论
 
 CSS 能做的比多数人以为的多。位移、淡入淡出、尺寸呼吸、发光，全部在合成层完成，JS 只负责生成初始状态。对这种规模的效果，WebGL 是杀鸡用牛刀。
+
+反过来这也意味着它压根不经过着色器编译那条路。对比[《拆 fragment shader 的编译链》](/p/glsl-compile-chain/)里那四层翻译，这条路要付的代价全在合成层数量和重绘范围上——所以粒子数上到几百就该换 canvas，而不是换 WebGL。
+
+同属纯 JS 驱动的动画，[排序可视化](/p/repro-sorting/)验证的是另一件事：每帧能画多少步，取决于帧预算而不是算法本身。
