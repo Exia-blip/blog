@@ -2,7 +2,7 @@
 title: "CDN 回源拆开看：一个请求穿过几层缓存"
 description: "按真实响应头拆开 CDN 链路：DNS、TLS 终止、边缘缓存查询与回源，以及每一层怎么验证。"
 date: 2026-12-05T21:30:00+08:00
-lastmod: 2026-12-10T23:30:00+08:00
+lastmod: 2026-12-11T00:45:00+08:00
 categories:
     - 拆解
 tags:
@@ -82,7 +82,7 @@ curl -sI --noproxy '*' "https://blog-err.pages.dev/img/og-cover.png?x=1"
 
 静态站点的「缓存问题」通常不是缓存坏了，而是你看错了层。从浏览器、边缘、部署状态、本地产物到源文件，按这个顺序查，基本不会卡住。
 
-第 ④ 层那句「按 URL + 请求头构成缓存键」展开得太快了——查询串怎么换键、`Accept-Encoding` 怎么切变体、`ETag` 为什么分强弱，见[《缓存键不是 URL》](/p/cache-key/)。部署成功到边缘可见之间那几十秒，见[《拆 Cloudflare Pages 的构建》](/p/pages-build-deploy/)。
+第 ④ 层那句「按 URL + 请求头构成缓存键」展开得太快了——查询串怎么换键、`Accept-Encoding` 怎么切变体、`ETag` 为什么分强弱，见[《缓存键不是 URL》](/p/cache-key/)。部署成功到边缘可见之间那几十秒，见[《拆 Cloudflare Pages 的构建》](/p/pages-build-deploy/)。同一批请求在协议层怎么排成一条连接而不是四条，见[《HTTP/2 在这条链路上省了什么》](/p/http2-single-connection/)。
 
 ---
 

@@ -2,7 +2,7 @@
 title: "一次 HTTPS 握手拆开看：TLS 1.3 到底发了几个包"
 description: "用真实连接数据拆开 TLS 1.3 握手：1-RTT 的四个时刻、证书在哪一包，以及和 TLS 1.2 的差别。"
 date: 2026-12-03T21:00:00+08:00
-lastmod: 2026-12-10T01:12:00+08:00
+lastmod: 2026-12-11T00:45:00+08:00
 categories:
     - 拆解
 tags:
@@ -78,3 +78,5 @@ Wireshark 里用 `tls.handshake.type == 1` 看 ClientHello，`tls.record.version
 ---
 
 > 这一跳在整条链路里的位置，见[《从 URL 到像素：一次请求在我这条链路上发生了什么》](/p/url-to-pixel/)。
+>
+> 握手付一次就够，前提是后面所有请求复用这条连接。同一个页面 13 个请求在 HTTP/2 下只用 1 条连接、HTTP/1.1 下要 4 条，差的正是握手次数——见[《HTTP/2 在这条链路上省了什么》](/p/http2-single-connection/)。

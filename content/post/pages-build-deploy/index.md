@@ -2,7 +2,7 @@
 title: "拆 Cloudflare Pages 的构建：一次 push 到线上可见，中间隔了什么"
 description: "用 GitHub check-runs 的 16 条真实记录量出 push 到构建开始稳定 21–30 秒，再拆开浅克隆、Hugo 构建、上传、边缘传播四段。顺带拆穿一个更隐蔽的坑：Cloudflare Pages 的 check-run 把 start 和 completed 记成同一秒，API 里根本量不到构建耗时。"
 date: 2026-12-10T23:05:00+08:00
-lastmod: 2026-12-10T23:05:00+08:00
+lastmod: 2026-12-11T00:45:00+08:00
 categories:
     - 拆解
 tags:
@@ -230,6 +230,6 @@ curl -sS --noproxy '*' https://blog-err.pages.dev/sitemap.xml \
 - 整条链路的时间账：[从 URL 到像素](/p/url-to-pixel/)
 - 缓存分三层怎么定位：[Cloudflare Pages 缓存踩坑](/p/cf-pages-cache-pitfall/) · [CDN 回源](/p/cdn-origin/)
 - 缓存键本身：[同一个 URL，为什么给出不同答案](/p/cache-key/)
-- 构建产物怎么来的：[拆 Hugo 渲染 pipeline](/p/hugo-render-pipeline/) · [模板查找顺序](/p/hugo-template-lookup/)
+- 构建产物怎么来的：[拆 Hugo 渲染 pipeline](/p/hugo-render-pipeline/) · [模板查找顺序](/p/hugo-template-lookup/) · [增量构建账本](/p/hugo-incremental-build/)
 - 配额账：[Pages 免费额度实测](/p/cf-pages-quota/)
 - 观测判据：[curl 的三个假阴性](/p/curl-false-negatives/)

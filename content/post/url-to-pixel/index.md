@@ -2,7 +2,7 @@
 title: "从 URL 到像素：一次请求在我这条链路上发生了什么"
 description: "215ms 到首字节，之后还有浏览器的一整段。用 curl -w 把请求切成五段实测，逐段拆开，并标出哪几个数字不能信。"
 date: 2026-12-10T01:00:00+08:00
-lastmod: 2026-12-10T23:30:00+08:00
+lastmod: 2026-12-11T00:45:00+08:00
 categories:
     - 拆解
 tags:
@@ -129,6 +129,8 @@ curl -sS --noproxy '*' -o page.html https://blog-err.pages.dev/p/hugo-render-pip
 
 传输本身只花 0.2ms，因为文件小到一个 RTT 能塞完。**当文件小到这个程度，传输时间就不再是瓶颈，请求数才是。** 一个页面拉 20 个小文件，比拉 1 个大文件慢得多，因为每个新文件都可能要新的连接和 TLS。
 
+「请求数才是」这句话我没在这个页面里验证。后来用 CDP 的 `connectionId` 量了一次：同样的 13 个请求，HTTP/2 下占 1 条连接，HTTP/1.1 下占 4 条，每次多出的连接要付 144–169 ms 的 TLS，见[《HTTP/2 在这条链路上省了什么》](/p/http2-single-connection/)。
+
 ## 构建：这一跳不在请求路径上，但决定了一切
 
 上面五段都发生在「用户请求时」。但页面能存在，是因为之前有一次构建。
@@ -236,9 +238,9 @@ import re; [print(t[:110]) for t in re.findall(r'<(?:link|script)[^>]*>', s[:h])
 ## 这条链路的其他文章
 
 - 解析：[DNS 排查](/p/dns-debug/)
-- 握手：[TLS 1.3 拆包](/p/https-handshake/)
+- 握手：[TLS 1.3 拆包](/p/https-handshake/) · [HTTP/2 的单连接](/p/http2-single-connection/)
 - 缓存分层：[CDN 回源](/p/cdn-origin/) · [缓存踩坑](/p/cf-pages-cache-pitfall/)
-- 构建：[Hugo 渲染 pipeline](/p/hugo-render-pipeline/) · [拆 Pages 构建与部署](/p/pages-build-deploy/) · [模板查找顺序](/p/hugo-template-lookup/) · [部署笔记](/p/hugo-stack-cf-pages/) · [Pages 额度实测](/p/cf-pages-quota/)
+- 构建：[Hugo 渲染 pipeline](/p/hugo-render-pipeline/) · [拆 Pages 构建与部署](/p/pages-build-deploy/) · [模板查找顺序](/p/hugo-template-lookup/) · [增量构建账本](/p/hugo-incremental-build/) · [部署笔记](/p/hugo-stack-cf-pages/) · [Pages 额度实测](/p/cf-pages-quota/)
 - 资源：[图片管道](/p/hugo-image-pipeline/) · [依赖自托管](/p/self-host-migration/)
 - 缓存：[缓存键不是 URL](/p/cache-key/) · [CDN 回源](/p/cdn-origin/) · [缓存踩坑](/p/cf-pages-cache-pitfall/)
 - 浏览器：[事件循环](/p/browser-event-loop/) · [WebGL 管线](/p/webgl-pipeline/)
