@@ -1,0 +1,45 @@
+{{- /*
+  覆盖主题同名模板。唯一改动：gallery 从「module 顶部静态 import」改为
+  「if 分支内 await import」。
+
+  主题原版第一行就是 import gallery from '.../gallery.js'，静态 import 在
+  module 求值前就要下载并解析 —— 不管当前页面有没有图片。而 shouldLoad
+  的判据（.article-content 内 figure 或 img.gallery-image）实测全站 26 篇
+  恒为 false：配图都是无宽高的 SVG，走不到 render-image.html 的 figure 包裹
+  分支。也就是说那 0.9 KB 每页都下载、一次都没执行。
+
+  改后：shouldLoad 为 false 时连 import 都不发起，Lighthouse 请求数与传输量
+  各省一份。PhotoSwipe 本来就是 await import，不受影响。
+  升级主题时 diff 这个文件。
+*/ -}}
+{{- $opts := dict "minify" hugo.IsProduction "format" "esm" -}}
+{{- $galleryScript := resources.Get "ts/gallery.ts" | js.Build $opts -}}
+
+{{ $style := hugo.Data.external.PhotoSwipe.Style }}
+{{ $core := hugo.Data.external.PhotoSwipe.Core }}
+{{ $lightbox := hugo.Data.external.PhotoSwipe.Lightbox }}
+
+<script type="module">
+    const articleContent = document.querySelector('.article-content');
+    const shouldLoad = articleContent && (articleContent.querySelectorAll('figure').length > 0 || articleContent.querySelectorAll('img.gallery-image').length > 0);
+
+    if (shouldLoad) {
+        const { default: gallery } = await import('{{ $galleryScript.RelPermalink }}');
+        gallery(articleContent);
+
+        const PhotoSwipeLightbox = (await import("{{ $lightbox | safeJS }}")).default;
+        const styleHref = "{{ $style | safeJS }}";
+
+        const styleTag = document.createElement('link');
+        styleTag.rel = 'stylesheet';
+        styleTag.href = styleHref;
+        document.head.appendChild(styleTag);
+
+        const lightbox = new PhotoSwipeLightbox({
+            gallerySelector: '.article-content',
+            childSelector: 'figure a.image-link',
+            pswpModule: () => import("{{ $core | safeJS }}")
+        });
+        lightbox.init();
+    }
+</script>
