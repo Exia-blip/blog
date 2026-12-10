@@ -58,6 +58,56 @@
 | 代码块审计 | `OK=53 WARN=0 INFO=1 FAIL=0`（原 45，新增 8 块走 glslang 真实编译，非补桩） |
 | 配额 | 主提交 `8c23382` 吃 1 次 Pages 构建；本说明走 `[CF-Pages-Skip]`，check-runs 里只有 Actions 的 `build`，未吃配额 |
 
+> sitemap 的 76 是 `8c23382` 当次的数。之后三篇拆解延伸文上线（`522e84b`），2026-12-11 实测已是 81 条（81 loc / 81 lastmod），见下节。
+
+## 2026-12-11 复核：环还在不在，代码块还漏不漏
+
+工作区曾整片回退到互链之前的版本（三篇拆解延伸文、配图、本说明在本地全部消失，`git status` 显示为 `D`）。先从 HEAD 恢复，再按「不看历史结论、只认当场数据」重跑一遍。
+
+| 项 | 当场实测 |
+|---|---|
+| 构建 | `hugo --gc --minify --ignoreCache` exit 0，132 页 / 214 静态文件 / 47 alias |
+| 产物大小 | 三篇拆解延伸文 45,915 / 43,555 / 44,558 B，`glsl-compile-chain` 57,714 B（与 `522e84b` 当次一致，恢复无损） |
+| sitemap | 81 `<loc>` / 81 `<lastmod>` |
+| 环闭合（产物 HTML 里数 `href=`） | `webgl-pipeline→raymarching` 1、`raymarching→css-particles` 2、`css-particles→sorting` 2、`sorting→event-loop` 1、`event-loop→webgl-pipeline` 1 |
+| 指向新文 | 五篇各 1–2 处 `href=/p/glsl-compile-chain/` |
+| 三篇新文出链 | 站内链接 25 个唯一值，指向不存在的路径 0 个 |
+| 代码块审计 | `OK=53 WARN=0 INFO=1 FAIL=0` |
+| 配图 | 三篇 + 编译链篇，`naturalWidth=860`，四张全部加载完成 |
+
+### 追加修正：五篇的代码块横向溢出
+
+复核时发现环里四篇的 `pre` 有横向滚动条，不是本轮互链引入的，是原来就在：中文注释按 2 个字宽算，把 648px 的内容区顶了出去。最宽的 `css-particles` 溢出 308px，`webgl-pipeline` 129px。
+
+修法只有一条：按 CJK 双宽折算显示宽度，把超过 ~68 字符的行在语义边界折开，注释提到行首。改动集中在 5 个代码块：
+
+| 文件 | 折行位置 |
+|---|---|
+| `webgl-pipeline` | `createQuery()` 行尾中文注释提到上一行；三元表达式按 `?` 分段；`auditUniforms` 里 `getActiveUniform(...).name` 拆成两步；`console.error` 改成换行续写 |
+| `repro-shader-raymarching` | `vec3 c = vec3(cos(a)…` 的参数按逗号断开 |
+| `repro-css-particles` | `box-shadow`、`animation`、`60%` / `100%` 两个 keyframe 的 `translate3d` 参数各拆一行，缩进从 33 空格收到 14 |
+| `browser-event-loop` | `Promise.resolve().then` 的回调换行；`// 错：永不交还主线程` 从行尾提到行首；`console.log` 里的 `performance.now()` 提成 `const gap` |
+
+提交 `4b7592c`。四篇 `lastmod` 同步到 `2026-12-11T00:25:00+08:00`，`repro-sorting` 内容没动、保持 `22:28`。
+
+复验（headless Chrome，逐页量 `pre.scrollWidth - pre.clientWidth`）：
+
+```
+pages-build-deploy         pre=18 溢出=0
+cache-key                  pre=12 溢出=0
+hugo-template-lookup       pre=24 溢出=0
+webgl-pipeline             pre=12 溢出=0   ← 原 129 / 51
+repro-shader-raymarching   pre=10 溢出=0   ← 原 13
+repro-css-particles        pre= 6 溢出=0   ← 原 308
+repro-sorting              pre= 6 溢出=0
+browser-event-loop         pre=12 溢出=0   ← 原 50 / 141 / 54 / 50
+glsl-compile-chain         pre=24 溢出=0
+```
+
+`body` 横向溢出全程 0，审计基线不动。这次是内容变更，`4b7592c` 会正常吃 1 次 Pages 构建配额 —— 折行必须重新渲染才上线，没法用 skip 标记绕。
+
+---
+
 ## 回滚
 
 ```bash

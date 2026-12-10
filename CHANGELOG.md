@@ -6,6 +6,41 @@
 
 ---
 
+## 2026-12-11 — 渲染线五篇代码块折行，横向溢出清零
+
+**提交**：`4b7592c` · **类型**：内容格式修正 · **影响面**：4 篇正文代码块，页面 HTML 字节
+
+### 原因
+
+复核 `8c23382` 的互链环时，用 headless Chrome 逐页量 `pre.scrollWidth - pre.clientWidth`，发现四篇旧文的代码块有横向滚动条：`repro-css-particles` 308px、`webgl-pipeline` 129px 与 51px、`browser-event-loop` 50/141/54/50px、`repro-shader-raymarching` 13px。成因是中文注释按两个字符宽占位，加上 648px 的内容区，原本「看起来不到 70 字符」的行实际已经超宽。与互链无关，是旧文既有问题。
+
+### 改动
+
+| 文件 | 折行位置 |
+|---|---|
+| `content/post/webgl-pipeline/index.md` | `createQuery()` 行尾注释提到上一行；`QUERY_RESULT` 三元式按 `?` 分段；`getActiveUniform(...).name` 拆两步；`console.error` 换成换行续写 |
+| `content/post/repro-shader-raymarching/index.md` | `vec3 c = vec3(...)` 参数按逗号断开 |
+| `content/post/repro-css-particles/index.md` | `box-shadow`、`animation` 各拆两行；`60%` / `100%` keyframe 的 `translate3d` 参数断开，缩进 33 → 14 空格 |
+| `content/post/browser-event-loop/index.md` | `Promise.resolve().then` 回调换行；`// 错：永不交还主线程` 提到行首；`performance.now()` 差值提成 `const gap` |
+
+四篇 `lastmod` 同步到 `2026-12-11T00:25:00+08:00`；`repro-sorting` 内容未动，`lastmod` 保持 `2026-12-10T22:28:00+08:00`。代码语义零改动，只有换行位置和两处等价变量提取。
+
+### 验证
+
+| 项 | 结果 |
+|---|---|
+| 构建 | `hugo --gc --minify --ignoreCache` exit 0，132 页，788–1401 ms（含冷缓存） |
+| 横向溢出 | 9 个页面逐页量，`pre` 溢出 0 处（改前 9 处），`body` 溢出 0 |
+| 代码块审计 | `OK=53 WARN=0 INFO=1 FAIL=0` |
+| 站内链接 | 25 个唯一链接，缺失 0 |
+| sitemap | 81 `<loc>` / 81 `<lastmod>`；四篇 `<lastmod>` 随 front matter 更新 |
+
+### 配额
+
+本次是正文变更，必须重新渲染才生效，`4b7592c` 正常吃 1 次 Cloudflare Pages 构建（500 次/月）。文档类提交仍走 `[CF-Pages-Skip]`。
+
+---
+
 ## 2026-12-10 — 拆解延伸三篇：Pages 构建、缓存键、模板查找
 
 **提交**：`522e84b` · **类型**：内容与互链 · **影响面**：新增 3 篇 + 3 张配图，枢纽文与 2 篇旧文补链，sitemap / RSS / 首页
