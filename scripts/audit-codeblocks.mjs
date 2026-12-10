@@ -10,8 +10,12 @@
  *            -> node --check（ESM 模式，模板占位 {{ ... }} 替换为字符串字面量）
  *   2. GLSL：文章 ```glsl 块 + demo 的 type="x-shader/*" 块 + JS 里的 GLSL 模板字符串
  *            -> 括号配平、uniform 声明与 JS 侧 getUniformLocation 双向比对
+ *   3. 加载时机：内联 module 里的**顶层静态 import** 判 FAIL
+ *            -> 静态 import 在 module 求值前就下载，不看后面写没写 if
+ *               （这正是 gallery.js 每页白下 0.9 KB、mermaid 走 CDN 的成因）
+ *               要「有条件才加载」只能 await import()
  *
- * 排除项：themes/、node_modules/、static/katex/、static/waline/（第三方 vendor）
+ * 排除项：themes/、node_modules/、static/katex/、static/waline/、assets/mermaid/（第三方 vendor）
  * 注意  ：静态校验不等于 glslangValidator 真编译；本机无 GLSL 工具链时以此兜底。
  */
 import fs from 'node:fs';
@@ -23,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(process.argv[2] || path.join(SCRIPT_DIR, '..'));
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-codeblocks-'));
-const VENDOR = ['node_modules', 'themes', 'katex', 'waline'];
+const VENDOR = ['node_modules', 'themes', 'katex', 'waline', 'mermaid'];
 
 function walk(dir, exts) {
   const out = [];
@@ -67,6 +71,7 @@ for (const file of mds) {
 
 const htmls = [...walk(path.join(ROOT, 'layouts'), ['.html']), ...walk(path.join(ROOT, 'static', 'demo'), ['.html'])];
 let jsInline = 0;
+let staticImports = 0;
 for (const file of htmls) {
   const txt = fs.readFileSync(file, 'utf8');
   const re = /<script(?![^>]*\bsrc\s*=)([^>]*)>([\s\S]*?)<\/script>/gi;
@@ -74,6 +79,18 @@ for (const file of htmls) {
   let i = 0;
   while ((m = re.exec(txt))) {
     if (/\btype\s*=\s*["'](?!text\/javascript|module|application\/javascript)[^"']*["']/i.test(m[1])) continue;
+    // 行内 module 的顶层静态 import 一律 FAIL。
+    // 静态 import 在 module 求值之前就要下载解析，不看你后面写没写 if ——
+    // 想让资源「有条件才加载」只有 await import()。
+    // 判据：行首 import 且紧跟空白再跟非 ( 字符（排除 import(...) 与 import (...)。
+    // Hugo 注释是 {{/* ... */}}，行首不是 import，不会误伤。
+    const hits = m[2]
+      .split(/\r?\n/)
+      .filter((line) => /^\s*import\s+[^(\s]/.test(line) && !/^\s*import\s*\(/.test(line));
+    if (hits.length) {
+      staticImports += hits.length;
+      row('IMPORT', 'FAIL', `${rel(file)}#inline${i + 1}`, `顶层静态 import：${hits[0].trim().slice(0, 80)}`);
+    }
     // 模板变量替换成裸标识符，不能带引号 —— 原位往往已经在字符串里
     // （import("{{ .x }}")），替换成 '"__TPL__"' 会变成 ""__TPL__"" 触发语法错误。
     // 裸标识符在两种上下文都合法：字符串内变成 "…__TPL__…"，表达式位置当成变量。
@@ -290,7 +307,7 @@ for (const file of htmls) {
 /* ---------- 汇总 ---------- */
 console.log(`ROOT: ${ROOT}`);
 console.log(`GLSLANG: ${GLSLANG || 'not found (静态配平兜底)'}`);
-console.log(`SCAN: md=${mds.length} html=${htmls.length} | JS blocks=${jsBlocks}+${jsInline}=${jsBlocks + jsInline} | GLSL blocks=${glslBlocks} (编译级 ${glslCompiled}，其中补桩片段 ${glslWrapped})`);
+console.log(`SCAN: md=${mds.length} html=${htmls.length} | JS blocks=${jsBlocks}+${jsInline}=${jsBlocks + jsInline} | 行内顶层静态 import=${staticImports} | GLSL blocks=${glslBlocks} (编译级 ${glslCompiled}，其中补桩片段 ${glslWrapped})`);
 for (const r of rows) {
   console.log(`${r.status.padEnd(4)} ${r.kind.padEnd(7)} ${r.label}${r.detail ? '  |  ' + r.detail : ''}`);
 }

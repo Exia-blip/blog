@@ -35,3 +35,9 @@
 
 /waline/*
     Cache-Control: public, max-age=2592000
+
+# mermaid 走的是 assets/ + fingerprint，不是 static/ 直出：
+# 产物名带内容哈希（mermaid.min.<64hex>.js），内容一变 URL 就变，可以 immutable。
+# 3.4 MB 的运行时只在正文出现 mermaid 图时才加载（模板由 hasMermaid 门控）。
+/mermaid/*
+    Cache-Control: public, max-age=31536000, immutable

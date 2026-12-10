@@ -1,0 +1,52 @@
+{{- if .Store.Get "hasMermaid" -}}
+{{- $cfg := site.Params.article.mermaid | default dict -}}
+
+{{/* 覆盖主题同名模板。两处改动，都在「外部依赖」这一层：
+     1. mermaid 运行时从 jsdelivr CDN 改为本地自托管（assets/mermaid/mermaid.min.js，
+        版本 11.17.2，3572661 B）。原写法是一行无门控的同步 <script src="https://cdn.jsdelivr.net/...">，
+        第一张 mermaid 图出现时它会直接进关键路径，且国内可用性取决于那个 CDN。
+        自托管后走 Hugo Pipes fingerprint → 产物名带内容哈希 → _headers 给 immutable。
+     2. 内联 module 的 import 改为 await import。静态 import 在 module 求值前就要下载，
+        与「有图才加载」的意图相反；改成条件内动态后，无 mermaid 的页面零请求。
+     注意：本模板整体由 if .Store.Get "hasMermaid" 门控，无 mermaid 图时不输出任何字节。 */}}
+{{- $mermaidLib := resources.Get "mermaid/mermaid.min.js" | fingerprint -}}
+
+<div class="mermaid-modal" id="mermaid-modal">
+    <div class="mermaid-modal-header">
+        <div class="mermaid-modal-controls">
+            <button data-zoom="-1">− Zoom Out</button>
+            <button data-zoom="0">Reset (100%)</button>
+            <button data-zoom="1">+ Zoom In</button>
+            <button data-zoom="fit">Fit to Screen</button>
+        </div>
+        <button class="mermaid-modal-close" id="mermaid-modal-close">✕ Close (Esc)</button>
+    </div>
+    <div class="mermaid-modal-body" id="mermaid-modal-body">
+        <div class="mermaid-modal-content" id="mermaid-modal-content"></div>
+    </div>
+</div>
+
+<script src="{{ $mermaidLib.RelPermalink }}" integrity="{{ $mermaidLib.Data.Integrity }}"></script>
+{{- $opts := dict "minify" hugo.IsProduction "format" "esm" -}}
+{{- $script := resources.Get "ts/mermaid.ts" | js.Build $opts -}}
+{{- $jsConfig := dict
+    "transparentBackground" ($cfg.transparentBackground | default false)
+    "lightTheme"            ($cfg.lightTheme | default "default")
+    "darkTheme"             ($cfg.darkTheme | default "dark")
+    "lightThemeVariables"   ($cfg.lightThemeVariables | default dict)
+    "darkThemeVariables"    ($cfg.darkThemeVariables | default dict)
+    "securityLevel"         ($cfg.securityLevel | default "strict")
+    "look"                  ($cfg.look | default "classic")
+    "htmlLabels"            (not (eq ($cfg.htmlLabels | default true) false))
+-}}
+{{- with $cfg.maxTextSize }}{{ $jsConfig = merge $jsConfig (dict "maxTextSize" .) }}{{ end -}}
+{{- with $cfg.maxEdges }}{{ $jsConfig = merge $jsConfig (dict "maxEdges" .) }}{{ end -}}
+{{- with $cfg.fontSize }}{{ $jsConfig = merge $jsConfig (dict "fontSize" .) }}{{ end -}}
+{{- with $cfg.fontFamily }}{{ $jsConfig = merge $jsConfig (dict "fontFamily" .) }}{{ end -}}
+{{- with $cfg.curve }}{{ $jsConfig = merge $jsConfig (dict "curve" .) }}{{ end -}}
+{{- with $cfg.logLevel }}{{ $jsConfig = merge $jsConfig (dict "logLevel" .) }}{{ end -}}
+<script type="module">
+const { initMermaidPage } = await import('{{ $script.RelPermalink }}');
+initMermaidPage({{ $jsConfig | jsonify | safeJS }});
+</script>
+{{- end -}}
