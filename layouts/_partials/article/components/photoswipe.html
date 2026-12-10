@@ -1,23 +1,29 @@
 {{- /*
-  覆盖主题同名模板。唯一改动：gallery 从「module 顶部静态 import」改为
-  「if 分支内 await import」。
+  覆盖主题同名模板。两处改动，都在「外部依赖」这一层：
 
-  主题原版第一行就是 import gallery from '.../gallery.js'，静态 import 在
-  module 求值前就要下载并解析 —— 不管当前页面有没有图片。而 shouldLoad
-  的判据（.article-content 内 figure 或 img.gallery-image）实测全站 26 篇
-  恒为 false：配图都是无宽高的 SVG，走不到 render-image.html 的 figure 包裹
-  分支。也就是说那 0.9 KB 每页都下载、一次都没执行。
+  1. gallery.ts 从「module 顶部静态 import」改为「if 分支内 await import」。
+     主题原版第一行就是 import gallery from '.../gallery.js'，静态 import 在
+     module 求值前就要下载解析 —— 不管当前页面有没有图片。而 shouldLoad
+     的判据实测全站恒为 false（配图都是无宽高的 SVG，走不到 gallery-image
+     分支），那 0.9 KB 每页都下载、一次都没执行。
 
-  改后：shouldLoad 为 false 时连 import 都不发起，Lighthouse 请求数与传输量
-  各省一份。PhotoSwipe 本来就是 await import，不受影响。
+  2. PhotoSwipe 三件套从 jsdelivr CDN 改为本地自托管（assets/photoswipe/，
+     版本 5.4.4，合计 76,031 B）。原写法读 hugo.Data.external.PhotoSwipe，
+     三个 URL 全指向 cdn.jsdelivr.net —— 页面一旦有带尺寸的位图，`shouldLoad`
+     翻真就从外部拉 lightbox + core + css，与「客户端全本地化、页面零外部
+     请求」的原则冲突，且国内可用性取决于那个 CDN。
+
+     已核对：photoswipe-lightbox.esm.min.js 与 photoswipe.esm.min.js 各自
+     0 处相对 import、0 处 import()、CSS 0 处 url()，三个文件互不依赖，
+     可以安全 fingerprint。产物名带内容哈希 → _headers 给 immutable。
+
   升级主题时 diff 这个文件。
 */ -}}
 {{- $opts := dict "minify" hugo.IsProduction "format" "esm" -}}
 {{- $galleryScript := resources.Get "ts/gallery.ts" | js.Build $opts -}}
-
-{{ $style := hugo.Data.external.PhotoSwipe.Style }}
-{{ $core := hugo.Data.external.PhotoSwipe.Core }}
-{{ $lightbox := hugo.Data.external.PhotoSwipe.Lightbox }}
+{{- $psCore := resources.Get "photoswipe/photoswipe.esm.min.js" | fingerprint -}}
+{{- $psLightbox := resources.Get "photoswipe/photoswipe-lightbox.esm.min.js" | fingerprint -}}
+{{- $psStyle := resources.Get "photoswipe/photoswipe.css" | fingerprint -}}
 
 <script type="module">
     const articleContent = document.querySelector('.article-content');
@@ -27,18 +33,17 @@
         const { default: gallery } = await import('{{ $galleryScript.RelPermalink }}');
         gallery(articleContent);
 
-        const PhotoSwipeLightbox = (await import("{{ $lightbox | safeJS }}")).default;
-        const styleHref = "{{ $style | safeJS }}";
+        const PhotoSwipeLightbox = (await import("{{ $psLightbox.RelPermalink }}")).default;
 
         const styleTag = document.createElement('link');
         styleTag.rel = 'stylesheet';
-        styleTag.href = styleHref;
+        styleTag.href = "{{ $psStyle.RelPermalink }}";
         document.head.appendChild(styleTag);
 
         const lightbox = new PhotoSwipeLightbox({
             gallerySelector: '.article-content',
             childSelector: 'figure a.image-link',
-            pswpModule: () => import("{{ $core | safeJS }}")
+            pswpModule: () => import("{{ $psCore.RelPermalink }}")
         });
         lightbox.init();
     }

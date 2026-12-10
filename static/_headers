@@ -41,3 +41,8 @@
 # 3.4 MB 的运行时只在正文出现 mermaid 图时才加载（模板由 hasMermaid 门控）。
 /mermaid/*
     Cache-Control: public, max-age=31536000, immutable
+
+# PhotoSwipe 5.4.4 三件套（core 54270 + lightbox 14338 + css 7423 B），同样走
+# assets/ + fingerprint。三个文件各自零相对依赖，互不引用，指纹后不会断链。
+/photoswipe/*
+    Cache-Control: public, max-age=31536000, immutable
