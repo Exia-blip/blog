@@ -6,6 +6,76 @@
 
 ---
 
+## 2026-12-10 — 配图结构与灯箱改在构建期成立
+
+**提交**：`23e5b20` · **类型**：修复（静默故障）· **影响面**：17 篇带配图的文章页
+
+### 问题
+
+文章里的配图点了没有任何反应。灯箱脚本正常加载、控制台零报错——因为 PhotoSwipe 初始化成功，只是监听的元素集合是空的：`childSelector: 'figure a.image-link'` 匹配 0 个。
+
+### 根因
+
+三段断在同一点上，本站 17 张配图全是 `static/img/*.svg`：
+
+1. `helper/image` 对 SVG 返回不了宽高（`reflect.IsImageResourceWithMeta` 为 false），`render-image.html` 里的 `$galleryImage` 恒为 false → `<img>` 既没有 `class="gallery-image"`，也没有 `width/height`；
+2. `gallery.ts` 只遍历 `img.gallery-image`，一个都匹配不到 → 从不生成 `<figure>`；
+3. 于是 `figure a.image-link` 匹配 0 个 —— PhotoSwipe 不报错，正常监听一个空集合。
+
+上一轮把 `gallery.ts` 改成 `await import` 只解决了「白下载 0.9 KB」，没有解决「灯箱不能用」。
+
+### 变更内容
+
+| 文件 | 改动 |
+|---|---|
+| `layouts/_markup/render-image.html` | **新增**。构建期输出 `<figure class="gallery-figure"><a class="image-link" data-pswp-width data-pswp-height>`；SVG 宽高从 `viewBox` 读（`os.ReadFile` + `findRESubmatch`）；位图继续走 `helper/responsive-image` 保留 srcset；拿不到尺寸的退化成裸 `<img>`，不输出 `image-link` |
+| `layouts/_partials/article/components/photoswipe.html` | 不再调用 `gallery.ts`；灯箱改为**首次点击才 `import`**；`childSelector` 放宽为 `a.image-link`；模块加载失败时退回原图 |
+| `assets/scss/custom.scss` | 配图块样式：`figcaption`、`cursor: zoom-in`、收掉 goldmark 留下的空 `<p>` |
+| `static/_headers` | 删 `/ts/gallery.js` 规则 —— 该文件已不再产出 |
+| `content/post/perf-ledger/index.md` | 补一段「后来发现这一步治不了根」，附两笔实测字节 |
+
+### 行为变化
+
+| 项 | 改前 | 改后 |
+|---|---|---|
+| 配图 DOM | `<p><img src=... alt=...></p>`，无宽高 | `<figure><a data-pswp-*><img width height class=gallery-image></a></figure>` |
+| 点击配图 | 无反应 | 打开灯箱 |
+| `gallery.js` | 每页请求 0.9 KB、不执行 | 不再产出，0 请求 |
+| PhotoSwipe 请求时机 | 页面一有图就拉（且不影响功能） | **首次点击**才拉，加载路径 0 请求 |
+| 每页标记增量 | — | **+61 B**（gzip，17 篇平均） |
+
+`<p>` 的处理：goldmark 会把图片包在 `<p>` 里，而 `<figure>` 是块级元素，浏览器解析时就地闭合那个 `<p>`，留下空壳。模板主动补一个 `</p>`，让空 `<p>` 在生产（minify）与开发模式下都成立，再由 `.article-content > p:empty { display: none }` 收掉。**不能**写成 `p:not(:has(*))`——纯文字段落同样没有元素子节点，会被误杀。
+
+### 验证
+
+本地 `hugo --gc --minify` exit 0（用 Dart Sass 1.108.2 全量重编，清掉 `resources/_gen` 的旧 SCSS 缓存）。全站扫描：17 个带图页全部产出 `figure.gallery-figure`，`article-content` 内无裸 `<img>` 残留。
+
+headless Chrome + CDP 实测 `/p/url-to-pixel/`：
+
+- 页面加载完成时 photoswipe 相关请求 **0 个**；
+- 点击配图 → 3 个请求到齐（css 7,003 B / lightbox 14,338 B / core 54,270 B 未压缩），`.pswp--open` 出现，`pswp__img` 的 `src` 指向 `/img/url-to-pixel.svg`；
+- 关闭后再点，走 PhotoSwipe 自己的监听，不再请求；
+- 空 `<p>` 计算样式 `display: none`；
+- 无配图页（`/p/dns-debug/`）：0 个 `image-link`、0 个 photoswipe 请求。
+
+`scripts/audit-codeblocks.mjs` 基线未变：`OK=45 WARN=0 INFO=1 FAIL=0`。
+
+### 回滚
+
+```bash
+git revert 23e5b20
+```
+
+回滚后灯箱回到「加载了但点了没反应」的状态——不会报错，也不会打开任何东西。
+
+### 注意
+
+- 站立图片（`![](x.svg)` 独占一段）是唯一支持的写法。图片混在文字段落中间会被那个主动补的 `</p>` 截断段落。
+- 尺寸拿不到的图片（站外 URL、没有 `viewBox` 的 SVG）不会进灯箱，仍按普通图片显示。
+- 本次改动消耗一次 Cloudflare Pages 构建配额（git 集成，500 次/月）。
+
+---
+
 ## 2026-12-10 — lastmod 解析链改为 front matter 优先
 
 **提交**：`1e60def` · **类型**：修复（静默故障）· **影响面**：全站 68 个 URL
