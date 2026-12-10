@@ -2,7 +2,7 @@
 title: "这个博客的性能账本：一篇文章页 244 KB，一半花在用不到的东西上"
 description: "把散在 lighthouse、自托管、额度、缓存几篇文章里的数字收成一张总表：首页 130 KB / 文章页 243.7 KB / 产物 390 文件 6.40 MB / RSS 486 KB / 构建 850 ms。逐项审完，发现两处真浪费和一处我自己写错的结论。"
 date: 2026-12-10T20:40:00+08:00
-lastmod: 2026-12-10T21:08:00+08:00
+lastmod: 2026-12-10T21:16:00+08:00
 categories:
     - 记录
 tags:
@@ -262,14 +262,35 @@ RSS 是唯一单调增长的量：25 篇 486 KB，篇均 19.4 KB，按这个速�
 |---|---|---|---|
 | Performance | 99 | **100** | +1 |
 | 传输量 | 243.7 KB | **163.9 KB** | **-79.8 KB（-32.7%）** |
-| 请求数 | 17 | **14** | -3 |
+| 请求数 | 17 | **13** | -4 |
 | TBT | 110 ms | **50 ms** | -60 ms |
 | FCP / LCP | 1.3 / 1.4 s | 1.4 / 1.4 s | 持平 |
 | CLS | 0 | 0 | — |
 
-省下的 79.8 KB 与预算的 79.6 KB 差 0.2 KB，是这三份资源实际 gzip 后的取整差。请求数从 17 降到 14，正好是 `katex.min.js`、`katex.min.css`、`auto-render.min.js` 三个。
+省下的 79.8 KB 与预算的 79.6 KB 差 0.2 KB，是这三份资源实际 gzip 后的取整差。请求数从 17 降到 13，其中 3 个是 `katex.min.js`、`katex.min.css`、`auto-render.min.js`，第 4 个是 `gallery.js`（0.9 KB）。
+
+`gallery.js` 这一笔是改完 KaTeX 之后顺手发现的：它在 `photoswipe.html` 的 module 顶部被**静态 import**，静态 import 在 module 求值前就要下载解析，不看页面有没有图。而 `shouldLoad` 的判据（`.article-content` 内 `figure` 或 `img.gallery-image`）实测全站 26 篇恒为 false——配图都是无宽高的 SVG，走不到 `render-image.html` 的 figure 包裹分支。那 0.9 KB 每页都下载、一次都没执行。改成 `if` 分支内 `await import` 后不再请求，传输量 163.9 → 163.0 KB。
 
 TBT 从 110 ms 掉到 50 ms，比省的字节更值得记：那 60 ms 不是网络时间，是 `katex.min.js` 解析执行的启动开销——页面里没有公式时，这 223 ms 的脚本纯粹在空转。
+
+### 剩下的 50 ms 不是脚本
+
+有人会接着问：那残余的 50 ms 能不能也按需掉？实测主线程工作量（4× CPU 节流）：
+
+| 分类 | 耗时 | 占比 |
+|---|---|---|
+| **Style & Layout** | **1172 ms** | **78.3%** |
+| Other | 260 ms | 17.4% |
+| Rendering | 46 ms | 3.1% |
+| **Script Evaluation** | **38 ms** | **2.5%** |
+| Parse HTML & CSS | 18 ms | 1.2% |
+| Script Parsing & Compilation | 7 ms | 0.5% |
+
+**脚本相关合计 45 ms，占 3.0%。** 4 个 long task 全部归属 document 自身，最长那个 434 ms 起于 1019 ms——是排版，不是某个 JS 文件。
+
+也就是说 TBT 这一项**已经没有脚本可砍了**。想继续降得动排版：966 个 DOM 节点、Stack 主题的 CSS 规则数、以及 5 个字体用 `font-display: swap` 到位后触发的那次全页重排。那属于另一个量级的工程，而 50 ms 本来就远低于 200 ms 的满分线（这一项 Lighthouse 早就给满分了）。
+
+账本的意义也在这：知道这笔钱花在哪，比把它抠到 0 重要。
 
 缓存头线上核对（`curl -sSI`）：
 

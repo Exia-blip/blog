@@ -74,7 +74,10 @@ for (const file of htmls) {
   let i = 0;
   while ((m = re.exec(txt))) {
     if (/\btype\s*=\s*["'](?!text\/javascript|module|application\/javascript)[^"']*["']/i.test(m[1])) continue;
-    checkJs(`${rel(file)}#inline${++i}`, m[2].replace(/\{\{[\s\S]*?\}\}/g, '"__TPL__"'));
+    // 模板变量替换成裸标识符，不能带引号 —— 原位往往已经在字符串里
+    // （import("{{ .x }}")），替换成 '"__TPL__"' 会变成 ""__TPL__"" 触发语法错误。
+    // 裸标识符在两种上下文都合法：字符串内变成 "…__TPL__…"，表达式位置当成变量。
+    checkJs(`${rel(file)}#inline${++i}`, m[2].replace(/\{\{[\s\S]*?\}\}/g, '__TPL__'));
     jsInline++;
   }
 }
