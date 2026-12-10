@@ -23,6 +23,7 @@ node_modules/
 
 # 本地临时目录
 .tmp-*/
+.tmp-*
 
 # 本地临时目录
 .tmp-*/
