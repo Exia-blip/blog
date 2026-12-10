@@ -1,50 +1,75 @@
 {{- /*
-  覆盖主题同名模板。两处改动，都在「外部依赖」这一层：
+  覆盖主题同名模板。改动三处：
 
-  1. gallery.ts 从「module 顶部静态 import」改为「if 分支内 await import」。
-     主题原版第一行就是 import gallery from '.../gallery.js'，静态 import 在
-     module 求值前就要下载解析 —— 不管当前页面有没有图片。而 shouldLoad
-     的判据实测全站恒为 false（配图都是无宽高的 SVG，走不到 gallery-image
-     分支），那 0.9 KB 每页都下载、一次都没执行。
-
-  2. PhotoSwipe 三件套从 jsdelivr CDN 改为本地自托管（assets/photoswipe/，
+  1. PhotoSwipe 三件套从 jsdelivr CDN 改为本地自托管（assets/photoswipe/，
      版本 5.4.4，合计 76,031 B）。原写法读 hugo.Data.external.PhotoSwipe，
-     三个 URL 全指向 cdn.jsdelivr.net —— 页面一旦有带尺寸的位图，`shouldLoad`
-     翻真就从外部拉 lightbox + core + css，与「客户端全本地化、页面零外部
-     请求」的原则冲突，且国内可用性取决于那个 CDN。
+     三个 URL 全指向 cdn.jsdelivr.net —— 与「页面零外部请求」冲突。
+     已核对：lightbox 与 core 各自 0 处相对 import、0 处 import()、CSS 0 处
+     url()，互不依赖，可以安全 fingerprint；产物名带内容哈希 → _headers
+     给 immutable。
 
-     已核对：photoswipe-lightbox.esm.min.js 与 photoswipe.esm.min.js 各自
-     0 处相对 import、0 处 import()、CSS 0 处 url()，三个文件互不依赖，
-     可以安全 fingerprint。产物名带内容哈希 → _headers 给 immutable。
+  2. 不再调用 gallery.ts。主题原版靠它在浏览器里把 img.gallery-image 包成
+     <figure><a class="image-link">，现在这步挪到构建期了
+     （layouts/_markup/render-image.html）。保留调用是纯浪费：图已经在
+     <figure> 里、不在 <p> 里，gallery.ts 的 img.closest('p') 拿到 null 后
+     continue，一次都不生效。
 
-  升级主题时 diff 这个文件。
+  3. 灯箱不在加载时初始化，改成首次点击才 import。一页只有一张图，为
+     「可能被点一次」在启动路径上付 14.3 KB lightbox + 7.4 KB css
+     （gzip 合计约 7 KB）不值。代价是第一次点击多一次模块请求。
+
+     selector 为什么不是 'figure a.image-link'：PhotoSwipe 匹配 0 个元素
+     不会报错，只会「脚本跑了、点了没反应」——上一版就是踩这个。现在改成
+     匹配 a.image-link 本身，不依赖外层是不是 figure，以后换包裹结构也不会
+     静默失效。
+
+  升主题时 diff 这个文件。
 */ -}}
-{{- $opts := dict "minify" hugo.IsProduction "format" "esm" -}}
-{{- $galleryScript := resources.Get "ts/gallery.ts" | js.Build $opts -}}
 {{- $psCore := resources.Get "photoswipe/photoswipe.esm.min.js" | fingerprint -}}
 {{- $psLightbox := resources.Get "photoswipe/photoswipe-lightbox.esm.min.js" | fingerprint -}}
 {{- $psStyle := resources.Get "photoswipe/photoswipe.css" | fingerprint -}}
 
 <script type="module">
     const articleContent = document.querySelector('.article-content');
-    const shouldLoad = articleContent && (articleContent.querySelectorAll('figure').length > 0 || articleContent.querySelectorAll('img.gallery-image').length > 0);
+    const links = articleContent ? articleContent.querySelectorAll('a.image-link[data-pswp-width]') : [];
 
-    if (shouldLoad) {
-        const { default: gallery } = await import('{{ $galleryScript.RelPermalink }}');
-        gallery(articleContent);
+    if (links.length > 0) {
+        // 非 null 表示「已初始化 / 正在初始化」；之后的点击交给 PhotoSwipe 自己的监听。
+        let pending = null;
 
-        const PhotoSwipeLightbox = (await import("{{ $psLightbox.RelPermalink }}")).default;
+        articleContent.addEventListener('click', (e) => {
+            if (pending) return;
 
-        const styleTag = document.createElement('link');
-        styleTag.rel = 'stylesheet';
-        styleTag.href = "{{ $psStyle.RelPermalink }}";
-        document.head.appendChild(styleTag);
+            const link = e.target.closest('a.image-link[data-pswp-width]');
+            // 中键、⌘/Ctrl/Shift/Alt + 点击都放行给浏览器：原图在新标签打开是降级路径
+            if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 
-        const lightbox = new PhotoSwipeLightbox({
-            gallerySelector: '.article-content',
-            childSelector: 'figure a.image-link',
-            pswpModule: () => import("{{ $psCore.RelPermalink }}")
+            e.preventDefault();
+            // 同一个节点上 PhotoSwipe init 时会再挂一个监听，同一次事件别处理两遍
+            e.stopImmediatePropagation();
+
+            const index = [...links].indexOf(link);
+
+            pending = (async () => {
+                const style = document.createElement('link');
+                style.rel = 'stylesheet';
+                style.href = "{{ $psStyle.RelPermalink }}";
+                document.head.appendChild(style);
+
+                const PhotoSwipeLightbox = (await import("{{ $psLightbox.RelPermalink }}")).default;
+
+                const lightbox = new PhotoSwipeLightbox({
+                    gallerySelector: '.article-content',
+                    childSelector: 'a.image-link',
+                    pswpModule: () => import("{{ $psCore.RelPermalink }}")
+                });
+                lightbox.init();
+                lightbox.loadAndOpen(index);
+            })().catch(() => {
+                // 模块挂了就退回原图：宁可跳原图，也别留一次「点了没反应」
+                pending = null;
+                window.location.href = link.href;
+            });
         });
-        lightbox.init();
     }
 </script>

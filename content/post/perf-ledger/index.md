@@ -2,7 +2,7 @@
 title: "这个博客的性能账本：一篇文章页 244 KB，一半花在用不到的东西上"
 description: "把散在 lighthouse、自托管、额度、缓存几篇文章里的数字收成一张总表：首页 130 KB / 文章页 243.7 KB / 产物 390 文件 6.40 MB / RSS 486 KB / 构建 850 ms。逐项审完，发现两处真浪费和一处我自己写错的结论。"
 date: 2026-12-10T20:40:00+08:00
-lastmod: 2026-12-10T21:16:00+08:00
+lastmod: 2026-12-10T22:05:00+08:00
 categories:
     - 记录
 tags:
@@ -271,6 +271,19 @@ RSS 是唯一单调增长的量：25 篇 486 KB，篇均 19.4 KB，按这个速�
 
 `gallery.js` 这一笔是改完 KaTeX 之后顺手发现的：它在 `photoswipe.html` 的 module 顶部被**静态 import**，静态 import 在 module 求值前就要下载解析，不看页面有没有图。而 `shouldLoad` 的判据（`.article-content` 内 `figure` 或 `img.gallery-image`）实测全站 26 篇恒为 false——配图都是无宽高的 SVG，走不到 `render-image.html` 的 figure 包裹分支。那 0.9 KB 每页都下载、一次都没执行。改成 `if` 分支内 `await import` 后不再请求，传输量 163.9 → 163.0 KB。
 
+**后来发现这一步治不了根。** 灯箱不能用的卡点不在 import 写法，在图片根本没进过 `figure`：本站配图全是 `static/img/*.svg`，`helper/image` 对 SVG 拿不到宽高（`reflect.IsImageResourceWithMeta` 为 false），`render-image.html` 里的 `$galleryImage` 恒为 false，于是 `<img>` 既没有 `class="gallery-image"` 也没有 `width/height`；`gallery.ts` 只遍历 `img.gallery-image`，一个都匹配不到，最终 `childSelector: 'figure a.image-link'` 匹配 0 个元素——**PhotoSwipe 初始化成功、监听了一个空集合，点了自然没反应**。
+
+现在改在构建期出结构：`layouts/_markup/render-image.html` 直接产出 `<figure class="gallery-figure"><a class="image-link" data-pswp-width data-pswp-height>`，宽高从 SVG 的 `viewBox` 读（`os.ReadFile` + `findRESubmatch`）。`gallery.ts` 不再被任何模板引用，Hugo Pipes 不产出，那 0.9 KB 连请求都没有；`_headers` 里给 `/ts/gallery.js` 的规则也一并删掉。
+
+代价测了两笔，都是 gzip 后：
+
+| 项 | 字节 | 落在什么时候 |
+|---|---|---|
+| 每张图多出的 figure/a/宽高标记 | **+61 B**（17 篇取平均） | 加载路径 |
+| PhotoSwipe css + lightbox + core | **23,183 B** | **首次点击**，不在加载路径 |
+
+灯箱因此改成首次点击才 `import`：一页只有一张图，为「可能被点一次」在启动时付 23 KB 不划算。实测（CDP 抓 `Network.responseReceived`）：页面加载完成时 photoswipe 相关请求 **0 个**；点第一下后 3 个请求到齐、弹层打开；关掉再点，走 PhotoSwipe 自己的监听，不再有请求。
+
 TBT 从 110 ms 掉到 50 ms，比省的字节更值得记：那 60 ms 不是网络时间，是 `katex.min.js` 解析执行的启动开销——页面里没有公式时，这 223 ms 的脚本纯粹在空转。
 
 ### 剩下的 50 ms 不是脚本
@@ -300,10 +313,11 @@ TBT 从 110 ms 掉到 50 ms，比省的字节更值得记：那 60 ms 不是网�
 /ts/cookies.6d3577f2....js               public, max-age=31536000, immutable
 /ts/commentsConsent.7f386d40....js       public, max-age=31536000, immutable
 /ts/search.js                            public, max-age=0, must-revalidate
-/ts/gallery.js                           public, max-age=0, must-revalidate
 ```
 
-后两条故意没给 immutable——它们文件名不带哈希，升级后 URL 不变，给了就是让老访客卡在旧版本。**规则按文件是否有指纹分组，不是按目录分组。**
+`/ts/gallery.js` 这一行已经删了——模板不再引用它，Hugo Pipes 不再产出这个文件，线上那条规则匹配 0 个文件。
+
+`search.js` 故意没给 immutable——它文件名不带哈希，升级后 URL 不变，给了就是让老访客卡在旧版本。**规则按文件是否有指纹分组，不是按目录分组。**
 
 门控的实现有两个坑，都踩了：
 

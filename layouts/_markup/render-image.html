@@ -1,0 +1,68 @@
+{{- /*
+  项目级覆盖：layouts/_markup/render-image.html（优先级高于主题同名文件）
+
+  目的：让 <figure><a class="image-link" data-pswp-*> 在构建期就存在，
+  不再依赖 gallery.ts 在浏览器里二次包装。
+
+  改这个文件的原因——主题那条链在本站是断的，而且断在同一个点上：
+  本站 17 张配图全是 static/img/*.svg。
+
+    1. helper/image 对 SVG 返回不了 Width/Height（SVG 不是可处理图像，
+       reflect.IsImageResourceWithMeta 为 false），于是渲染出的 <img>
+       既没有 width/height，也没有 class="gallery-image"；
+    2. gallery.ts 只遍历 img.gallery-image，一个都匹配不到 → 不生成 <figure>；
+    3. photoswipe.html 的 childSelector 是 'figure a.image-link' → 匹配 0 个。
+       PhotoSwipe 正常初始化、监听了一个空集合，所以「脚本加载了但点了没反应」。
+
+  这里把三段一次补齐：
+    - SVG：读文件用 findRESubmatch 抓 viewBox 的后两位当宽高（本目录 17 个
+      文件全都带 viewBox + width/height 属性）；
+    - 位图（页面资源）：继续走 helper/responsive-image，srcset 不丢；
+    - 都拿不到尺寸：退化成裸 <img>，不输出 image-link（PhotoSwipe 缺
+      data-pswp-width/height 会直接报错，宁可不出弹层也不能出坏弹层）。
+
+  唯一副作用：goldmark 会把图片包在 <p> 里，而 <figure> 是块级元素，
+  浏览器解析时会把 <p> 就地闭合 → 产出一个空的 <p></p>。custom.scss 里
+  用 .article-content p:empty { display: none } 收掉，见那边的注释。
+*/ -}}
+
+{{- $dest := .Destination -}}
+{{- $alt := .PlainText | safeHTML -}}
+{{- $title := .Title -}}
+{{- $image := partial "helper/image" (dict "Resources" .Page.Resources "Image" .Destination "Context" .Page) -}}
+{{- $src := $image.Permalink -}}
+{{- $w := $image.Width -}}
+{{- $h := $image.Height -}}
+
+{{- /* SVG 兜底：只处理站内绝对路径，站外图片不去读盘 */ -}}
+{{- if and (not $w) (hasPrefix $dest "/") -}}
+    {{- $path := printf "static%s" $dest -}}
+    {{- if os.FileExists $path -}}
+        {{- with os.ReadFile $path -}}
+            {{- with findRESubmatch `viewBox="\s*[-0-9.]+\s+[-0-9.]+\s+([0-9.]+)\s+([0-9.]+)` . 1 -}}
+                {{- $m := index . 0 -}}
+                {{- $w = index $m 1 -}}
+                {{- $h = index $m 2 -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $sized := and $w $h -}}
+{{- $attrs := dict
+    "src" $src
+    "alt" $alt
+    "loading" "lazy"
+    "decoding" "async"
+    "class" (cond $sized "gallery-image" "")
+    "width" $w
+    "height" $h
+    "title" $title
+-}}
+{{- $attrs = merge $attrs (dict "sizes" "(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px") -}}
+
+{{- if $sized -}}
+{{- "</p>" | safeHTML -}}<figure class="gallery-figure"><a class="image-link" href="{{ $src }}" data-pswp-width="{{ $w }}" data-pswp-height="{{ $h }}" target="_blank" rel="noopener">{{ partial "helper/responsive-image" (dict "Resource" $image.Resource "Widths" (cond .Page.Site.Params.ImageProcessing.Content.Enabled .Page.Site.Params.ImageProcessing.Content.Widths nil) "Attributes" $attrs) }}</a>{{ with $title }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}</figure>
+{{- else -}}
+{{ partial "helper/responsive-image" (dict "Resource" $image.Resource "Widths" (cond .Page.Site.Params.ImageProcessing.Content.Enabled .Page.Site.Params.ImageProcessing.Content.Widths nil) "Attributes" $attrs) }}
+{{- end -}}

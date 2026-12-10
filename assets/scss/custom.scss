@@ -222,6 +222,47 @@
 }
 
 /* ---------------------------------------------------------------------------
+   正文配图（结构来自 layouts/_markup/render-image.html，构建期就产出
+   <figure class="gallery-figure"><a class="image-link" data-pswp-*><img>）
+   主题原来靠 gallery.ts 在浏览器里包 figure；本站配图全是 SVG，helper/image
+   拿不到宽高 → 一个 gallery-image 都不存在 → 那条链整段空转。现在结构与
+   PhotoSwipe 所需的 data-pswp-width/height 都在 HTML 里，这里只补视觉。
+--------------------------------------------------------------------------- */
+.article-content {
+    /* goldmark 把图片包在 <p> 里，<figure> 是块级元素，浏览器解析时会就地闭合
+       那个 <p>，留下一个空壳。render-image.html 主动补了一个 </p>，所以无论
+       生产（minify）还是开发模式，这个 <p> 都是真正的空元素，:empty 成立。
+       figure 后面的那个多余 </p> 由解析器补成的空 <p> 也被同一条规则收掉。
+       注意别写成 p:not(:has(*))——纯文字段落同样没有元素子节点，会被误杀。 */
+    > p:empty {
+        display: none;
+    }
+
+    figure.gallery-figure {
+        img.gallery-image {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: var(--card-border-radius);
+        }
+
+        a.image-link {
+            display: block;
+            cursor: zoom-in;
+            border-bottom: none;
+            text-decoration: none;
+        }
+
+        figcaption {
+            margin-top: 0.6rem;
+            font-size: 1.4rem;
+            line-height: 1.6;
+            color: var(--card-text-color-secondary);
+        }
+    }
+}
+
+/* ---------------------------------------------------------------------------
    自定义 shortcode {{< demo >}} 的卡片（layouts/_shortcodes/demo.html）
    颜色走主题变量，明暗两套自动适配
 --------------------------------------------------------------------------- */

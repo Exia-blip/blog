@@ -11,8 +11,10 @@
 /scss/*
     Cache-Control: public, max-age=31536000, immutable
 
-# /ts/ 下只有这三个是 Hugo Pipes 指纹产物；search.js 与 gallery.js 文件名不带哈希，
-# 不在此列，仍然走兜底 must-revalidate（升级后 URL 不变，不能 immutable）。
+# /ts/ 下只有这三个是 Hugo Pipes 指纹产物；search.js 文件名不带哈希，不在此列，
+# 仍然走兜底 must-revalidate（升级后 URL 不变，不能 immutable）。
+# gallery.js 原先也不带哈希，现在 templates 不再引用它，Hugo Pipes 不再产出，
+# 规则一并删掉——线上已无此路径，留着的规则匹配 0 个文件。
 /ts/main.*
     Cache-Control: public, max-age=31536000, immutable
 
