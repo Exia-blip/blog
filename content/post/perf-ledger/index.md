@@ -2,6 +2,7 @@
 title: "这个博客的性能账本：一篇文章页 244 KB，一半花在用不到的东西上"
 description: "把散在 lighthouse、自托管、额度、缓存几篇文章里的数字收成一张总表：首页 130 KB / 文章页 243.7 KB / 产物 390 文件 6.40 MB / RSS 486 KB / 构建 850 ms。逐项审完，发现两处真浪费和一处我自己写错的结论。"
 date: 2026-12-10T20:40:00+08:00
+lastmod: 2026-12-10T21:08:00+08:00
 categories:
     - 记录
 tags:
@@ -242,16 +243,63 @@ RSS 是唯一单调增长的量：25 篇 486 KB，篇均 19.4 KB，按这个速�
 
 ## 净账：改哪些、省多少、代价是什么
 
-| 改动 | 省 | 代价 | 建议 |
+| 改动 | 省 | 代价 | 状态 |
 |---|---|---|---|
-| KaTeX 按需引入 | **79.6 KB / 32.7%**，脚本启动 223 ms → 0 | 模板加一个条件，front matter 要标 `math: true` | **做** |
-| `/scss/*` `/ts/*` 给 immutable | 每次访问省 1 次 RTT（约 200 ms），字节不减 | 两行 `_headers` | **做** |
-| 字体 preload 补全 5 条 | 不省字节，改善 FCP 拖尾 | 首屏并发 5 个字体请求 | 观察，不必做 |
-| 字体按内容裁权重 | 45.7 KB / 18.7% | 要改 scss 里的 `font-weight`，字形会变 | 看情况 |
+| KaTeX 按需引入 | **79.6 KB / 32.7%**，脚本启动 223 ms → 0 | 模板加一个条件 + `partialCached` 补 variant | **已改** |
+| `/scss/*` `/ts/*` 给 immutable | 每次访问省 1 次 RTT（约 200 ms），字节不减 | 几行 `_headers` | **已改** |
+| 字体 preload 补全 5 条 | 不省字节，改善 FCP 拖尾 | 首屏并发 5 个字体请求 | 不做 |
+| 字体按内容裁权重 | 45.7 KB / 18.7% | 要改 scss 里的 `font-weight`，字形会变 | 待定 |
 | OG 封面转 WebP | 40 KB，不进首屏 | 兼容性要测 | 不做 |
 | 删 Waline | 0（本来就没进首屏） | 丢掉评论 | 不做 |
 
-前两项都做完，文章页从 **243.7 KB → 164.1 KB（-32.7%）**；字体也一起裁的话到 **118.4 KB（-51.4%）**。
+前两项按估算应该到 164.1 KB。实际改完复测：**163.9 KB**，差 0.2 KB。
+
+## 改完之后：复测
+
+前两项 2026-12-10 21:05 落地，push 后线上重新跑一遍同一篇文章页：
+
+| 指标 | 改前 | 改后 | 变化 |
+|---|---|---|---|
+| Performance | 99 | **100** | +1 |
+| 传输量 | 243.7 KB | **163.9 KB** | **-79.8 KB（-32.7%）** |
+| 请求数 | 17 | **14** | -3 |
+| TBT | 110 ms | **50 ms** | -60 ms |
+| FCP / LCP | 1.3 / 1.4 s | 1.4 / 1.4 s | 持平 |
+| CLS | 0 | 0 | — |
+
+省下的 79.8 KB 与预算的 79.6 KB 差 0.2 KB，是这三份资源实际 gzip 后的取整差。请求数从 17 降到 14，正好是 `katex.min.js`、`katex.min.css`、`auto-render.min.js` 三个。
+
+TBT 从 110 ms 掉到 50 ms，比省的字节更值得记：那 60 ms 不是网络时间，是 `katex.min.js` 解析执行的启动开销——页面里没有公式时，这 223 ms 的脚本纯粹在空转。
+
+缓存头线上核对（`curl -sSI`）：
+
+```
+/scss/style.min.f38ec581....css          public, max-age=31536000, immutable
+/ts/main.1ae4082d....js                  public, max-age=31536000, immutable
+/ts/cookies.6d3577f2....js               public, max-age=31536000, immutable
+/ts/commentsConsent.7f386d40....js       public, max-age=31536000, immutable
+/ts/search.js                            public, max-age=0, must-revalidate
+/ts/gallery.js                           public, max-age=0, must-revalidate
+```
+
+后两条故意没给 immutable——它们文件名不带哈希，升级后 URL 不变，给了就是让老访客卡在旧版本。**规则按文件是否有指纹分组，不是按目录分组。**
+
+门控的实现有两个坑，都踩了：
+
+```go
+{{ $needMath := or .Params.math (findRE `(?m)^\$\$` .RawContent) }}
+{{ if and (or .Params.math .Site.Params.article.math) $needMath }}
+    {{ partialCached "article/components/math.html" . .RelPermalink }}
+{{ end }}
+```
+
+**坑一：`partialCached` 没 variant 会污染全站。** 原来是 `{{ partialCached "article/components/math.html" . }}`，缓存键只有模板名——第一个渲染的页面判断成什么，全站都用那个结果。门控写了等于没写。补上 `.RelPermalink` 才变成按页面缓存。
+
+**坑二：`contains "$$"` 判据太宽。** 第一次写的是 `in .RawContent "$$"`，结果账本这篇、自托管复盘这篇都被判成「有公式」——因为它们正文的行内代码里提到了 `$$` 这个分隔符。26 篇里误判 2 篇。改用 `findRE` 匹配行首的 `$$`（display math 的写法）后，`        renderMathInElement(...)` 那种缩进在代码块里、行内代码夹在句子中间，都不再命中。
+
+最后 26 篇文章页里只有 `hello-world` 一篇真的注入了 KaTeX——它是唯一带 `$$` 公式的。
+
+改完的教训：**按需加载的判据比加载本身更容易出错。** 判宽了白改，判窄了公式不渲染。上线前必须逐页验证「该加载的还在、不该加载的没了」，不能只看总数下降。
 
 但账本的价值不在「能省多少」，在于**知道每一笔花在哪**。这次翻完的结论有两条：
 
