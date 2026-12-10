@@ -6,6 +6,43 @@
 
 ---
 
+## 2026-12-10 — 拆解延伸三篇：Pages 构建、缓存键、模板查找
+
+**提交**：待提交 · **类型**：内容与互链 · **影响面**：新增 3 篇 + 3 张配图，枢纽文与 2 篇旧文补链，sitemap / RSS / 首页
+
+### 变更内容
+
+| 文件 | 改动 |
+|---|---|
+| `content/post/pages-build-deploy/index.md` | 新文《拆 Cloudflare Pages 的构建》，16 个提交的 check-run 时序实测 |
+| `content/post/cache-key/index.md` | 新文《缓存键不是 URL》，查询串 / 编码变体 / 三层缓存实测 |
+| `content/post/hugo-template-lookup/index.md` | 新文《拆 Hugo 的模板查找顺序》，三组最小站点受控实验 |
+| `static/img/{pages-build-deploy,cache-key,hugo-template-lookup}.svg` | 三张配图，860 宽暗色面板 |
+| `content/post/url-to-pixel/index.md` | 枢纽文「这条链路的其他文章」补 3 条，正文两处补链 |
+| `content/post/hugo-render-pipeline/index.md` | 正文补模板查找篇回链 |
+| `content/post/cdn-origin/index.md` | 正文补缓存键篇与 Pages 构建篇回链 |
+
+### 关键实测（均为本轮当场跑出）
+
+- **Pages 时序**：commit → CF check-run 间隔 16 个样本落在 21–30s，集中 24–27s；CF check-run 的 `started_at == completed_at`（API 量不到构建耗时）；本机 Hugo 冷构建 1456ms / 125 页 / 211 静态文件。
+- **缓存键**：同一 CSS 裸 URL / `?x=1` / `?x=2` 三个键同为 60,856 B；identity / gzip / br = 60,856 / 10,991 / 11,659 B，ETag 由强变弱（`W/`）；**`cf-cache-status` 与 `Age` 几小时内从 `HIT 5134` 变成全路径不返回**。
+- **模板查找**：站点根同名模板胜出；删掉后逐文件回退主题；`partialCached` 无 variant 时 probe 页拿到另一页标题 `SECOND-PAGE`，带 `.RelPermalink` 正常。`--templateMetrics`：`math.html` count=1、`mermaid.html` count=0、`helper/icon.html` count=1632。
+
+### 互链
+
+枢纽文 → 三篇新文；三篇新文彼此互链并各自回到枢纽文 / pipeline / curl 篇。每篇末尾有「这条线的其他文章」导航段。与上一轮渲染线五篇的环独立，共同构成拆解线的两张子网。
+
+### 验证
+
+| 项 | 结果 |
+|---|---|
+| 本地构建 | `hugo --gc --minify --ignoreCache` 成功，805 ms；三篇产物 45,915 / 43,555 / 44,558 B，配图各 3 KB 全部产出 |
+| 代码块审计 | `OK=53 WARN=0 INFO=1 FAIL=0`（基线不变） |
+| 横向溢出 | headless Chrome CDP 逐页量 `pre.scrollWidth/clientWidth`，三篇 0 处溢出；配图 `naturalWidth=860` |
+| 站内链接 | 三篇引用的 `/p/...` 链接全部指向存在的文章目录，0 缺失 |
+
+---
+
 ## 2026-12-10 — 渲染线新文 + 五篇正文互链成环
 
 **提交**：`8c23382` · **类型**：内容与互链 · **影响面**：新增 1 篇，5 篇旧文正文变更，sitemap / RSS / 首页

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" role="img" aria-label="一次 push 穿过排队、浅克隆、构建上传、边缘传播四段，其中构建耗时在 API 里量不到">
+  <rect width="860" height="560" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">一次 push 的四段路</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">commit → 线上可见：排队 21–30s · 浅克隆 · 构建 1.5s · 传播 30–60s</text>
+
+  <g font-family="system-ui,sans-serif">
+    <!-- ① 排队 -->
+    <rect x="30" y="98" width="800" height="96" rx="6" fill="#3a2a12" stroke="#f5a524"/>
+    <rect x="30" y="98" width="4" height="96" rx="2" fill="#f5a524"/>
+    <text x="54" y="128" fill="#f5a524" font-size="15" font-weight="700">① 排队 21–30 秒 · push 返回 ≠ 构建开始</text>
+    <text x="54" y="156" fill="#c9d1d9" font-size="13">16 个提交实测，全部落在 21–30s，集中在 24–27s</text>
+    <text x="54" y="182" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">commit 时间 → CF 创建 check-run：这段是排队，不是构建</text>
+
+    <!-- ② 浅克隆 -->
+    <rect x="30" y="206" width="800" height="96" rx="6" fill="#132b38" stroke="#58c4dc"/>
+    <rect x="30" y="206" width="4" height="96" rx="2" fill="#58c4dc"/>
+    <text x="54" y="236" fill="#58c4dc" font-size="15" font-weight="700">② 浅克隆 · git clone --depth=1</text>
+    <text x="54" y="264" fill="#c9d1d9" font-size="13">仓库里只有一个提交对象，enableGitInfo 把全站 lastmod 污染成构建时刻</text>
+    <text x="54" y="290" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">修法：lastmod = ["lastmod", "date"]，切断 :git 解析链</text>
+
+    <!-- ③ 构建 -->
+    <rect x="30" y="314" width="800" height="96" rx="6" fill="#1c2a3f" stroke="#7aa2f7"/>
+    <rect x="30" y="314" width="4" height="96" rx="2" fill="#7aa2f7"/>
+    <text x="54" y="344" fill="#7aa2f7" font-size="15" font-weight="700">③ 构建 + 上传 · Hugo 本机 1456ms（冷）</text>
+    <text x="54" y="372" fill="#c9d1d9" font-size="13">125 页 / 211 静态文件；上传耗时公开 API 里没有</text>
+    <text x="54" y="398" fill="#f0883e" font-size="12.5" font-family="ui-monospace,Menlo,monospace">⚠ CF check-run：started_at == completed_at，构建耗时量不到</text>
+
+    <!-- ④ 传播 -->
+    <rect x="30" y="422" width="800" height="96" rx="6" fill="#1b2b20" stroke="#56b662"/>
+    <rect x="30" y="422" width="4" height="96" rx="2" fill="#56b662"/>
+    <text x="54" y="452" fill="#56b662" font-size="15" font-weight="700">④ 边缘传播 30–60 秒 · 产物上传完 ≠ 线上可见</text>
+    <text x="54" y="480" fill="#c9d1d9" font-size="13">sitemap lastmod 唯一值从 2 跳到 26，才是新产物全量生效</text>
+    <text x="54" y="506" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">[CF-Pages-Skip] 的提交：check-run 里查不到 CF 那条 = 没吃配额</text>
+  </g>
+</svg>

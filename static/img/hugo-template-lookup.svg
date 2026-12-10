@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" role="img" aria-label="Hugo 模板查找顺序：站点根优先于主题，partialCached 无 variant 导致第一页污染全站">
+  <rect width="860" height="560" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">Hugo 模板查找：三层实测</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">同名站点根赢 · 删掉回退主题 · partialCached 的键只有模板名</text>
+
+  <g font-family="system-ui,sans-serif">
+    <!-- 实验1 -->
+    <rect x="30" y="98" width="800" height="108" rx="6" fill="#132b38" stroke="#58c4dc"/>
+    <rect x="30" y="98" width="4" height="108" rx="2" fill="#58c4dc"/>
+    <text x="54" y="128" fill="#58c4dc" font-size="15" font-weight="700">实验① 同名模板：站点根覆盖主题</text>
+    <text x="54" y="156" fill="#c9d1d9" font-size="13">两边都放 single.html / which.html → 输出 [SITE-PARTIAL][SINGLE-SITE]</text>
+    <text x="54" y="182" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">删站点根 single → SINGLE-THEME；再删 which → THEME-PARTIAL</text>
+
+    <!-- 实验2 -->
+    <rect x="30" y="218" width="800" height="120" rx="6" fill="#3a2a12" stroke="#f5a524"/>
+    <rect x="30" y="218" width="4" height="120" rx="2" fill="#f5a524"/>
+    <text x="54" y="248" fill="#f5a524" font-size="15" font-weight="700">实验② partialCached 无 variant → 第一页污染全站</text>
+    <text x="54" y="276" fill="#c9d1d9" font-size="13">probe 页的 P1/P2 拿到 SECOND-PAGE（另一页的标题）</text>
+    <text x="54" y="302" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">P3 带 .RelPermalink → 两页各自正确：probe / SECOND-PAGE</text>
+    <text x="54" y="328" fill="#f0883e" font-size="12.5">本站 KaTeX 门控踩过：补 variant 后 math.html count 降到 1</text>
+
+    <!-- 实验3 -->
+    <rect x="30" y="350" width="800" height="96" rx="6" fill="#1c2a3f" stroke="#7aa2f7"/>
+    <rect x="30" y="350" width="4" height="96" rx="2" fill="#7aa2f7"/>
+    <text x="54" y="380" fill="#7aa2f7" font-size="15" font-weight="700">实验③ block 的 fallback：define 覆盖，没有就用默认</text>
+    <text x="54" y="408" fill="#c9d1d9" font-size="13">本站 baseof 站点根版只多一行 header/custom，全站生效</text>
+    <text x="54" y="434" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">主题 single 定义 main / body-class / right-sidebar 三段塞进骨架</text>
+
+    <!-- templateMetrics -->
+    <rect x="30" y="458" width="800" height="78" rx="6" fill="#1b2b20" stroke="#56b662"/>
+    <rect x="30" y="458" width="4" height="78" rx="2" fill="#56b662"/>
+    <text x="54" y="486" fill="#56b662" font-size="15" font-weight="700">templateMetrics 的 count 列 = 门控是否生效的判据</text>
+    <text x="54" y="514" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">math count=1 · mermaid count=0 · head count=97 —— 都能对上号</text>
+  </g>
+</svg>

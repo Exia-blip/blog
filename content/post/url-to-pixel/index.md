@@ -2,7 +2,7 @@
 title: "从 URL 到像素：一次请求在我这条链路上发生了什么"
 description: "215ms 到首字节，之后还有浏览器的一整段。用 curl -w 把请求切成五段实测，逐段拆开，并标出哪几个数字不能信。"
 date: 2026-12-10T01:00:00+08:00
-lastmod: 2026-12-10T20:40:00+08:00
+lastmod: 2026-12-10T23:30:00+08:00
 categories:
     - 拆解
 tags:
@@ -238,10 +238,11 @@ import re; [print(t[:110]) for t in re.findall(r'<(?:link|script)[^>]*>', s[:h])
 - 解析：[DNS 排查](/p/dns-debug/)
 - 握手：[TLS 1.3 拆包](/p/https-handshake/)
 - 缓存分层：[CDN 回源](/p/cdn-origin/) · [缓存踩坑](/p/cf-pages-cache-pitfall/)
-- 构建：[Hugo 渲染 pipeline](/p/hugo-render-pipeline/) · [部署笔记](/p/hugo-stack-cf-pages/) · [Pages 额度实测](/p/cf-pages-quota/)
+- 构建：[Hugo 渲染 pipeline](/p/hugo-render-pipeline/) · [拆 Pages 构建与部署](/p/pages-build-deploy/) · [模板查找顺序](/p/hugo-template-lookup/) · [部署笔记](/p/hugo-stack-cf-pages/) · [Pages 额度实测](/p/cf-pages-quota/)
 - 资源：[图片管道](/p/hugo-image-pipeline/) · [依赖自托管](/p/self-host-migration/)
+- 缓存：[缓存键不是 URL](/p/cache-key/) · [CDN 回源](/p/cdn-origin/) · [缓存踩坑](/p/cf-pages-cache-pitfall/)
 - 浏览器：[事件循环](/p/browser-event-loop/) · [WebGL 管线](/p/webgl-pipeline/)
-- 性能：[Lighthouse 99 分](/p/lighthouse-mobile/)
+- 性能：[Lighthouse 99 分](/p/lighthouse-mobile/) · [性能账本](/p/perf-ledger/)
 
 ## 结论
 

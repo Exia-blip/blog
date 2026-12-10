@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 580" width="860" height="580" role="img" aria-label="一个 URL 拆成缓存键、编码变体、浏览器缓存三层，并标出 cf-cache-status 观测头消失">
+  <rect width="860" height="580" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">缓存键不是 URL</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">同一份 CSS：查询串换键、编码换变体、ETag 分强弱 —— 三层各自独立</text>
+
+  <g font-family="system-ui,sans-serif">
+    <!-- 层1 -->
+    <rect x="30" y="98" width="800" height="108" rx="6" fill="#132b38" stroke="#58c4dc"/>
+    <rect x="30" y="98" width="4" height="108" rx="2" fill="#58c4dc"/>
+    <text x="54" y="128" fill="#58c4dc" font-size="15" font-weight="700">① 缓存键：URL 含查询串</text>
+    <text x="54" y="156" fill="#c9d1d9" font-size="13">裸 URL / ?x=1 / ?x=2 = 三个键，同样的 60,856 B</text>
+    <text x="54" y="182" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">换键强制回源：旧文件裸 URL 200(HIT) → +?v=1 才是真 404</text>
+
+    <!-- 层2 -->
+    <rect x="30" y="218" width="800" height="120" rx="6" fill="#1c2a3f" stroke="#7aa2f7"/>
+    <rect x="30" y="218" width="4" height="120" rx="2" fill="#7aa2f7"/>
+    <text x="54" y="248" fill="#7aa2f7" font-size="15" font-weight="700">② 同一个键下：Accept-Encoding 切出三个变体</text>
+    <text x="54" y="276" fill="#c9d1d9" font-size="13">identity 60,856 B · gzip 10,991 B（−81.9%）· br 11,659 B</text>
+    <text x="54" y="302" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">ETag: "3c7f..." 强 → W/"3c7f..." 弱（压缩后字节不同，降级）</text>
+    <text x="54" y="328" fill="#f0883e" font-size="12.5">br 反而比 gzip 大 6.1% —— 浏览器默认拿的是稍大的那个</text>
+
+    <!-- 层3 -->
+    <rect x="30" y="350" width="800" height="96" rx="6" fill="#1b2b20" stroke="#56b662"/>
+    <rect x="30" y="350" width="4" height="96" rx="2" fill="#56b662"/>
+    <text x="54" y="380" fill="#56b662" font-size="15" font-weight="700">③ 浏览器 vs 边缘：两套 Cache-Control</text>
+    <text x="54" y="408" fill="#c9d1d9" font-size="13">HTML must-revalidate；带哈希资源 immutable（文件名即版本号）</text>
+    <text x="54" y="434" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">内容变 → 文件名变 → 所有层的旧键自动失效，不用手动清缓存</text>
+
+    <!-- 观测头消失 -->
+    <rect x="30" y="458" width="800" height="98" rx="6" fill="#3a2a12" stroke="#f5a524"/>
+    <rect x="30" y="458" width="4" height="98" rx="2" fill="#f5a524"/>
+    <text x="54" y="488" fill="#f5a524" font-size="15" font-weight="700">当场翻车：观测窗口消失了</text>
+    <text x="54" y="516" fill="#c9d1d9" font-size="13">几小时前 HIT / Age 5134 → 今晚所有路径都不返回这两个头</text>
+    <text x="54" y="542" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">缓存键还在，可观测性没了 —— 没有证据就不写原因</text>
+  </g>
+</svg>
