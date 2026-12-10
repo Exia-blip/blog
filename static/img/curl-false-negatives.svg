@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" role="img" aria-label="curl 的三个假阴性：UA 决定 403、不带 Accept-Encoding 字节数翻三倍、旧 URL 的 Age 比部署更老">
+  <rect width="860" height="560" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">curl 的三个假阴性</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">同一个 URL，三种问法，三个错误答案 —— 数字都是真的，结论都是错的</text>
+
+  <g font-family="system-ui,sans-serif">
+    <!-- ① 403 -->
+    <rect x="30" y="98" width="800" height="132" rx="6" fill="#3a2a12" stroke="#f5a524"/>
+    <rect x="30" y="98" width="4" height="132" rx="2" fill="#f5a524"/>
+    <text x="54" y="128" fill="#f5a524" font-size="15" font-weight="700">① 403 · 拦你的是 WAF 规则，不是源站</text>
+    <text x="54" y="156" fill="#c9d1d9" font-size="13">curl 用默认 UA 拿到 200，就断定「站没拦」；python urllib 同一个 URL 是 403</text>
+    <text x="54" y="182" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">error code: 1010 · server: cloudflare · cf-ray 存在 → 请求没到源站</text>
+    <text x="54" y="212" fill="#e6edf3" font-size="13">判据：-A 'Python-urllib/3.13' 是 403，小写 python-urllib/3.13 是 200</text>
+
+    <!-- ② gzip -->
+    <rect x="30" y="244" width="800" height="132" rx="6" fill="#132b38" stroke="#58c4dc"/>
+    <rect x="30" y="244" width="4" height="132" rx="2" fill="#58c4dc"/>
+    <text x="54" y="274" fill="#58c4dc" font-size="15" font-weight="700">② gzip · 不主动要压缩，字节数就不是浏览器的字节数</text>
+    <text x="54" y="302" fill="#c9d1d9" font-size="13">文章页 HTML：identity 49,850 B · gzip 15,059 B · br 15,761 B —— 同一个文件</text>
+    <text x="54" y="328" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">chunked 下没有 Content-Length，只有 %{size_download} 能信；br 反而大 4.7%</text>
+    <text x="54" y="358" fill="#e6edf3" font-size="13">判据：报字节必带编码，两份资源要在同一个 Accept-Encoding 下比</text>
+
+    <!-- ③ CDN -->
+    <rect x="30" y="390" width="800" height="132" rx="6" fill="#1c2a3f" stroke="#7aa2f7"/>
+    <rect x="30" y="390" width="4" height="132" rx="2" fill="#7aa2f7"/>
+    <text x="54" y="420" fill="#7aa2f7" font-size="15" font-weight="700">③ CDN · Age 比部署年龄还大，这字节就不是这次的</text>
+    <text x="54" y="448" fill="#c9d1d9" font-size="13">已删掉的旧 CSS，裸 URL 仍然 200：HIT，Age 5134 秒（85 分钟），60424 B</text>
+    <text x="54" y="474" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">同一 URL 加 ?v=1 → 404：部署里早就没有它，200 是边缘缓存活着</text>
+    <text x="54" y="504" fill="#e6edf3" font-size="13">判据：探「清没清」带随机查询串；探「上线没」看新 hash，别用旧 URL</text>
+  </g>
+</svg>
