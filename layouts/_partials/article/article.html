@@ -27,7 +27,16 @@
 
     {{ partial "article/components/footer" . }}
 
-    {{ if or .Params.math .Site.Params.article.math }}
-        {{ partialCached "article/components/math.html" . }}
+    {{/* KaTeX 按需加载。
+         站点级 article.math = true 只是「允许用」的总开关，不是「这页要用」的判据。
+         判定：front matter 显式 math: true，或正文里有一行以 $$ 开头（display math）。
+         为什么不用简单的 contains "$$"：文章正文经常在行内代码里提到这个分隔符
+         （比如讲 KaTeX 自己的那几篇），会把 23 篇里的 2 篇误判成 3 篇。
+         缩进的 $$（代码块里）不算 —— markdown 的代码块按 4 空格缩进。
+         partialCached 必须带 .RelPermalink 作 variant —— 不带 variant 时缓存键只有
+         模板名，首个渲染页面的判断结果会被全站复用，门控直接失效。 */}}
+    {{ $needMath := or .Params.math (findRE `(?m)^\$\$` .RawContent) }}
+    {{ if and (or .Params.math .Site.Params.article.math) $needMath }}
+        {{ partialCached "article/components/math.html" . .RelPermalink }}
     {{ end }}
 </article>
