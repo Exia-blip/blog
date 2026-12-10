@@ -2,7 +2,7 @@
 title: "拆解浏览器事件循环：同一段代码，rAF 为什么排在两个 setTimeout 之后"
 description: "在真实 Chromium 里跑三组实验，拿带时间戳的执行序列：微任务必须等同步段跑完才清空；rAF 不进宏任务队列，页面上没有动画时它会迟到 60ms；微任务自旋 100ms 让渲染推迟 123.3ms；嵌套 setTimeout 从第 6 层起被钳到 4ms 以上。"
 date: 2026-12-09T19:30:00+08:00
-lastmod: 2026-12-10T22:28:00+08:00
+lastmod: 2026-12-11T00:25:00+08:00
 categories:
     - 拆解
 tags:
@@ -62,7 +62,8 @@ console.log('script start');
 
 setTimeout(() => {
   console.log('setTimeout#1');
-  Promise.resolve().then(() => console.log('  └ setTimeout 内派发的微任务'));
+  Promise.resolve().then(() =>
+    console.log('  └ setTimeout 内派发的微任务'));
 }, 0);
 
 Promise.resolve().then(() => console.log('Promise.then#1'));
@@ -118,7 +119,8 @@ function spin() {
 queueMicrotask(spin);
 
 requestAnimationFrame(() => {
-  console.log('rAF 触发，距自旋开始 ' + (performance.now() - start).toFixed(1) + 'ms');
+  const gap = (performance.now() - start).toFixed(1);
+  console.log('rAF 触发，距自旋开始 ' + gap + 'ms');
 });
 ```
 
@@ -143,7 +145,8 @@ function processChunk(items, i, done) {
   const end = Math.min(i + 1000, items.length);
   for (let k = i; k < end; k++) heavyWork(items[k]);
   if (end < items.length) {
-    queueMicrotask(() => processChunk(items, end, done)); // 错：永不交还主线程
+    // 错：永不交还主线程
+    queueMicrotask(() => processChunk(items, end, done));
   } else done();
 }
 ```
@@ -157,7 +160,8 @@ function processChunk(items, i, done) {
   const end = Math.min(i + 1000, items.length);
   for (let k = i; k < end; k++) heavyWork(items[k]);
   if (end < items.length) {
-    setTimeout(() => processChunk(items, end, done), 0); // 对：交还主线程，让渲染插队
+    // 对：交还主线程，让渲染插队
+    setTimeout(() => processChunk(items, end, done), 0);
   } else done();
 }
 ```

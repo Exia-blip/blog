@@ -2,7 +2,7 @@
 title: "拆 WebGL 渲染管线：一个 drawArrays 怎么变成屏幕上的像素"
 description: "从 JS 调用到帧缓冲，用本机 WebGL2 探针拆开七个阶段：编译与链接、图元装配、光栅化、片元执行，以及 GPU 计时为什么不能用 performance.now()。"
 date: 2026-12-09T22:40:00+08:00
-lastmod: 2026-12-10T22:28:00+08:00
+lastmod: 2026-12-11T00:25:00+08:00
 categories:
     - 拆解
 tags:
@@ -105,7 +105,8 @@ for (int i = 0; i < 60; i++) {
 
 ```js
 const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
-const q = ext && gl.createQuery();          // 扩展不支持时不要碰 ext.TIME_ELAPSED_EXT
+// 扩展不支持时不要碰 ext.TIME_ELAPSED_EXT
+const q = ext && gl.createQuery();
 if (ext) gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
 gl.drawArrays(gl.TRIANGLES, 0, 3);
 if (ext) gl.endQuery(ext.TIME_ELAPSED_EXT);
@@ -115,7 +116,8 @@ if (ext) (function poll() {
   const ready = gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE);
   const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
   if (!ready) return requestAnimationFrame(poll);
-  const ns = !disjoint ? gl.getQueryParameter(q, gl.QUERY_RESULT) : null;
+  const ns = !disjoint
+    ? gl.getQueryParameter(q, gl.QUERY_RESULT) : null;
   console.log(ns === null ? '读取失败' : ns / 1e6 + ' ms');
 })();
 ```
@@ -209,10 +211,12 @@ function auditUniforms(gl, program, declared) {
   const active = new Set();
   const n = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < n; i++) {
-    active.add(gl.getActiveUniform(program, i).name.replace(/\[0\]$/, ""));
+    const u = gl.getActiveUniform(program, i);
+    active.add(u.name.replace(/\[0\]$/, ""));
   }
   for (const name of declared) {
-    if (!active.has(name)) console.error(`[WebGL] uniform 未激活: ${name}`);
+    if (!active.has(name))
+      console.error(`[WebGL] uniform 未激活: ${name}`);
   }
 }
 ```

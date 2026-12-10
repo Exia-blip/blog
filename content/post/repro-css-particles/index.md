@@ -2,7 +2,7 @@
 title: "不用 WebGL，用 CSS 复现一个粒子效果"
 description: "80 个 span 加一条 CSS keyframes 实现粒子漂浮，不用 canvas 和 WebGL，附可运行 demo。"
 date: 2026-12-07T21:00:00+08:00
-lastmod: 2026-12-10T22:28:00+08:00
+lastmod: 2026-12-11T00:25:00+08:00
 categories:
     - 复现
 tags:
@@ -52,16 +52,22 @@ p.style.setProperty('--o', (.35 + rnd() * .6).toFixed(2));
   width: var(--s); height: var(--s);
   border-radius: 50%;
   background: #d6f0ff;
-  box-shadow: 0 0 calc(var(--s) * 4) calc(var(--s) * 1.5) rgba(140,210,255,.75);
+  box-shadow: 0 0 calc(var(--s) * 4) calc(var(--s) * 1.5)
+              rgba(140,210,255,.75);
   opacity: 0;
-  animation: drift var(--dur) var(--delay) infinite alternate ease-in-out;
+  animation: drift var(--dur) var(--delay) infinite alternate
+             ease-in-out;
   will-change: transform, opacity;
 }
 @keyframes drift {
   0%   { transform: translate3d(0,0,0) scale(.7); opacity: 0; }
   25%  { opacity: calc(var(--o) * .9); }
-  60%  { transform: translate3d(var(--dx),var(--dy),0) scale(1.15); opacity: var(--o); }
-  100% { transform: translate3d(calc(var(--dx) * .4),calc(var(--dy) * 1.6),0) scale(.85); opacity: 0; }
+  60%  { transform: translate3d(var(--dx), var(--dy), 0)
+                    scale(1.15);
+         opacity: var(--o); }
+  100% { transform: translate3d(calc(var(--dx) * .4),
+              calc(var(--dy) * 1.6), 0) scale(.85);
+         opacity: 0; }
 }
 ```
 
