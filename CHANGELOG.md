@@ -44,7 +44,7 @@
 
 ### 提交
 
-`待补` · 本条触发 1 次 Pages 构建；后续文档回填走 `[CF-Pages-Skip]`。
+远端 `9834e68`（本地等价提交 `9bbbc82`，同 tree `3886d9ed`、同父 `8d84b64`）。本次 git 直推被本地代理 CONNECT 隧道 502 阻断、`api.github.com` 隧道正常，改用 Git Data API 逐 blob 建树 + 建 commit + 更新 ref 完成推送，只触发 1 次 Pages 构建（check-runs: Cloudflare Pages `completed success`）。线上三处 200：文章页 / demo / labs；新文与 labs 页 md5 与本地产物逐字节相同。sitemap 86 条。
 
 ---
 
