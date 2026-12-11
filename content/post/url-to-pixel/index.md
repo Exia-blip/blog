@@ -2,7 +2,7 @@
 title: "从 URL 到像素：一次请求在我这条链路上发生了什么"
 description: "215ms 到首字节，之后还有浏览器的一整段。用 curl -w 把请求切成五段实测，逐段拆开，并标出哪几个数字不能信。"
 date: 2026-12-10T01:00:00+08:00
-lastmod: 2026-12-11T00:45:00+08:00
+lastmod: 2026-12-12T00:05:00+08:00
 categories:
     - 拆解
 tags:
@@ -244,6 +244,7 @@ import re; [print(t[:110]) for t in re.findall(r'<(?:link|script)[^>]*>', s[:h])
 - 资源：[图片管道](/p/hugo-image-pipeline/) · [依赖自托管](/p/self-host-migration/)
 - 缓存：[缓存键不是 URL](/p/cache-key/) · [CDN 回源](/p/cdn-origin/) · [缓存踩坑](/p/cf-pages-cache-pitfall/)
 - 浏览器：[事件循环](/p/browser-event-loop/) · [WebGL 管线](/p/webgl-pipeline/)
+- 复现线：[实验室](/labs/) · [傅里叶级数逼近方波](/p/repro-fourier-series/)
 - 性能：[Lighthouse 99 分](/p/lighthouse-mobile/) · [性能账本](/p/perf-ledger/)
 
 ## 结论

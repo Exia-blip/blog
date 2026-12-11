@@ -1,7 +1,7 @@
 ---
 title: "实验室"
 slug: "labs"
-description: "可运行的前端实验合集：排序可视化、CSS 粒子、Raymarching 着色器、WebGL 管线探针、事件循环观测台、限流器、布隆过滤器、LRU 缓存。"
+description: "可运行的前端实验合集：排序可视化、CSS 粒子、Raymarching 着色器、傅里叶级数、WebGL 管线探针、事件循环观测台、限流器、布隆过滤器、LRU 缓存。"
 date: 2026-12-09
 menu:
     main:
@@ -49,6 +49,12 @@ menu:
 {{< demo name="lru-cache" title="LRU 缓存" desc="Zipf 访问分布下，容量对命中率的影响" >}}
 
 [复现笔记：容量翻 10 倍命中率能涨多少](/p/repro-lru-cache/) —— 容量 10→500，命中率 20.97%→84.26%。
+
+## 数学可视化
+
+{{< demo name="fourier-series" title="傅里叶级数逼近方波" desc="拖 N 看吉布斯过冲，逐项叠加看正弦波堆出方波；峰位、峰高实时扫描" >}}
+
+[复现笔记：把方波拆成正弦波，吉布斯过冲量在哪里](/p/repro-fourier-series/) —— 峰高收敛到 17.898% 不降，峰位严格锁在 `1/(2N)`；下冲只有 9.72%，不对称。
 
 ## 怎么用
 

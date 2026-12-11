@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="调谐波项数 N，实时看正弦波叠加逼近方波的过程，量吉布斯过冲的峰位、谷位与收敛极限。数据在浏览器里真算。">
+<link rel="canonical" href="https://blog-err.pages.dev/demo/fourier-series">
+<meta property="og:type" content="website">
+<meta property="og:title" content="傅里叶级数逼近方波 · Exia 的博客">
+<meta property="og:description" content="调 N 看吉布斯过冲：峰位锁在 1/(2N)，峰高却不降，收敛到 17.898%。">
+<meta property="og:url" content="https://blog-err.pages.dev/demo/fourier-series">
+<meta property="og:site_name" content="Exia 的博客">
+<meta name="twitter:card" content="summary">
+<title>傅里叶级数 demo · Exia 的博客</title>
+<style>
+:root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3; --muted:#8b949e; --cyan:#58c4dc; --amber:#f5a524; --green:#7ee787; --purple:#bc8cff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; padding:24px; }
+.wrap { max-width:1040px; margin:0 auto; }
+h1 { font-size:24px; margin:0 0 4px; }
+.sub { color:var(--muted); margin:0 0 20px; font-size:13px; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+.controls { display:flex; flex-wrap:wrap; gap:14px 22px; align-items:center; }
+label { color:var(--muted); font-size:12px; display:flex; flex-direction:column; gap:4px; }
+input[type=range] { width:160px; accent-color:var(--cyan); }
+button { font:inherit; background:#21262d; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:7px 12px; cursor:pointer; }
+button.primary { background:#1f6f8b; border-color:var(--cyan); }
+canvas { width:100%; height:300px; display:block; border-radius:8px; background:#0a0e14; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-top:14px; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+.card b { font-size:19px; display:block; margin:4px 0 2px; font-variant-numeric:tabular-nums; }
+.card small { color:var(--muted); font-size:12px; }
+.note { color:var(--muted); font-size:12px; margin-top:10px; }
+code { color:#9ad8ff; }
+a { color:var(--cyan); }
+.legend { display:flex; flex-wrap:wrap; gap:16px; font-size:12px; color:var(--muted); margin-top:10px; }
+.legend i { display:inline-block; width:14px; height:2px; vertical-align:middle; margin-right:5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>傅里叶级数逼近方波</h1>
+  <p class="sub">S<sub>N</sub>(x) = (4/π)·Σ sin((2k+1)x)/(2k+1)。拖 N 看吉布斯过冲：峰会被挤窄，但<b>高度不降</b>。</p>
+
+  <div class="panel">
+    <div class="controls">
+      <label>谐波项数 N <input id="n" type="range" min="1" max="201" value="11"></label>
+      <label>逐项播放速度 <input id="speed" type="range" min="1" max="10" value="4"></label>
+      <button id="play" class="primary">逐项叠加 ▶</button>
+      <button id="reset">回到 N=11</button>
+    </div>
+    <canvas id="cv"></canvas>
+    <div class="legend">
+      <span><i style="background:#8b949e"></i>理想方波</span>
+      <span><i style="background:#58c4dc"></i>部分和 S<sub>N</sub></span>
+      <span><i style="background:#f5a524"></i>过冲峰 / 下冲谷</span>
+      <span><i style="background:#bc8cff"></i>当前叠加的单项谐波</span>
+    </div>
+    <div class="stats" id="stats"></div>
+    <p class="note">峰位实测值由曲线本身扫描得出，不是直接套公式。理论峰位 x/π = 1/(2N)，谷位 x/π = 1/N，峰高极限 1.178979744。</p>
+  </div>
+
+  <div class="panel">
+    <b>三个反直觉的点</b>
+    <ol>
+      <li>N 从 11 涨到 201，过冲峰只从 17.967% 降到 17.898% —— 逼近的是同一个极限，<b>不会消失</b>。</li>
+      <li>峰位严格锁在 <code>x/π = 1/(2N)</code>：N 翻倍，峰距跳变点精确减半。过冲不是噪声，是结构。</li>
+      <li>远离跳变处误差按 <code>1/(πN)</code> 收敛（N·误差 → 0.31831），但跳变邻域的最大误差卡死在 17.9%。</li>
+    </ol>
+  </div>
+
+  <p class="note"><a href="/p/repro-fourier-series/">复现笔记：把方波拆成正弦波，吉布斯过冲量在哪里 →</a></p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const G = 1.178979744472167; // (2/pi)∫₀^π sin t/t dt，数值积分得到
+  const PEAK_LIMIT = (G - 1) * 100;
+
+  // 部分和：奇数次谐波，系数 1/(2k+1)
+  function S(N, x) {
+    let s = 0;
+    for (let k = 0; k < N; k++) s += Math.sin((2 * k + 1) * x) / (2 * k + 1);
+    return 4 / Math.PI * s;
+  }
+
+  // 在跳变 x=0+ 之后细扫，找第一个峰与第一个谷
+  function locate(N) {
+    let peak = -Infinity, px = 0, valley = Infinity, vx = 0;
+    const hp = Math.PI / (2 * N * 4000);
+    for (let x = hp; x < 1.6 * Math.PI / (2 * N); x += hp) {
+      const v = S(N, x);
+      if (v > peak) { peak = v; px = x; }
+    }
+    const hv = Math.PI / (N * 4000);
+    for (let x = 1.1 * Math.PI / (2 * N); x < 1.9 * Math.PI / N; x += hv) {
+      const v = S(N, x);
+      if (v < valley) { valley = v; vx = x; }
+    }
+    return { peak, px, valley, vx };
+  }
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w, h };
+  }
+
+  function draw(N, playN) {
+    const { w, h } = resize();
+    const pad = { l: 46, r: 16, t: 18, b: 30 };
+    const X = x => pad.l + (x / (2 * Math.PI)) * (w - pad.l - pad.r);
+    const Y = v => pad.t + (1.45 - v) / 2.9 * (h - pad.t - pad.b);
+
+    ctx.clearRect(0, 0, w, h);
+    // 网格
+    ctx.strokeStyle = '#21262d'; ctx.lineWidth = 1;
+    for (const v of [-1, 0, 1]) {
+      ctx.beginPath(); ctx.moveTo(pad.l, Y(v)); ctx.lineTo(w - pad.r, Y(v)); ctx.stroke();
+    }
+    for (let i = 0; i <= 4; i++) {
+      const x = i * Math.PI / 2;
+      ctx.beginPath(); ctx.moveTo(X(x), pad.t); ctx.lineTo(X(x), h - pad.b); ctx.stroke();
+    }
+    ctx.fillStyle = '#8b949e'; ctx.font = '11px system-ui';
+    ctx.fillText('1', 8, Y(1) + 4); ctx.fillText('0', 8, Y(0) + 4); ctx.fillText('-1', 4, Y(-1) + 4);
+    ['0', 'π/2', 'π', '3π/2', '2π'].forEach((t, i) => {
+      ctx.fillText(t, X(i * Math.PI / 2) - 8, h - 10);
+    });
+
+    // 理想方波（虚线）
+    ctx.strokeStyle = '#8b949e'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 1000; i++) {
+      const x = 2 * Math.PI * i / 1000;
+      const y = Y(x < Math.PI ? 1 : -1);
+      i ? ctx.lineTo(X(x), y) : ctx.moveTo(X(x), y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // 当前单项谐波（播放时显示第 playN 项）
+    if (playN > 0 && playN <= N) {
+      ctx.strokeStyle = '#bc8cff'; ctx.lineWidth = 1; ctx.globalAlpha = .8;
+      ctx.beginPath();
+      for (let i = 0; i <= 1200; i++) {
+        const x = 2 * Math.PI * i / 1200;
+        const v = 4 / Math.PI * Math.sin((2 * playN - 1) * x) / (2 * playN - 1);
+        i ? ctx.lineTo(X(x), Y(v)) : ctx.moveTo(X(x), Y(v));
+      }
+      ctx.stroke(); ctx.globalAlpha = 1;
+    }
+
+    // 部分和
+    const M = N <= 51 ? 2400 : 1600;
+    const ys = new Float64Array(M + 1);
+    ctx.strokeStyle = '#58c4dc'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= M; i++) {
+      const x = 2 * Math.PI * i / M;
+      ys[i] = S(N, x);
+      i ? ctx.lineTo(X(x), Y(ys[i])) : ctx.moveTo(X(x), Y(ys[i]));
+    }
+    ctx.stroke();
+
+    // 过冲峰 / 谷标注
+    const loc = locate(N);
+    ctx.fillStyle = '#f5a524';
+    [[loc.px, loc.peak], [loc.vx, loc.valley]].forEach(([x, v]) => {
+      ctx.beginPath(); ctx.arc(X(x), Y(v), 4, 0, 2 * Math.PI); ctx.fill();
+    });
+    ctx.font = '12px system-ui';
+    ctx.fillText(`峰 ${((loc.peak - 1) * 100).toFixed(3)}%`, X(loc.px) + 8, Y(loc.peak) - 6);
+    return loc;
+  }
+
+  function render() {
+    const N = +$('n').value;
+    const loc = draw(N, playing ? playN : 0);
+    $('stats').innerHTML = `
+      <div class="card"><small>谐波项数</small><b>${N}</b><small>最高频 sin(${(2*N-1)}x)</small></div>
+      <div class="card"><small>实测过冲（半幅）</small><b style="color:#58c4dc">${((loc.peak-1)*100).toFixed(4)}%</b><small>极限 ${PEAK_LIMIT.toFixed(3)}%</small></div>
+      <div class="card"><small>实测峰位 x/π</small><b style="color:#f5a524">${(loc.px/Math.PI).toFixed(6)}</b><small>理论 1/(2N) = ${(1/(2*N)).toFixed(6)}</small></div>
+      <div class="card"><small>实测下冲</small><b style="color:#bc8cff">${((1-loc.valley)*100).toFixed(4)}%</b><small>谷位 x/π = ${(loc.vx/Math.PI).toFixed(6)}</small></div>`;
+  }
+
+  let playing = false, playN = 0, timer = null;
+  $('play').addEventListener('click', () => {
+    if (playing) {
+      playing = false; clearInterval(timer);
+      $('play').textContent = '逐项叠加 ▶'; render(); return;
+    }
+    playing = true; playN = 1;
+    $('play').textContent = '暂停 ❚❚';
+    timer = setInterval(() => {
+      playN++;
+      if (playN >= +$('n').value) {
+        playing = false; clearInterval(timer);
+        $('play').textContent = '逐项叠加 ▶';
+      }
+      render();
+    }, 460 - +$('speed').value * 40);
+    render();
+  });
+  $('reset').addEventListener('click', () => { $('n').value = 11; render(); });
+  $('n').addEventListener('input', render);
+  window.addEventListener('resize', render);
+  render();
+})();
+</script>
+</body>
+</html>

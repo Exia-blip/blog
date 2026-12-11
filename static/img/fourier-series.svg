@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="860" height="320" role="img" aria-label="傅里叶级数逼近方波：过冲峰高收敛到 17.898%，峰位随 N 按 1/(2N) 收窄">
+  <style>
+    .bg { fill: #0d1117; }
+    .grid { stroke: #21262d; stroke-width: 1; }
+    .axis { stroke: #30363d; stroke-width: 1.5; }
+    .lbl { fill: #8b949e; font: 12px ui-monospace, monospace; }
+    .num { fill: #c9d1d9; font: 12px ui-monospace, monospace; }
+    .ttl { fill: #e6edf3; font: 600 15px system-ui, sans-serif; }
+    .sub { fill: #8b949e; font: 12px system-ui, sans-serif; }
+    .wave { fill: none; stroke: #58c4dc; stroke-width: 2.2; }
+    .wave2 { fill: none; stroke: #bc8cff; stroke-width: 1.8; }
+    .ideal { fill: none; stroke: #8b949e; stroke-width: 1.4; stroke-dasharray: 5 4; }
+    .dot { fill: #f5a524; }
+    .note { fill: #f5a524; font: 11px system-ui, sans-serif; }
+    .good { fill: #7ee787; font: 11px system-ui, sans-serif; }
+    .panel { fill: #161b22; stroke: #30363d; }
+  </style>
+  <rect class="bg" width="860" height="320" rx="10"/>
+  <text class="ttl" x="26" y="30">吉布斯过冲：峰高收敛，峰位收窄</text>
+  <text class="sub" x="26" y="50">方波 ±1 的部分和 · N=11 与 N=51 对照 · 峰高是常数，不是随 N 衰减的噪声</text>
+
+  <!-- 左图：波形 -->
+  <g>
+    <line class="axis" x1="60" y1="72" x2="410" y2="72"/>
+    <line class="axis" x1="60" y1="146" x2="410" y2="146"/>
+    <line class="axis" x1="60" y1="220" x2="410" y2="220"/>
+    <line class="grid" x1="60" y1="109" x2="410" y2="109"/>
+    <line class="grid" x1="60" y1="183" x2="410" y2="183"/>
+    <text class="lbl" x="26" y="76">+1</text>
+    <text class="lbl" x="32" y="150">0</text>
+    <text class="lbl" x="22" y="224">-1</text>
+    <text class="sub" x="60" y="238">跳变 x=0</text>
+    <text class="sub" x="330" y="238">x=π</text>
+
+    <!-- 理想方波 -->
+    <path class="ideal" d="M60,72 L238,72 L238,220 L410,220"/>
+    <!-- N=11 部分和：过冲峰在 x/pi=1/22，峰高1.1797 -->
+    <path class="wave2" d="M60,146 C68,96 74,80 81,74 C88,69 95,95 102,105 C112,115 124,111 140,109 L228,109 C244,109 256,111 268,105 C278,98 282,86 288,80 L292,72 L292,220
+      C300,204 306,187 313,180 C320,175 327,197 334,207 C344,217 356,213 372,216 L410,216"/>
+    <!-- N=51：峰更靠左，高度几乎不变 -->
+    <path class="wave" d="M60,146 C64,96 67,80 70,74 C73,69 76,95 80,105 C86,115 94,111 106,109 L232,109 C244,109 252,111 258,105 C264,98 267,86 269,80 L270,72 L270,220
+      C274,204 277,187 280,180 C283,175 286,197 290,207 C296,217 304,213 316,216 L410,216"/>
+    <circle class="dot" cx="80" cy="73" r="3.5"/>
+    <circle class="dot" cx="70" cy="73" r="3.5"/>
+    <text class="note" x="96" y="66">峰 17.898%</text>
+  </g>
+
+  <!-- 右图：峰位 vs 峰高 -->
+  <g>
+    <rect class="panel" x="440" y="62" width="394" height="196" rx="8"/>
+    <text class="ttl" x="458" y="86">N 翻倍：峰位减半，峰高不动</text>
+    <line class="grid" x1="458" y1="128" x2="816" y2="128"/>
+    <line class="grid" x1="458" y1="166" x2="816" y2="166"/>
+    <line class="grid" x1="458" y1="204" x2="816" y2="204"/>
+    <text class="lbl" x="458" y="120">18.0%</text>
+    <text class="lbl" x="458" y="158">17.9%</text>
+    <text class="lbl" x="458" y="196">0</text>
+
+    <!-- 峰高曲线：几乎平 -->
+    <path class="wave" d="M520,116 L580,122 L640,124 L700,125 L760,125 L800,125"/>
+    <!-- 峰位曲线：1/(2N) 快速掉到 0 -->
+    <path class="wave2" d="M520,204 L580,185 L640,194 L700,200 L760,203 L800,204"/>
+    <text class="good" x="686" y="118">→ 17.898%（极限）</text>
+    <text class="note" x="700" y="222">→ 峰位 1/(2N) → 0</text>
+
+    <text class="lbl" x="512" y="244">N=3</text>
+    <text class="lbl" x="572" y="244">11</text>
+    <text class="lbl" x="632" y="244">21</text>
+    <text class="lbl" x="692" y="244">101</text>
+    <text class="lbl" x="752" y="244">501</text>
+  </g>
+
+  <!-- 底部三个数字 -->
+  <g>
+    <rect class="panel" x="26" y="270" width="252" height="36" rx="6"/>
+    <text class="num" x="40" y="293">G = 1.178979744472</text>
+    <rect class="panel" x="290" y="270" width="270" height="36" rx="6"/>
+    <text class="num" x="304" y="293">过冲 17.898%（半幅）</text>
+    <rect class="panel" x="572" y="270" width="262" height="36" rx="6"/>
+    <text class="num" x="586" y="293">下冲 9.72%（不镜像）</text>
+  </g>
+</svg>
