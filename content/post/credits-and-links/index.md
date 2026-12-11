@@ -72,19 +72,20 @@ static/fonts/       inter-*.woff2 ×3
 这是本次盘点发现的唯一真问题。修法很直接，从各上游仓库拉 LICENSE 放进对应目录：
 
 ```
-PhotoSwipe  -> assets/photoswipe/LICENSE     1,109 B  MIT
-Mermaid     -> assets/mermaid/LICENSE        1,089 B  MIT
+PhotoSwipe  -> static/photoswipe/LICENSE     1,109 B  MIT
+Mermaid     -> static/mermaid/LICENSE        1,089 B  MIT
 Inter       -> static/fonts/LICENSE-Inter.txt    4,380 B
 JetBrains   -> static/fonts/LICENSE-JetBrainsMono.txt
             4,399 B · 两份字体都是 SIL OFL
 ```
 
-两个坑记一下：
+三个坑记一下：
 
 - Inter 的许可证在仓库根目录 `LICENSE.txt`，不在 `docs/` 下——先试 `docs/LICENSE.txt` 拿到 404，换路径才 200。拉文件要看 HTTP 状态码，不能只看写没写成功。
 - JetBrains Mono 的上游文件名是 `OFL.txt`，落到本地改成 `LICENSE-JetBrainsMono.txt` 才能和 Inter 那份并存。
+- **放 `assets/` 下的 LICENSE 不会进产物。** 第一版把 PhotoSwipe 和 Mermaid 的许可证放进 `assets/photoswipe/`、`assets/mermaid/`，本地 `find public -iname 'LICENSE*'` 只有 5 份——Hugo Pipes 只处理被模板引用的资源，没被引用的 LICENSE 被忽略。移到 `static/` 对应目录后，线上才真能访问到。判断文件是否上线，要看产物目录里有没有，不是看仓库里有没有。
 
-补完后 `find ... -iname 'LICENSE*'` 从 9 个变 13 个，七类依赖全有据可查。这些是静态文件，Hugo 构建会原样拷进产物，不影响页面渲染。
+补完后 `find static -iname 'LICENSE*'` 从 5 个变 7 个，加上 `comments/` 与主题目录的，七类依赖全有据可查。这些是静态文件，Hugo 原样拷进产物，不影响页面渲染。
 
 ## 版本号的坑：0.7.0 不是 Waline
 

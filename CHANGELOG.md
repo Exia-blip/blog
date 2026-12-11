@@ -20,7 +20,7 @@
 | `content/post/credits-and-links/index.md` | 《友链与出处》——7 类依赖许可证盘点 |
 | `content/post/four-days-review/index.md` | 《开站 4 天复盘》——仓库年龄 vs 文章时间线两套口径 |
 | `static/img/{month-review-2026-12,tool-bench,reading-rfc9113-settings,credits-and-links,four-days-review}.svg` | 5 张 860px 暗色配图 |
-| `assets/{photoswipe,mermaid}/LICENSE`、`static/fonts/LICENSE-{Inter,JetBrainsMono}.txt` | 盘点发现缺许可证，当场从上游补齐 4 份 |
+| `static/{photoswipe,mermaid}/LICENSE`、`static/fonts/LICENSE-{Inter,JetBrainsMono}.txt` | 盘点发现缺许可证，当场从上游补齐 4 份（放 `assets/` 不进产物，移到 `static/` 才上线） |
 
 ### 关键实测（当场跑出）
 
