@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 520" width="860" height="520" role="img" aria-label="六项 HTTP/2 SETTINGS 的 RFC 默认值与 Cloudflare 实测值对照：HEADER_TABLE_SIZE 同为 4096，ENABLE_PUSH 实测 true 与规范冲突，其余四项被覆盖">
+  <rect width="860" height="520" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">6 项 SETTINGS：只有 1 项等于默认值</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">左 RFC 9113 §6.5.2 默认值 · 右 Node remoteSettings 实测 · 2026-12-12</text>
+
+  <g font-family="system-ui,sans-serif" font-size="13">
+    <!-- header -->
+    <rect x="30" y="96" width="800" height="34" rx="4" fill="#161b22"/>
+    <text x="44" y="118" fill="#8b949e" font-weight="700">参数</text>
+    <text x="360" y="118" fill="#8b949e" font-weight="700">RFC 默认</text>
+    <text x="580" y="118" fill="#8b949e" font-weight="700">CF 实测</text>
+
+    <!-- row 1 -->
+    <text x="44" y="160" fill="#c9d1d9">HEADER_TABLE_SIZE</text>
+    <text x="360" y="160" fill="#c9d1d9">4,096</text>
+    <text x="580" y="160" fill="#3fb950">4,096 ✓</text>
+
+    <!-- row 2 -->
+    <text x="44" y="202" fill="#c9d1d9">ENABLE_PUSH</text>
+    <text x="360" y="202" fill="#c9d1d9">1（服务端禁显式设）</text>
+    <text x="580" y="202" fill="#f85149" font-weight="700">true ⚠</text>
+
+    <!-- row 3 -->
+    <text x="44" y="244" fill="#c9d1d9">MAX_CONCURRENT_STREAMS</text>
+    <text x="360" y="244" fill="#8b949e">无限制（建议 ≥100）</text>
+    <text x="580" y="244" fill="#58c4dc">256</text>
+
+    <!-- row 4 -->
+    <text x="44" y="286" fill="#c9d1d9">INITIAL_WINDOW_SIZE</text>
+    <text x="360" y="286" fill="#c9d1d9">65,535</text>
+    <text x="580" y="286" fill="#58c4dc">65,536（+1）</text>
+
+    <!-- row 5 -->
+    <text x="44" y="328" fill="#c9d1d9">MAX_FRAME_SIZE</text>
+    <text x="360" y="328" fill="#c9d1d9">16,384</text>
+    <text x="580" y="328" fill="#58c4dc">16,777,215（上限）</text>
+
+    <!-- row 6 -->
+    <text x="44" y="370" fill="#c9d1d9">MAX_HEADER_LIST_SIZE</text>
+    <text x="360" y="370" fill="#8b949e">unlimited</text>
+    <text x="580" y="370" fill="#58c4dc">4,294,967,295</text>
+
+    <line x1="30" y1="388" x2="830" y2="388" stroke="#30363d" stroke-width="2"/>
+  </g>
+
+  <!-- detail box -->
+  <g font-family="system-ui,sans-serif">
+    <rect x="30" y="404" width="800" height="100" rx="6" fill="#161b22" stroke="#30363d"/>
+    <text x="46" y="430" fill="#f85149" font-size="14" font-weight="700">⚠ ENABLE_PUSH：两种解释，缺证据不定性</text>
+    <text x="46" y="454" fill="#c9d1d9" font-size="13">① 服务端省略该字段，Node 填了默认值 1　② CF 显式发了 1（违反规范）</text>
+    <text x="46" y="478" fill="#8b949e" font-size="13">要区分只能抓原始 SETTINGS 帧的 payload — 本机无抓包环境，故不下"违规"结论</text>
+  </g>
+</svg>

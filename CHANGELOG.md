@@ -6,9 +6,44 @@
 
 ---
 
+## 2026-12-12 — 第五线「轻量款」五篇：月度小结 / 工具测评 / 读规范 / 出处 / 复盘
+
+**提交**：待提交 · **类型**：内容 · **影响面**：新增 5 篇 + 5 张配图，补 4 份上游 LICENSE，sitemap 86 → 97，RSS / 首页 / 归档
+
+### 变更内容
+
+| 文件 | 改动 |
+|---|---|
+| `content/post/month-review-2026-12/index.md` | 《78 次提交里，真正改变站点的只有 6 次》——逐日提交分桶 + 分类账 |
+| `content/post/tool-bench/index.md` | 《三个工具实测》——glslang 93ms / Sass 162ms / Hugo 824ms |
+| `content/post/reading-rfc9113-settings/index.md` | 《读 RFC 9113》——6 项 SETTINGS 逐字对照，enablePush 疑点 |
+| `content/post/credits-and-links/index.md` | 《友链与出处》——7 类依赖许可证盘点 |
+| `content/post/four-days-review/index.md` | 《开站 4 天复盘》——仓库年龄 vs 文章时间线两套口径 |
+| `static/img/{month-review-2026-12,tool-bench,reading-rfc9113-settings,credits-and-links,four-days-review}.svg` | 5 张 860px 暗色配图 |
+| `assets/{photoswipe,mermaid}/LICENSE`、`static/fonts/LICENSE-{Inter,JetBrainsMono}.txt` | 盘点发现缺许可证，当场从上游补齐 4 份 |
+
+### 关键实测（当场跑出）
+
+- 78 次提交按天：12-08 37 / 12-09 9 / 12-10 23 / 12-11 7 / 12-12 2；开仓第一天占 47.4%
+- 34 篇按分类：记录 6 / 拆解 16 / 复现 8 / 折腾 4；39 个唯一标签，20 个是单篇 tag
+- 工具：glslang 16.7.0 二进制 5,184,512 B、30 次编译 2.790 s；Dart Sass 1.108.2、5 次 0.810 s；Hugo 0.171.2 全站 824 ms
+- RFC 9113 §6.5.2 逐字核对：6 项里仅 HEADER_TABLE_SIZE 等于默认值；CF 的 `enablePush:true` 与规范「服务端 MUST NOT 显式设 1」表面冲突，缺原始帧证据不定性
+- 出处盘点：9 个 LICENSE → 补 4 份后 13 个；waline.js 里的 `0.7.0` 实为 marked 弃用提示
+- 站龄两套口径：git 第一条 12-08（4 天）vs 最早文章 date 11-24（18 天），差 14 天是回填的叙事时间
+
+### 验证
+
+构建 978 ms；审计 `OK=60 WARN=0 INFO=1 FAIL=0`（+2）；5 篇 77 个站内链接 0 缺失（URL 编码路径先 `unquote`）；CDP 实测 5 页 `pre` 横向溢出 0（修了 3 处长行）、配图 `naturalWidth=860` 全中、`body` 溢出 0；sitemap 97 条。
+
+### 配额
+
+内容提交触发 1 次 Pages 构建；本条若单独 push 带 `[CF-Pages-Skip]` 不额外吃配额。
+
+---
+
 ## 2026-12-12 — 复现线升级首篇：傅里叶级数逼近方波
 
-**提交**：待提交 · **类型**：内容与 demo · **影响面**：新增 1 篇 + 1 张配图 + 1 个可交互 demo，labs 索引与 2 篇旧文补链，sitemap / RSS / 首页
+**提交**：`9834e68`（本地等价提交 `9bbbc82`，同 tree / 同父 / 同 message，Git Data API 推送） · **类型**：内容与 demo · **影响面**：新增 1 篇 + 1 张配图 + 1 个可交互 demo，labs 索引与 2 篇旧文补链，sitemap / RSS / 首页
 
 ### 变更内容
 

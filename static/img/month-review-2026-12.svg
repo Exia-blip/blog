@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 460" width="860" height="460" role="img" aria-label="12 月上半月逐日提交分布：12-08 37 次、12-09 9 次、12-10 23 次、12-11 7 次、12-12 2 次，共 78 次；其中开仓第一天占 47.4%">
+  <rect width="860" height="460" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">78 次提交，一半在第一天</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">git log --since 按 commit 时间分桶 · 与文章 date 是两套时间</text>
+
+  <g font-family="system-ui,sans-serif">
+    <!-- bars: baseline y=360, max 37 -> 250px -->
+    <!-- 12-08: 37 -->
+    <rect x="70" y="110" width="96" height="250" rx="4" fill="#d29922"/>
+    <text x="118" y="100" fill="#d29922" font-size="18" font-weight="700" text-anchor="middle">37</text>
+    <text x="118" y="386" fill="#c9d1d9" font-size="14" text-anchor="middle">12-08</text>
+    <text x="118" y="408" fill="#8b949e" font-size="12" text-anchor="middle">开仓</text>
+
+    <!-- 12-09: 9 -->
+    <rect x="204" y="299" width="96" height="61" rx="4" fill="#58c4dc"/>
+    <text x="252" y="289" fill="#58c4dc" font-size="18" font-weight="700" text-anchor="middle">9</text>
+    <text x="252" y="386" fill="#c9d1d9" font-size="14" text-anchor="middle">12-09</text>
+
+    <!-- 12-10: 23 -->
+    <rect x="338" y="205" width="96" height="155" rx="4" fill="#58c4dc"/>
+    <text x="386" y="195" fill="#58c4dc" font-size="18" font-weight="700" text-anchor="middle">23</text>
+    <text x="386" y="386" fill="#c9d1d9" font-size="14" text-anchor="middle">12-10</text>
+    <text x="386" y="408" fill="#8b949e" font-size="12" text-anchor="middle">修 lastmod</text>
+
+    <!-- 12-11: 7 -->
+    <rect x="472" y="313" width="96" height="47" rx="4" fill="#58c4dc"/>
+    <text x="520" y="303" fill="#58c4dc" font-size="18" font-weight="700" text-anchor="middle">7</text>
+    <text x="520" y="386" fill="#c9d1d9" font-size="14" text-anchor="middle">12-11</text>
+
+    <!-- 12-12: 2 -->
+    <rect x="606" y="346" width="96" height="14" rx="3" fill="#58c4dc"/>
+    <text x="654" y="336" fill="#58c4dc" font-size="18" font-weight="700" text-anchor="middle">2</text>
+    <text x="654" y="386" fill="#c9d1d9" font-size="14" text-anchor="middle">12-12</text>
+
+    <line x1="55" y1="360" x2="730" y2="360" stroke="#30363d" stroke-width="2"/>
+  </g>
+
+  <!-- right stats panel -->
+  <g font-family="system-ui,sans-serif">
+    <rect x="756" y="100" width="76" height="260" rx="6" fill="#161b22" stroke="#30363d"/>
+    <text x="794" y="130" fill="#8b949e" font-size="12" text-anchor="middle">合计</text>
+    <text x="794" y="158" fill="#e6edf3" font-size="22" font-weight="700" text-anchor="middle">78</text>
+    <line x1="770" y1="176" x2="818" y2="176" stroke="#30363d"/>
+    <text x="794" y="204" fill="#8b949e" font-size="12" text-anchor="middle">第一天</text>
+    <text x="794" y="232" fill="#d29922" font-size="20" font-weight="700" text-anchor="middle">47.4%</text>
+    <line x1="770" y1="250" x2="818" y2="250" stroke="#30363d"/>
+    <text x="794" y="278" fill="#8b949e" font-size="12" text-anchor="middle">真内容</text>
+    <text x="794" y="306" fill="#3fb950" font-size="20" font-weight="700" text-anchor="middle">6 次</text>
+  </g>
+
+  <text x="30" y="440" fill="#8b949e" font-family="system-ui,sans-serif" font-size="13">78 次里：内容 6 · 修配置 14 · 文档回填 21 · 正文微调 33 · 杂项 4</text>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 460" width="860" height="460" role="img" aria-label="站龄两套口径对比：仓库第一条 commit 是 12-08，到 12-12 为 4 天；最早文章 date 是 11-24，跨度 18 天，中间 14 天是回填的叙事时间">
+  <rect width="860" height="460" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">站龄有两套数字，差 14 天</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">仓库历史是真的 · 文章 date 是可回填的叙事时间</text>
+
+  <g font-family="system-ui,sans-serif">
+    <!-- timeline bar -->
+    <rect x="70" y="130" width="720" height="4" rx="2" fill="#30363d"/>
+    <!-- real age 12-08 -> 12-12 : last 4/18 of bar -->
+    <rect x="530" y="130" width="260" height="4" rx="2" fill="#3fb950"/>
+    <!-- markers -->
+    <circle cx="70" cy="132" r="7" fill="#d29922"/>
+    <text x="70" y="164" fill="#d29922" font-size="14" text-anchor="start">11-24</text>
+    <text x="70" y="186" fill="#8b949e" font-size="12" text-anchor="start">最早文章 date</text>
+
+    <circle cx="530" cy="132" r="7" fill="#3fb950"/>
+    <text x="530" y="164" fill="#3fb950" font-size="14" text-anchor="middle">12-08</text>
+    <text x="530" y="186" fill="#8b949e" font-size="12" text-anchor="middle">仓库第一条 commit</text>
+
+    <circle cx="790" cy="132" r="7" fill="#58c4dc"/>
+    <text x="790" y="164" fill="#58c4dc" font-size="14" text-anchor="end">12-12</text>
+    <text x="790" y="186" fill="#8b949e" font-size="12" text-anchor="end">今天</text>
+
+    <!-- shaded fake region -->
+    <rect x="77" y="120" width="446" height="24" fill="#d29922" opacity="0.08"/>
+    <text x="300" y="116" fill="#d29922" font-size="13" text-anchor="middle">← 14 天没有任何提交：回填的叙事时间 →</text>
+
+    <!-- two stat cards -->
+    <rect x="70" y="230" width="350" height="130" rx="6" fill="#161b22" stroke="#3fb950"/>
+    <text x="245" y="266" fill="#8b949e" font-size="14" text-anchor="middle">真实站龄（按 git）</text>
+    <text x="245" y="318" fill="#3fb950" font-size="44" font-weight="700" text-anchor="middle">4 天</text>
+    <text x="245" y="344" fill="#8b949e" font-size="12" text-anchor="middle">c917aea → 现在</text>
+
+    <rect x="440" y="230" width="350" height="130" rx="6" fill="#161b22" stroke="#d29922"/>
+    <text x="615" y="266" fill="#8b949e" font-size="14" text-anchor="middle">文章时间线（按 date）</text>
+    <text x="615" y="318" fill="#d29922" font-size="44" font-weight="700" text-anchor="middle">18 天</text>
+    <text x="615" y="344" fill="#8b949e" font-size="12" text-anchor="middle">11-24 → 12-12</text>
+
+    <text x="30" y="404" fill="#c9d1d9" font-size="14">4 天里：78 次提交 · 34 篇文章 · 9 个 demo · 439 产物 · sitemap 86 条</text>
+    <text x="30" y="430" fill="#8b949e" font-size="13">复盘时分开写：仓库年龄按 git 第一条，文章时间线按 date，不混用</text>
+  </g>
+</svg>

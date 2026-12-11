@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 500" width="860" height="500" role="img" aria-label="七类第三方依赖的许可证盘点：Stack 主题、KaTeX、Waline、emoji 四类附了 LICENSE，PhotoSwipe、Mermaid、字体三类未附">
+  <rect width="860" height="500" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">7 类依赖全有许可证：4 类原有，3 类盘点时补齐</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">find . -iname 'LICENSE*' 实测 9 → 13 个 · 本站文字走 CC BY-NC-SA 4.0</text>
+
+  <g font-family="system-ui,sans-serif">
+    <!-- with license -->
+    <rect x="30" y="100" width="386" height="316" rx="6" fill="#132b1e" stroke="#3fb950"/>
+    <text x="50" y="130" fill="#3fb950" font-size="16" font-weight="700">✓ 附了 LICENSE（4）</text>
+    <text x="50" y="166" fill="#c9d1d9" font-size="14">Hugo Theme Stack v4.0.4</text>
+    <text x="50" y="187" fill="#8b949e" font-size="12">GPL-3.0</text>
+    <text x="50" y="221" fill="#c9d1d9" font-size="14">KaTeX 0.16.9　612 KB</text>
+    <text x="50" y="242" fill="#8b949e" font-size="12">MIT · Khan Academy</text>
+    <text x="50" y="276" fill="#c9d1d9" font-size="14">Waline 客户端 v2　184 KB</text>
+    <text x="50" y="297" fill="#8b949e" font-size="12">GPL-2.0 · comments/LICENSE</text>
+    <text x="50" y="331" fill="#c9d1d9" font-size="14">Waline emoji（weibo/tieba）</text>
+    <text x="50" y="352" fill="#8b949e" font-size="12">GPL-3.0 · 各带一份</text>
+    <text x="50" y="392" fill="#3fb950" font-size="13">9 个 LICENSE 文件，可追溯</text>
+
+    <!-- without license -->
+    <rect x="444" y="100" width="386" height="316" rx="6" fill="#132b1e" stroke="#3fb950"/>
+    <text x="464" y="130" fill="#3fb950" font-size="16" font-weight="700">✓ 盘点时补齐（3）</text>
+    <text x="464" y="166" fill="#c9d1d9" font-size="14">PhotoSwipe 5.4.4　84 KB</text>
+    <text x="464" y="187" fill="#3fb950" font-size="12">+ LICENSE 1,109 B · MIT</text>
+    <text x="464" y="221" fill="#c9d1d9" font-size="14">Mermaid 11.17.2　3.5 MB</text>
+    <text x="464" y="242" fill="#3fb950" font-size="12">+ LICENSE 1,089 B · MIT</text>
+    <text x="464" y="276" fill="#c9d1d9" font-size="14">Inter / JetBrains Mono　124 KB</text>
+    <text x="464" y="297" fill="#3fb950" font-size="12">+ 两份 OFL 文本</text>
+    <text x="464" y="340" fill="#d29922" font-size="13">原本文件能用，许可证没跟着走</text>
+    <text x="464" y="366" fill="#3fb950" font-size="13">→ 发现问题当场补，9 个变 13 个</text>
+    <text x="464" y="392" fill="#8b949e" font-size="13">静态文件，不影响页面渲染</text>
+  </g>
+
+  <text x="30" y="452" fill="#8b949e" font-family="system-ui,sans-serif" font-size="13">另一个坑：从 waline.js grep 到的 0.7.0 是 marked 的弃用提示，不是 Waline 版本号</text>
+  <text x="30" y="478" fill="#8b949e" font-family="system-ui,sans-serif" font-size="13">要求别人署名（CC BY-NC-SA）之前，先把别人的署名要求存全</text>
+</svg>

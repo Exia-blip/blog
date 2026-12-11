@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" width="860" height="440" role="img" aria-label="三个工具单次耗时：Hugo 全站构建 824 毫秒，Dart Sass 单文件 162 毫秒，glslang 单次编译 93 毫秒；均为本机实测">
+  <rect width="860" height="440" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">三个工具，各自的时间尺度</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">本机实测 · Hugo 是全站，其余是单次调用 · 不是同一件事，只标量级</text>
+
+  <g font-family="system-ui,sans-serif">
+    <!-- Hugo 824ms -->
+    <text x="30" y="132" fill="#e6edf3" font-size="16">Hugo 0.171.2　全站 439 文件</text>
+    <rect x="30" y="146" width="660" height="26" rx="4" fill="#1f6feb"/>
+    <text x="704" y="165" fill="#58a6ff" font-size="16" font-weight="700">824 ms</text>
+
+    <!-- Sass 162ms -->
+    <text x="30" y="226" fill="#e6edf3" font-size="16">Dart Sass 1.108.2　单文件编译 5 次取均值</text>
+    <rect x="30" y="240" width="130" height="26" rx="4" fill="#8957e5"/>
+    <text x="174" y="259" fill="#bc8cff" font-size="16" font-weight="700">162 ms</text>
+
+    <!-- glslang 93ms -->
+    <text x="30" y="320" fill="#e6edf3" font-size="16">glslang 16.7.0　单次编译 30 次取均值</text>
+    <rect x="30" y="334" width="75" height="26" rx="4" fill="#3fb950"/>
+    <text x="119" y="353" fill="#3fb950" font-size="16" font-weight="700">93 ms</text>
+  </g>
+
+  <!-- note box -->
+  <g font-family="system-ui,sans-serif">
+    <rect x="30" y="386" width="800" height="38" rx="6" fill="#161b22" stroke="#30363d"/>
+    <text x="46" y="410" fill="#d29922" font-size="13">坑在上面：which 找不到 Hugo、dart-sass 是目录不是文件、curl --http2 报错是客户端不支持</text>
+  </g>
+</svg>
