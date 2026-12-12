@@ -6,6 +6,32 @@
 
 ---
 
+## 2026-12-13 — 全站代码块溢出清零 + perf-ledger 后续追踪
+
+**提交**：`0a15cb8` · **类型**：内容修复 · **影响面**：16 篇旧文代码块折行，perf-ledger 补现值注记，sitemap 不变（101）
+
+**起因**：全站 47 页渲染层扫描（CDP 量 `pre.scrollWidth - pre.clientWidth`），16 篇文章约 30 个代码块有横向溢出，最严重的 `url-to-pixel` 1045 px、`https-handshake` 804 px、`dns-debug` 390 px。此前只修过互链五篇的 9 处，其余旧文未扫。
+
+| 项 | 修前 | 修后 |
+|---|---:|---:|
+| 全站扫描页数 | 47 | 47 |
+| 有溢出的页面 | 16 | **0** |
+| 溢出代码块 | ~30 | **0** |
+| 审计 | `OK=61 WARN=0 INFO=1 FAIL=0` | 同 |
+
+**修法**：按显示宽度折行（CJK 按双宽计，安全线约 68 列）。长 curl 参数拆成多次 `-w` 或用 `\` 续行；目录树的中文注释拆行；JS 逻辑条件、`<img>` 属性各占一行；伪代码保留语义，不删参数。`dns-debug`/`url-to-pixel` 里各有一处长行在同一篇的两个代码块出现，成对替换。
+
+| 文件 | 改动 |
+|---|---|
+| `content/post/{cdn-origin,cf-pages-cache-pitfall,dns-debug,hello-world,https-handshake,hugo-image-pipeline,hugo-render-pipeline,hugo-stack-cf-pages,lighthouse-mobile,pitfalls-01,repro-consistent-hashing,repro-rate-limiter,self-host-migration,stack-theme-custom,url-to-pixel}/index.md` | 代码块折行，消除横向滚动条 |
+| `content/post/perf-ledger/index.md` | 新增「后续追踪（2026-12-13）」注记：`产物 486 文件 / 11.21 MB / RSS 996 KB / 42 篇 / sitemap 101 / 构建 4.17 s`，与 12-10 快照逐项对照；历史表格与正文结论不动，附复跑命令 |
+
+**坑位**：
+- CDP 探针里 `naturalWidth=0` 在 `cf-pages-quota` / `self-host-migration` 两页出现，但 SVG 资源本地与线上均 200、文件完整、Chrome 直接打开 `document.readyState=complete`——是 headless 下 `loading=lazy` 的 IntersectionObserver 未触发，**探针假象不是失效图片**。
+- `perf-ledger` 的 RSS 从 486 KB 涨到 996 KB 是新增 17 篇全文进 RSS 的单调增长，不是配置退化；按现值斜率撞单文件 25 MiB 上限约需 1,070 篇。
+
+---
+
 ## 2026-12-13 — 三篇新文：Git Data API 绕代理 / Pages skip 粒度 / Hugo 资源边界
 
 **提交**：`b104dfd` · **类型**：内容 · **影响面**：新增 3 篇 + 3 张配图，sitemap 97 → 101，RSS / 首页 / 归档
