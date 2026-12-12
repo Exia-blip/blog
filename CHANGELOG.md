@@ -8,7 +8,7 @@
 
 ## 2026-12-13 — 评论同域反代：`/wl-api/*`（修国内读者评论区全挂）
 
-**提交**：`<pending>` · **类型**：基础设施修复 · **影响面**：全部 45 个挂载评论的页面注入的 `serverURL` 变更，sitemap 不变（101），静态产物不变
+**提交**：`31006cf` · **类型**：基础设施修复 · **影响面**：全部 45 个挂载评论的页面注入的 `serverURL` 变更，sitemap 不变（101），静态产物不变
 
 **起因**：`serverURL` 原值 `https://exia-waline.meitu.workers.dev`。系统级 DNS 直连公共服务器（1.1.1.1）实测：
 
@@ -40,6 +40,15 @@ blog-err.pages.dev            → 172.66.47.117   （正常 CF）
 | 上游断连 | `502 {"errno":502,...}`，不是 500 白屏 |
 | `/waline/waline.js`、`/waline/waline.css`、`/about/` | 均 200，Functions 未吞静态资源 |
 | Hugo 重建后注入值 | `serverURL:"https://blog-err.pages.dev/wl-api"`，45 页全中 |
+
+**线上验收**（部署后，同一台被污染的本机）：
+
+```
+直连 https://exia-waline.meitu.workers.dev/comment?type=count&url=/about/  → HTTP 000（握手失败）
+走   https://blog-err.pages.dev/wl-api/comment?type=count&url=/about/       → 200 {"errno":0,"data":[0]}
+```
+
+CDP 真浏览器（Chrome headless，接受 cookie 同意后）：`#waline` 挂载成功（innerHTML 13265 字符，编辑器存在），网络面板里只有一条 `/wl-api/comment?path=%2Fabout%2F&pageSize=10...` → 200，对 `workers.dev` **零请求**。
 
 **坑位**：
 - 客户端 `z=e=>E(R(e))?R(e):'https://'+R(e)` 不认相对路径，`/wl-api` 直接喂进去会变成 `https:///wl-api`。必须模板侧展开。
