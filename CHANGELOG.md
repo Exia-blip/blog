@@ -6,6 +6,49 @@
 
 ---
 
+## 2026-12-13 — 评论同域反代：`/wl-api/*`（修国内读者评论区全挂）
+
+**提交**：`<pending>` · **类型**：基础设施修复 · **影响面**：全部 45 个挂载评论的页面注入的 `serverURL` 变更，sitemap 不变（101），静态产物不变
+
+**起因**：`serverURL` 原值 `https://exia-waline.meitu.workers.dev`。系统级 DNS 直连公共服务器（1.1.1.1）实测：
+
+```
+exia-waline.meitu.workers.dev → 2a03:2880:f127:83:face:b00c:0:25de
+exia-waline.vercel.app        → 2a03:2880:f107:83:face:b00c:0:25de
+blog-err.pages.dev            → 172.66.47.117   （正常 CF）
+```
+
+`2a03:2880::/32` 是 Meta 的段，`face:b00c` 是招牌字节——`*.workers.dev` 与 `*.vercel.app` 在境内均被污染。浏览器拿不到真 IP，评论区对国内读者 100% 不可用，且不报错，一直转圈。站点自己架在 `pages.dev`（解析正常），所以修法是把评论流量并到同域。
+
+**改动**：
+
+| 文件 | 改动 |
+|---|---|
+| `functions/wl-api/[[path]].js` | 新增。Pages Function 反代：`/wl-api/<sub>` → `https://<upstream>/api/<sub>`，边缘出网回源 |
+| `layouts/_partials/comments/provider/waline.html` | `serverURL` 以 `/` 开头时用 `absURL` 展开成绝对同域 URL（客户端归一化只认 `^(https?:)?//`） |
+| `config/_default/params.toml` | `serverURL` → `/wl-api`，注释说明污染与反代链路 |
+| `README.md` | 评论章节补「同域反代」小节与五条坑位 |
+
+**验证**（`wrangler pages dev public` + 本地 mock 上游，不消耗线上配额）：
+
+| 用例 | 结果 |
+|---|---|
+| `GET /wl-api/comment?type=count&url=%2Fx%2F` | 上游收到 `GET /api/comment`，query 原样 |
+| `POST /wl-api/comment/42?method=PUT` + body + `Authorization` | 方法 / body / 头全保留，`method=PUT` 留在 query |
+| 上游 302 → 同源 `/api/comment?y=2` | 改写为 `/wl-api/comment?y=2`（削 `/api`） |
+| 上游 `Set-Cookie: ...; Domain=.workers.dev` | `Domain` 已剥离 |
+| 上游断连 | `502 {"errno":502,...}`，不是 500 白屏 |
+| `/waline/waline.js`、`/waline/waline.css`、`/about/` | 均 200，Functions 未吞静态资源 |
+| Hugo 重建后注入值 | `serverURL:"https://blog-err.pages.dev/wl-api"`，45 页全中 |
+
+**坑位**：
+- 客户端 `z=e=>E(R(e))?R(e):'https://'+R(e)` 不认相对路径，`/wl-api` 直接喂进去会变成 `https:///wl-api`。必须模板侧展开。
+- 上游 `@waline/worker` 同时注册 `/api/*` 与 `/*`（v2 兼容），Location 回写带 `/api`，不削前缀会撞成 `/api/api/xxx`。
+- 前缀不能用 `/waline`——那是 `static/waline/` 的客户端目录，Functions 优先级高于静态资源，会把 `waline.js` 一起吃掉。
+- `_headers` 里没有 CSP（只有 nosniff / XFO / Referrer / Permissions-Policy），同域请求无需放行清单。
+
+---
+
 ## 2026-12-13 — 全站代码块溢出清零 + perf-ledger 后续追踪
 
 **提交**：`0a15cb8` · **类型**：内容修复 · **影响面**：16 篇旧文代码块折行，perf-ledger 补现值注记，sitemap 不变（101）

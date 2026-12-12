@@ -18,7 +18,18 @@
 {{- $config := dict "el" "#waline" "dark" `html[data-scheme="dark"]` -}}
 {{- $replaceKeys := dict "serverurl" "serverURL" "requiredmeta" "requiredMeta" "wordlimit" "wordLimit" "pagesize" "pageSize" "imageuploader" "imageUploader" "texrenderer" "texRenderer" "turnstilekey" "turnstileKey" -}}
 
-{{- range $key, $val := . -}}
+{{/* 同域反代：params 里 serverurl 写 `/wl-api`（Pages Function，见 functions/wl-api/[[path]].js）。
+     Waline 客户端的归一化函数是 z=e=>E(R(e))?R(e):`https://${R(e)}`，只认 ^(https?:)?//，
+     相对路径会被拼成 https:///wl-api 而全盘失效——所以这里必须用 absURL 展开成绝对同域 URL。
+     配置里直接写绝对地址（外部域名）则原样放行，不改写。 */}}
+{{- $params := . -}}
+{{- with index $params "serverurl" -}}
+    {{- if hasPrefix . "/" -}}
+        {{- $params = merge $params (dict "serverurl" (absURL .)) -}}
+    {{- end -}}
+{{- end -}}
+
+{{- range $key, $val := $params -}}
     {{- if ne $val nil -}}  
         {{- $replaceKey := index $replaceKeys $key -}}
         {{- $k := default $key $replaceKey -}}

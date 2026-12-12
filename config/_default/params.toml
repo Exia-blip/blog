@@ -214,7 +214,8 @@
             functional = true
 
     # 评论 —— Waline 自托管（Cloudflare Workers + D1）
-    # 服务端在 comments/，Worker: https://exia-waline.meitu.workers.dev
+    # 服务端在 comments/，Worker: https://exia-waline.meitu.workers.dev（国内被污染，不要直连）
+    # 浏览器侧走同域 /wl-api/* → functions/wl-api/[[path]].js → 上面那个 Worker
     # 客户端 + emoji 全本地化在 static/waline/，页面零外部请求
     # 单篇可用 front matter `comments = false` 关闭
     # -----------------------------------------------------------------------
@@ -223,7 +224,13 @@
         provider = "waline"
 
         [params.comments.waline]
-            serverURL = "https://exia-waline.meitu.workers.dev"
+            # 同域反代，不要直连 workers.dev：*.workers.dev 在国内 DNS 被污染
+            # （1.1.1.1 直查返回 2a03:2880:f127:83:face:b00c::/96，Meta 段），
+            # 国内读者连不上，评论区直接是坏的。
+            # 浏览器只打本站 /wl-api/*，由 functions/wl-api/[[path]].js 在 CF 边缘
+            # 回源 workers.dev —— 那段出网不经过国内链路。
+            # 写绝对地址也能用（模板只在值以 / 开头时才 absURL 展开）。
+            serverURL = "/wl-api"
             lang = "zh-CN"
             dark = 'html[data-scheme="dark"]'
             emoji = ["/waline/emojis/weibo"]   # 本地包，覆盖主题默认的 unpkg weibo

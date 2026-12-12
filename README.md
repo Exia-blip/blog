@@ -285,10 +285,29 @@ static/katex/
 | 项 | 值 |
 | --- | --- |
 | 服务端 | `comments/`（官方 cloudflare-starter + `@waline/worker`） |
-| Worker | <https://exia-waline.meitu.workers.dev> |
+| Worker | <https://exia-waline.meitu.workers.dev>（国内 DNS 污染，**不要**直连） |
+| 浏览器侧入口 | `/wl-api/*` → `functions/wl-api/[[path]].js` → 上面那个 Worker |
 | 管理后台 | <https://exia-waline.meitu.workers.dev/ui/>（首次访问注册第一个管理员） |
 | D1 | `exia-waline`，ID `8ed245f5-a4d2-4dd6-9aa9-005652178646`，APAC |
 | 客户端 | `static/waline/`（v2 client + weibo/tieba 表情），896 KB |
+
+### 同域反代（为什么不能直连 workers.dev）
+
+`*.workers.dev` 在国内被 DNS 污染，1.1.1.1 直查返回 `2a03:2880:fxxx:83:face:b00c:0:25de`（Meta 的 `/32` 黑洞段），浏览器握手直接失败——评论区对国内读者是死的，而且不会报错，只会一直转圈。
+
+解法：浏览器只跟本站说话，由 CF 边缘节点出网回源。`functions/wl-api/[[path]].js` 把 `/wl-api/<sub>` 映射成 `https://<upstream>/api/<sub>`，边缘出网不走国内链路，污染影响不到。
+
+```
+浏览器  /wl-api/comment?type=count  →  Function  →  worker /api/comment?type=count
+```
+
+细节（都是踩过的）：
+
+- **客户端不认相对路径**。`waline.js` 的归一化函数是 `z=e=>E(R(e))?R(e):'https://'+R(e)`，`E` 只匹配 `^(https?:)?//`。配置里写 `/wl-api` 会被拼成 `https:///wl-api` 全盘失效。所以 `params.toml` 写 `/wl-api`，模板侧用 `absURL` 展开成绝对同域 URL。
+- **query 必须原样透传**。客户端部分写操作用 `POST ?method=PUT|DELETE` 绕预检，重组 query 就废了。
+- **上游 Location 带 `/api` 前缀**，回写时要削掉，否则 `/wl-api/api/xxx` 再进来会被拼成 `/api/api/xxx` 404。
+- **`/wl-api` 这个前缀不能改叫 `/waline`**：`static/waline/` 是客户端资源目录，Functions 优先级高于静态资源，会把 `waline.js` 一起吞掉。
+- **不改 CSP**：本站 `_headers` 里没有 CSP，同域请求本来就过。
 
 配置（`config/_default/params.toml`）：
 
@@ -298,7 +317,7 @@ static/katex/
     provider = "waline"
 
     [params.comments.waline]
-        serverURL = "https://exia-waline.meitu.workers.dev"
+        serverURL = "/wl-api"          # 模板 absURL 展开成 https://blog-err.pages.dev/wl-api
         lang = "zh-CN"
         dark = 'html[data-scheme="dark"]'
         emoji = ["/waline/emojis/weibo"]
@@ -306,6 +325,8 @@ static/katex/
         pageSize = 10
         pageview = false    # PV 已由自建 analytics Worker 统计，不重复
 ```
+
+上游地址可用 `WALINE_UPSTREAM` 环境变量覆盖（Pages → Settings → Environment variables），换 Worker 域名不用改代码。
 
 **单篇关闭**：front matter 写 `comments = false`（两篇文章原来写死过 `comments: false`，已删掉，现在默认全开）。
 
