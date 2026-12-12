@@ -6,6 +6,34 @@
 
 ---
 
+## 2026-12-13 — 三篇新文：Git Data API 绕代理 / Pages skip 粒度 / Hugo 资源边界
+
+**提交**：`b104dfd` · **类型**：内容 · **影响面**：新增 3 篇 + 3 张配图，sitemap 97 → 101，RSS / 首页 / 归档
+
+### 变更内容
+
+| 文件 | 改动 |
+|---|---|
+| `content/post/git-data-api/index.md` | 《push 被代理掐断之后》——git CONNECT 502 时走 Git Data API 四步写回 |
+| `content/post/pages-skip-rule/index.md` | 《HEAD 带 skip，整次 push 被吞》——六个提交的 check-runs 实测 |
+| `content/post/hugo-assets-static/index.md` | 《放进 assets 的文件为什么没上线》——资源边界对照实验 + 残留坑 |
+| `static/img/{git-data-api,pages-skip-rule,hugo-assets-static}.svg` | 3 张 860px 暗色配图 |
+
+### 关键实测（当场跑出）
+
+- 等价提交判据：`9bbbc82` 与 `9834e68`、`5d3c0de` 与 `dc3c959` 两两 tree 完全相同，author 邮箱（noreply vs gmail）和时间差 159s / 9s 导致 SHA 不同
+- check-runs 六个提交：`52d2fa5`=0、`bf60ded`=1(build)、`59f14ab`=2(Pages+build)、`29bfc3f`/`8154c0f`=2、`c9a7d0b`=1(build)；确认 skip 是 push 级，同 push 内容提交被吞
+- assets/static 对照：探针放 assets → public ABSENT，放 static → PRESENT；删源后 `--gc` 仍 PRESENT，`--cleanDestinationDir` 才 ABSENT
+- 当前资源分布：assets 9 个文件 / static 227 个 / public 7 份 LICENSE
+- 验证：审计 OK=61 WARN=0 INFO=1 FAIL=0；46 个站内链接 0 缺失；CDP 三页 pre 溢出 0、配图 naturalWidth=860、body 0
+
+### 坑
+
+- GitHub Checks 按 SHA 索引，同 push 的非 HEAD 提交 `total=0` 不代表没 push，只代表没检查挂在它上面
+- `--gc` 的 gc 是资源处理缓存，不是目标目录清理；清残留必须 `--cleanDestinationDir`
+
+---
+
 ## 2026-12-13 — 抓帧闭环 enablePush 疑点：CF 未发 0x02，不违规
 
 **提交**：`8154c0f` · **类型**：内容修正 · **影响面**：改 2 篇 + 1 张配图，sitemap 条数不变（97），RSS / 首页摘要与 OG 更新
