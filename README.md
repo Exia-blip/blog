@@ -287,7 +287,7 @@ static/katex/
 | 服务端 | `comments/`（官方 cloudflare-starter + `@waline/worker`） |
 | Worker | <https://exia-waline.meitu.workers.dev>（国内 DNS 污染，**不要**直连） |
 | 浏览器侧入口 | `/wl-api/*` → `functions/wl-api/[[path]].js` → 上面那个 Worker |
-| 管理后台 | <https://exia-waline.meitu.workers.dev/ui/>（首次访问注册第一个管理员） |
+| 管理后台 | <https://blog-err.pages.dev/wl-ui/>（同域反代，国内可用；登录后才可操作） |
 | D1 | `exia-waline`，ID `8ed245f5-a4d2-4dd6-9aa9-005652178646`，APAC |
 | 客户端 | `static/waline/`（v2 client + weibo/tieba 表情），896 KB |
 
@@ -327,6 +327,28 @@ static/katex/
 ```
 
 上游地址可用 `WALINE_UPSTREAM` 环境变量覆盖（Pages → Settings → Environment variables），换 Worker 域名不用改代码。
+
+### 管理后台 `/wl-ui/`
+
+`functions/wl-ui/[[path]].js` 把 `/wl-ui/*` 映射到上游 `/ui/*`。但上游 `/ui` 不是静态目录，是 `dashboard()` 现场吐的一页 HTML，里面有两处必须改，否则「能打开但用不了」：
+
+```html
+<script>
+  window.serverURL = null ?? new URL('/api/', location.href).href;  <!-- ① 落在本站域上 -->
+</script>
+<script src="https://unpkg.com/@waline/admin"></script>             <!-- ② 国内拉不动 -->
+```
+
+| 问题 | 处理 |
+|---|---|
+| ① 面板会请求本站 `/api/*`（Pages 上没这路由，全 404） | 把 `new URL('/api/', location.href).href` 字面量换成 `"/wl-api/"`，再在 admin 包脚本前插一条 `window.serverURL="/wl-api/"` 兜底。**注意上游那行是赋值不是 `||=`**，插在前面会被覆盖 |
+| ② 脚本从 unpkg 加载 | 包本地化到 `static/waline/admin/admin.js`（`@waline/admin@0.36.2`，729,624 B，原样未改），HTML 里的 `src` 换成本地路径 |
+
+结尾斜杠不能少：`admin.js` 用 `fetch(serverURL + n.url)` 字符串拼接，`n.url` 形如 `comment`、`user/${id}`，不带前导斜杠。
+
+`/wl-ui`（无尾斜杠）由 Function 本地 308 到 `/wl-ui/`，不走上游——上游 `/ui` 会 302 到 `/ui/`，那串路径经改写会变成 `/wl-ui/ui/`。
+
+升级 admin 包：`curl -O https://registry.npmjs.org/@waline/admin/-/admin-<ver>.tgz`，解包后把 `dist/admin.js` 覆盖到 `static/waline/admin/admin.js`，同步改 `NOTICE.txt` 里的版本号。`static/_headers` 里 `/waline/admin/*` 给 30 天缓存（文件名不带哈希，不能 immutable）。
 
 **单篇关闭**：front matter 写 `comments = false`（两篇文章原来写死过 `comments: false`，已删掉，现在默认全开）。
 

@@ -1,0 +1,14 @@
+@waline/admin 0.36.2 — Waline 管理面板前端
+本地化来源: https://registry.npmjs.org/@waline/admin/-/admin-0.36.2.tgz
+上游仓库:   https://github.com/walinejs/waline (packages/admin)
+本地路径:   static/waline/admin/admin.js  (729,624 B, 原样未改)
+
+许可说明:
+  package.json 声明 "license": "MIT"。
+  同包内附带的 LICENSE 文件却是 GPL-2.0 全文（上游打包时混入了错误的许可证文本），
+  此处原样保留该文件以不做删改，实际授权以上游仓库与 package.json 的 MIT 为准。
+
+用途: 供 /wl-ui/* 的 Pages Function 改写 dashboard 页里的 <script src>，
+      把原来指向 https://unpkg.com/@waline/admin 的外链换成本地直出，
+      国内访问不再依赖 unpkg。
+升级: 重新下载同名 tarball，替换 admin.js 与本文件里的版本号即可。

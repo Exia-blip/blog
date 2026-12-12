@@ -38,6 +38,11 @@
 /waline/*
     Cache-Control: public, max-age=2592000
 
+# Waline 管理面板包（@waline/admin 0.36.2，729 KB）。同样不带内容哈希，
+# 升级后 URL 不变，不能给 immutable，30 天跟 /waline/* 保持一致。
+/waline/admin/*
+    Cache-Control: public, max-age=2592000
+
 # mermaid 走的是 assets/ + fingerprint，不是 static/ 直出：
 # 产物名带内容哈希（mermaid.min.<64hex>.js），内容一变 URL 就变，可以 immutable。
 # 3.4 MB 的运行时只在正文出现 mermaid 图时才加载（模板由 hasMermaid 门控）。
