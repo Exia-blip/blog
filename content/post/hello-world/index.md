@@ -21,11 +21,13 @@ blog/
 ├── archetypes/          # 新建文章的模板
 ├── content/
 │   ├── post/            # 文章，一篇文章一个目录
-│   └── page/            # 独立页面：about / archives / search / links
+│   └── page/            # 独立页面：about / archives /
+│                        # search / links
 ├── themes/
 │   └── hugo-theme-stack/  # Stack 主题 v4
 ├── static/              # 直接拷贝到根目录的文件
-├── config/_default/     # 全部配置（hugo / params / menu / languages / markup / related）
+├── config/_default/     # 全部配置：hugo / params / menu / languages
+│                        # markup / related
 └── public/              # 构建产物（gitignore）
 ```
 

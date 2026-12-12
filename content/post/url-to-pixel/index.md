@@ -32,17 +32,22 @@ pitfalls:
 
 ```bash
 curl -sS --noproxy '*' -o /dev/null \
-  -w 'dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total} size=%{size_download}\n' \
+  -w 'dns=%{time_namelookup} tcp=%{time_connect} ' \
+  -w 'tls=%{time_appconnect} ttfb=%{time_starttransfer} ' \
+  -w 'total=%{time_total} size=%{size_download}\n' \
   https://blog-err.pages.dev/p/hugo-render-pipeline/
 ```
 
 跑八次，取每组的中位值：
 
 ```
-dns=0.006408  tcp=0.007146  tls=0.141333  ttfb=0.209889  total=0.210138
-dns=0.006282  tcp=0.007100  tls=0.149156  ttfb=0.201246  total=0.201477
+dns=0.006408  tcp=0.007146  tls=0.141333
+ttfb=0.209889  total=0.210138
+dns=0.006282  tcp=0.007100  tls=0.149156
+ttfb=0.201246  total=0.201477
 ...
-dns=0.007076  tcp=0.007816  tls=0.157463  ttfb=0.219384  total=0.219616
+dns=0.007076  tcp=0.007816  tls=0.157463
+ttfb=0.219384  total=0.219616
 ```
 
 `curl -w` 给的是累计时刻，做差才是分段：
@@ -90,7 +95,9 @@ curl -sSI --noproxy '*' https://blog-err.pages.dev/ | grep -i cf-ray
 这一跳是整个请求里最贵的一段，也是最多人跳过的一段。
 
 ```bash
-openssl s_client -connect blog-err.pages.dev:443 -servername blog-err.pages.dev -tls1_3 </dev/null 2>/dev/null | grep -m1 -E 'Protocol|Cipher'
+openssl s_client -connect blog-err.pages.dev:443 \
+  -servername blog-err.pages.dev -tls1_3 \
+  </dev/null 2>/dev/null | grep -m1 -E 'Protocol|Cipher'
 # New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
 ```
 
@@ -117,11 +124,15 @@ TLS 握手完成之后、第一个字节回来之前，还有 59ms。这一段�
 
 ```bash
 # 传输字节（gzip 后）
-curl -sS --noproxy '*' --compressed -o /dev/null -w '%{size_download}\n' https://blog-err.pages.dev/p/hugo-render-pipeline/
+curl -sS --noproxy '*' --compressed -o /dev/null \
+  -w '%{size_download}\n' \
+  https://blog-err.pages.dev/p/hugo-render-pipeline/
 # 8872
 
 # 解压后的实际内容
-curl -sS --noproxy '*' -o page.html https://blog-err.pages.dev/p/hugo-render-pipeline/ && stat -c%s page.html
+curl -sS --noproxy '*' -o page.html \
+  https://blog-err.pages.dev/p/hugo-render-pipeline/ \
+  && stat -c%s page.html
 # 25593
 ```
 
@@ -138,7 +149,8 @@ curl -sS --noproxy '*' -o page.html https://blog-err.pages.dev/p/hugo-render-pip
 Cloudflare Pages 的 git 集成在每次 `push` 后跑一次 Hugo：
 
 ```
-push → git clone --depth=1 → hugo --gc --minify → 上传 383 个文件 → 边缘可用
+push → git clone --depth=1 → hugo --gc --minify
+  → 上传 383 个文件 → 边缘可用
 ```
 
 本地同样的命令：
@@ -156,18 +168,21 @@ Hugo 把这 1.3 秒花在哪、模板怎么被查找到、`static/` 和 `assets/
 到这里 215ms 过去了，但屏幕上还是白的。浏览器拿到 25.6KB HTML 之后要做：
 
 ```
-字节 → 词法分析 → DOM 树 → 遇到 <link rel=stylesheet> 阻塞 → CSSOM
+字节 → 词法分析 → DOM 树 → 遇到 <link rel=stylesheet> 阻塞
+                          → CSSOM
                                     ↓
-                          DOM + CSSOM → Render Tree → Layout → Paint → Composite
+        DOM + CSSOM → Render Tree → Layout → Paint → Composite
 ```
 
 本站文章页的 `<head>` 只有 **2,863 字节**，里面只有四样东西会触发请求：
 
 ```
-<link rel=preload  /fonts/inter-latin-400-normal.woff2       23,664B
-<link rel=preload  /fonts/inter-latin-700-normal.woff2       ~24KB
-<link rel=preload  /fonts/jetbrains-mono-latin-400-normal.woff2  21,168B
-<link rel=stylesheet  /scss/style.min.<hash>.css             60,424B → 10,915B (gzip)
+<link rel=preload  /fonts/inter-latin-400-normal.woff2  23,664B
+<link rel=preload  /fonts/inter-latin-700-normal.woff2  ~24KB
+<link rel=preload  /fonts/jetbrains-mono-latin-400-normal.woff2
+                                                      21,168B
+<link rel=stylesheet  /scss/style.min.<hash>.css
+                                  60,424B → 10,915B (gzip)
 ```
 
 三个字体 `preload` 是为了让文字尽早用正确字体绘制，避免 FOUT 造成的视觉跳动；CSS 是**渲染阻塞**资源 —— 它没下载解析完，浏览器不会画第一个像素。
@@ -217,22 +232,34 @@ Lighthouse 跑的是移动端模拟：4× CPU 降速 + Slow 4G 网络节流。�
 
 ```bash
 # 五段耗时（做差才是分段）
-curl -sS --noproxy '*' -o /dev/null -w 'dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total}\n' https://blog-err.pages.dev/
+curl -sS --noproxy '*' -o /dev/null \
+  -w 'dns=%{time_namelookup} tcp=%{time_connect} ' \
+  -w 'tls=%{time_appconnect} ttfb=%{time_starttransfer} ' \
+  -w 'total=%{time_total}\n' \
+  https://blog-err.pages.dev/
 
 # 落到哪个边缘节点
 curl -sSI --noproxy '*' https://blog-err.pages.dev/ | grep -i cf-ray
 
 # TLS 版本与套件
-openssl s_client -connect blog-err.pages.dev:443 -servername blog-err.pages.dev -tls1_3 </dev/null 2>/dev/null | grep -m1 -E 'Protocol|Cipher'
+openssl s_client -connect blog-err.pages.dev:443 \
+  -servername blog-err.pages.dev -tls1_3 \
+  </dev/null 2>/dev/null | grep -m1 -E 'Protocol|Cipher'
 
 # 传输量 vs 实际内容
-curl -sS --noproxy '*' --compressed -o /dev/null -w 'wire=%{size_download}\n' https://blog-err.pages.dev/p/hugo-render-pipeline/
-curl -sS --noproxy '*' -o page.html https://blog-err.pages.dev/p/hugo-render-pipeline/ && echo "raw=$(stat -c%s page.html)"
+curl -sS --noproxy '*' --compressed -o /dev/null \
+  -w 'wire=%{size_download}\n' \
+  https://blog-err.pages.dev/p/hugo-render-pipeline/
+curl -sS --noproxy '*' -o page.html \
+  https://blog-err.pages.dev/p/hugo-render-pipeline/ \
+  && echo "raw=$(stat -c%s page.html)"
 
 # 关键路径上到底有几个阻塞资源
 python -c "
 s=open('page.html',encoding='utf-8').read(); h=s.find('</head>')
-import re; [print(t[:110]) for t in re.findall(r'<(?:link|script)[^>]*>', s[:h])]"
+import re
+[print(t[:110]) for t in re.findall(
+    r'<(?:link|script)[^>]*>', s[:h])]"
 ```
 
 ## 这条链路的其他文章

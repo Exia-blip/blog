@@ -46,7 +46,9 @@ pitfalls:
 主题官方推荐 Hugo Modules，但 Cloudflare 构建环境不一定装 Go。**用 git submodule 最稳**：
 
 ```bash
-git submodule add -b v4.0.4 https://github.com/CaiJimmy/hugo-theme-stack.git themes/hugo-theme-stack
+git submodule add -b v4.0.4 \
+  https://github.com/CaiJimmy/hugo-theme-stack.git \
+  themes/hugo-theme-stack
 ```
 
 Cloudflare Pages 构建时会自动 `git submodule update --init --recursive`。

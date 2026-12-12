@@ -28,8 +28,9 @@ pitfalls:
 命令（Hugo 文章的线上地址，移动端预设）：
 
 ```bash
-CHROME_PATH="/c/Program Files/Google/Chrome/Application/chrome.exe" \
-  npx --yes lighthouse@12 "https://blog-err.pages.dev/p/hugo-stack-cf-pages/" \
+CHROME="/c/Program Files/Google/Chrome/Application/chrome.exe"
+CHROME_PATH="$CHROME" npx --yes lighthouse@12 \
+  "https://blog-err.pages.dev/p/hugo-stack-cf-pages/" \
   --chrome-flags="--headless=new --no-sandbox --disable-gpu" \
   --output=json --output-path=./lh-mobile.json \
   --quiet --only-categories=performance

@@ -60,9 +60,12 @@ pitfalls:
 ![迁移前后请求路径对比：六个跨域资源变成三个同域资源](/img/self-host.svg)
 
 ```
-static/katex/    24 文件   549 KB   （katex.min.js 272K + fonts 304K + css 24K）
-static/waline/  151 文件   630 KB   （waline.js 160K + emojis 712K + css 24K）
-static/fonts/     5 文件   113 KB   （Inter 3 档 + JetBrains Mono 2 档）
+static/katex/    24 文件  549 KB
+  katex.min.js 272K + fonts 304K + css 24K
+static/waline/  151 文件  630 KB
+  waline.js 160K + emojis 712K + css 24K
+static/fonts/     5 文件  113 KB
+  Inter 3 档 + JetBrains Mono 2 档
 ```
 
 合计 **180 个文件、1.26MB**，全部进 git。
@@ -127,9 +130,12 @@ pageview = false   # PV 走自建 analytics Worker，不重复计数
 
 ```js
 window.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll(".main-article, .widget--toc").forEach((el) => {
-        renderMathInElement(el, { delimiters: [/* $$ $ \( \[ */] });
-    });
+    document.querySelectorAll(".main-article, .widget--toc")
+        .forEach((el) => {
+            renderMathInElement(el, {
+                delimiters: [/* $$ $ \( \[ */]
+            });
+        });
 });
 ```
 

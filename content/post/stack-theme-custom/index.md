@@ -26,8 +26,10 @@ Stack v4 的默认卡片流已经很好看，但「好看」和「是自己的�
 Hugo 找模板的顺序是：**站点 `layouts/` → 主题 `layouts/`**。只要路径和文件名完全一致，站点版本就赢。
 
 ```text
-themes/hugo-theme-stack/layouts/_partials/footer/footer.html   # 主题原版
-layouts/_partials/footer/footer.html                            # 站点覆盖，生效
+# 主题原版
+themes/hugo-theme-stack/layouts/_partials/footer/footer.html
+# 站点覆盖，生效
+layouts/_partials/footer/footer.html
 ```
 
 本次覆盖的文件：

@@ -67,13 +67,16 @@ curl -sI --noproxy '*' https://blog-err.pages.dev/img/og-cover.png
 
 ```bash
 # 绕 CDN 缓存看新产物
-curl -sL "https://blog-err.pages.dev/index.xml?v=$(date +%s%N)" | grep '<pubDate>' | head
+curl -sL "https://blog-err.pages.dev/index.xml?v=$(date +%s%N)" \
+  | grep '<pubDate>' | head
 
 # 看边缘缓存状态（注意绕过本机代理）
-curl -sI --noproxy '*' https://blog-err.pages.dev/img/og-cover.png | grep -iE 'cf-cache-status|age:|etag'
+curl -sI --noproxy '*' https://blog-err.pages.dev/img/og-cover.png \
+  | grep -iE 'cf-cache-status|age:|etag'
 
 # 对比两次请求是否命中同一个缓存条目
-curl -sI --noproxy '*' "https://blog-err.pages.dev/img/og-cover.png?x=1"
+curl -sI --noproxy '*' \
+  "https://blog-err.pages.dev/img/og-cover.png?x=1"
 ```
 
 最后一条要留意：加查询参数会改变缓存键，等于强制 MISS。想测真实命中率就别加参数，想绕缓存就加——目的不同，工具用法相反。

@@ -87,7 +87,9 @@ Pages 自定义域名的常见坑：在同一个名字下同时存在 CNAME 和 
 解析生效后浏览器仍报红，可能是证书还没签发。Cloudflare Pages 的证书状态在 Dashboard → Custom domains 里看，Active 之前不要切流量。
 
 ```bash
-echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | openssl x509 -noout -dates
+echo | openssl s_client \
+  -connect example.com:443 -servername example.com 2>/dev/null \
+  | openssl x509 -noout -dates
 ```
 
 看 `notBefore` 是不是还没到。
@@ -95,11 +97,17 @@ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/
 ## 一个完整命令序列
 
 ```bash
-dig +short NS example.com                                  # 谁负责解析
-dig @ns3.cloudflare.com example.com A +norecurse            # 权威怎么说
-dig +short example.com A                                   # 本地递归怎么说
-curl -v --resolve example.com:443:203.0.113.10 https://example.com/  # 跳过 DNS
-echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | openssl x509 -noout -dates
+# 谁负责解析 / 权威怎么说 / 本地递归怎么说
+dig +short NS example.com
+dig @ns3.cloudflare.com example.com A +norecurse
+dig +short example.com A
+
+# 跳过 DNS
+curl -v --resolve example.com:443:203.0.113.10 \
+  https://example.com/
+echo | openssl s_client \
+  -connect example.com:443 -servername example.com 2>/dev/null \
+  | openssl x509 -noout -dates
 ```
 
 五条命令跑完，问题一定落在某一层上。DNS 排查的难点从来不是技术，是缺少顺序。

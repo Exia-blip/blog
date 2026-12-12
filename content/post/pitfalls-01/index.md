@@ -37,8 +37,10 @@ pitfalls:
 **② CDN**：用命令行绕开浏览器：
 
 ```bash
-curl -sL "https://blog-err.pages.dev/index.xml?v=$(date +%s%N)" | grep '<pubDate>' | head
-curl -sI --noproxy '*' https://blog-err.pages.dev/ | grep -iE 'cf-cache-status|age:|etag'
+curl -sL "https://blog-err.pages.dev/index.xml?v=$(date +%s%N)" \
+  | grep '<pubDate>' | head
+curl -sI --noproxy '*' https://blog-err.pages.dev/ \
+  | grep -iE 'cf-cache-status|age:|etag'
 ```
 
 第一条用随机查询参数换一个缓存键，强制回源。第二条看边缘状态。注意那个 `--noproxy '*'`——本机有 HTTP 代理时，`curl -I` 第一行会显示 `HTTP/1.1 200 Connection Established`，那是代理的隧道响应，不是 Cloudflare 的。

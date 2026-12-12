@@ -35,7 +35,8 @@ Stack v4 用 Hugo 内置图片管道处理封面和正文图，构建时自动�
 ```go-html-template
 {{ $img := resources.Get "img/cover.jpg" }}
 {{ $webp := $img.Resize "800x webp" }}
-<img src="{{ $webp.RelPermalink }}" width="800" height="{{ $webp.Height }}">
+<img src="{{ $webp.RelPermalink }}"
+     width="800" height="{{ $webp.Height }}">
 ```
 
 文章专属的图更适合 page bundle：
@@ -58,7 +59,8 @@ content/post/my-post/
 {{ $srcset := slice }}
 {{ range $widths }}
     {{ $r := $img.Resize (printf "%dx webp" .) }}
-    {{ $srcset = append $srcset (printf "%s %dw" $r.RelPermalink .) }}
+    {{ $srcset = append $srcset
+        (printf "%s %dw" $r.RelPermalink .) }}
 {{ end }}
 <img
     src="{{ ($img.Resize "800x webp").RelPermalink }}"
@@ -80,7 +82,9 @@ content/post/my-post/
 
 ```go-html-template
 {{ $blur := $img.Resize "20x" }}
-<img src="{{ $blur.RelPermalink }}" data-src="{{ $webp.RelPermalink }}" class="lazyload">
+<img src="{{ $blur.RelPermalink }}"
+     data-src="{{ $webp.RelPermalink }}"
+     class="lazyload">
 ```
 
 不过这要额外配 IntersectionObserver，静态博客通常不值得。Stack 自带的懒加载已经够用。

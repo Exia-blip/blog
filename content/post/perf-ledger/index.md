@@ -2,7 +2,7 @@
 title: "这个博客的性能账本：一篇文章页 244 KB，一半花在用不到的东西上"
 description: "把散在 lighthouse、自托管、额度、缓存几篇文章里的数字收成一张总表：首页 130 KB / 文章页 243.7 KB / 产物 390 文件 6.40 MB / RSS 486 KB / 构建 850 ms。逐项审完，发现两处真浪费和一处我自己写错的结论。"
 date: 2026-12-10T20:40:00+08:00
-lastmod: 2026-12-10T22:05:00+08:00
+lastmod: 2026-12-13T00:50:00+08:00
 categories:
     - 记录
 tags:
@@ -57,6 +57,32 @@ RSS       497,745 B = 486 KB              篇均 19.4 KB
 push      12-08: 37 次   12-09: 9 次   12-10: 10 次（含本文）
 ```
 
+> **后续追踪（2026-12-13）**：上面这张表是 12-10 的历史快照，正文所有推论都基于那组数字，不改。当天文章数 25 篇，现在 42 篇；把同一条命令重跑，现值如下——
+>
+> ```
+> 产物文件   486（12-10: 390）
+> 产物体积   11,757,692 B = 11.21 MB（12-10: 6.40 MB）
+> RSS        1,019,679 B = 996 KB（12-10: 497,745 B = 486 KB）
+> 文章数     42（12-10: 25）   篇均 RSS 24.3 KB（12-10: 19.4 KB）
+> HTML 页    198（12-10: 139）
+> sitemap    101 条
+> 构建       4.17 s（`--cleanDestinationDir`，冷产物；12-10 热构建 850 ms）
+> ```
+>
+> RSS 翻倍是单调增长，不是配置退化：这三天新增 17 篇文章，全文进 RSS，篇均从 19.4 KB 涨到 24.3 KB。按这个斜率，逼近 Cloudflare Pages 单文件 25 MiB 上限要到约 1,070 篇——离现实还远。真要压体积，改 `rss.xml` 模板输出摘要而不是全文，一笔就能砍掉大头。
+>
+> 复跑命令（本机 Hugo 0.171.2 extended）：
+>
+> ```
+> find public -type f | wc -l
+> du -sb public
+> stat -c%s public/index.xml
+> ls -d content/post/*/ | wc -l
+> grep -o '<loc>' public/sitemap.xml | wc -l
+> ```
+>
+> 口径不变：gzip 后传输字节、冷缓存首访、同一台机器。跨日期比较只比趋势，不比绝对值——构建耗时尤其受目录状态和机器负载影响。
+
 构建时间要分冷热：删掉 `public/` 再构建是 1597 ms，不删直接重建是 817–869 ms。写文章时的迭代属于后者，取 **850 ms**。
 
 自托管那 1.26 MB 是 KaTeX 550 KB + Waline 630 KB + 字体 113 KB。三样加起来占产物近两成，而这三样在页面上的实际使用率差异极大——下面会算。
@@ -86,17 +112,20 @@ push      12-08: 37 次   12-09: 9 次   12-10: 10 次（含本文）
 复跑命令：
 
 ```bash
-CHROME_PATH="/c/Program Files/Google/Chrome/Application/chrome.exe" \
-  npx --yes lighthouse@12 "https://blog-err.pages.dev/p/url-to-pixel/" \
+CHROME="/c/Program Files/Google/Chrome/Application/chrome.exe"
+CHROME_PATH="$CHROME" npx --yes lighthouse@12 \
+  "https://blog-err.pages.dev/p/url-to-pixel/" \
   --chrome-flags="--headless=new --no-sandbox --disable-gpu" \
-  --output=json --output-path=./lh-perf.json --quiet --only-categories=performance
+  --output=json --output-path=./lh-perf.json \
+  --quiet --only-categories=performance
 
 python -c "
 import json
 d=json.load(open('lh-perf.json',encoding='utf-8'))
 items=d['audits']['network-requests']['details']['items']
 for i in sorted(items,key=lambda x:-(x.get('transferSize') or 0)):
-    print(f\"{(i.get('transferSize') or 0)/1024:7.1f} KB  {i['resourceType']:10} {i['url'][-60:]}\")
+    print(f\"{(i.get('transferSize') or 0)/1024:7.1f} KB  \"
+          f\"{i['resourceType']:10} {i['url'][-60:]}\")
 "
 ```
 
@@ -159,9 +188,11 @@ mainthread:   Script Evaluation 75.8 ms / Parse & Compile 27.7 ms
 
 ```ts
 const clone = template.content.cloneNode(true) as DocumentFragment;
-const scripts = prepareDeferredScripts(clone);   // 先把 script 换成注释占位
+// 先把 script 换成注释占位
+const scripts = prepareDeferredScripts(clone);
 container.appendChild(clone);
-await activateDeferredScripts(scripts);          // 按序创建新 script 并等待 onload
+// 按序创建新 script 并等待 onload
+await activateDeferredScripts(scripts);
 ```
 
 而且整段挂在 consent 事件上：没同意 functional cookie 就不注入。
@@ -308,11 +339,11 @@ TBT 从 110 ms 掉到 50 ms，比省的字节更值得记：那 60 ms 不是网�
 缓存头线上核对（`curl -sSI`）：
 
 ```
-/scss/style.min.f38ec581....css          public, max-age=31536000, immutable
-/ts/main.1ae4082d....js                  public, max-age=31536000, immutable
-/ts/cookies.6d3577f2....js               public, max-age=31536000, immutable
-/ts/commentsConsent.7f386d40....js       public, max-age=31536000, immutable
-/ts/search.js                            public, max-age=0, must-revalidate
+/scss/style.min.f38ec....css      public, max-age=31536000, immutable
+/ts/main.1ae408....js             public, max-age=31536000, immutable
+/ts/cookies.6d3577....js          public, max-age=31536000, immutable
+/ts/commentsConsent.7f386....js   public, max-age=31536000, immutable
+/ts/search.js                     public, max-age=0, must-revalidate
 ```
 
 `/ts/gallery.js` 这一行已经删了——模板不再引用它，Hugo Pipes 不再产出这个文件，线上那条规则匹配 0 个文件。
@@ -351,14 +382,17 @@ hugo --gc --minify && find public -type f | wc -l && du -sb public
 
 # 2. 页面真实传输量
 curl -sS --noproxy '*' -H "Accept-Encoding: identity" -o /dev/null \
-  -w "raw=%{size_download}\n" "https://blog-err.pages.dev/p/url-to-pixel/"
+  -w "raw=%{size_download}\n" \
+  "https://blog-err.pages.dev/p/url-to-pixel/"
 curl -sS --noproxy '*' --compressed -o /dev/null \
-  -w "gzip=%{size_download}\n" "https://blog-err.pages.dev/p/url-to-pixel/"
+  -w "gzip=%{size_download}\n" \
+  "https://blog-err.pages.dev/p/url-to-pixel/"
 
 # 3. 缓存头逐条核对（记得看路径对不对，不是策略对不对）
 for u in / /scss/ /ts/ /fonts/ /katex/ /waline/; do
   printf "%-12s " "$u"
-  curl -sSI --noproxy '*' "https://blog-err.pages.dev$u" | grep -i "^cache-control" | tr -d '\r'
+  curl -sSI --noproxy '*' "https://blog-err.pages.dev$u" \
+    | grep -i "^cache-control" | tr -d '\r'
 done
 
 # 4. 额度（仓库内脚本）

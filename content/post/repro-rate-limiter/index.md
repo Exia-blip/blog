@@ -77,7 +77,8 @@ function tokenBucket({ rate, capacity }) {
 
   return function allow(now) {
     // 关键：按时间差补充，不是按请求次数
-    tokens = Math.min(capacity, tokens + ((now - last) / 1000) * rate);
+    tokens = Math.min(capacity,
+      tokens + ((now - last) / 1000) * rate);
     last = now;
     if (tokens >= 1) {
       tokens -= 1;

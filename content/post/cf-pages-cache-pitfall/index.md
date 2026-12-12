@@ -34,7 +34,8 @@ pitfalls:
 
 ```bash
 # 绕过浏览器和 CDN，看源站到底构建了什么
-curl -s "https://blog-err.pages.dev/?v=$(date +%s)" | grep -o '<title>[^<]*'
+curl -s "https://blog-err.pages.dev/?v=$(date +%s)" \
+  | grep -o '<title>[^<]*'
 ```
 
 加随机查询参数是为了绕过 CDN 缓存键——如果带参数的请求是新内容、不带参数的是旧内容，结论就是 CDN 缓存。
@@ -42,7 +43,8 @@ curl -s "https://blog-err.pages.dev/?v=$(date +%s)" | grep -o '<title>[^<]*'
 ## 读响应头
 
 ```bash
-curl -sI https://blog-err.pages.dev/ | grep -iE 'cache-control|cf-cache-status|etag|age'
+curl -sI https://blog-err.pages.dev/ \
+  | grep -iE 'cache-control|cf-cache-status|etag|age'
 ```
 
 - `cf-cache-status: HIT` + 很大的 `age`：边缘节点存着旧副本

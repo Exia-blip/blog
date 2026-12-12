@@ -27,10 +27,16 @@ pitfalls:
 ## 先看真实数据
 
 ```bash
-curl -sS -o /dev/null -w 'http=%{http_code} ssl_verify=%{ssl_verify_result} appconnect=%{time_appconnect}s total=%{time_total}s\n' https://blog-err.pages.dev/
+curl -sS -o /dev/null \
+  -w 'http=%{http_code} ssl_verify=%{ssl_verify_result} ' \
+  -w 'appconnect=%{time_appconnect}s total=%{time_total}s\n' \
+  https://blog-err.pages.dev/
 # http=200 ssl_verify=0 appconnect=0.143448s total=0.236972s
 
-openssl s_client -connect blog-err.pages.dev:443 -servername blog-err.pages.dev -tls1_3 </dev/null 2>/dev/null | grep -m1 -E 'Protocol|Cipher'
+openssl s_client \
+  -connect blog-err.pages.dev:443 \
+  -servername blog-err.pages.dev -tls1_3 \
+  </dev/null 2>/dev/null | grep -m1 -E 'Protocol|Cipher'
 # New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
 ```
 

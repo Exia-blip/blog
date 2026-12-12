@@ -98,7 +98,8 @@ const before = new Map(keys.map(k => [k, ring.get(k)]));
 ring.add('E');
 const moved = keys.filter(k => ring.get(k) !== before.get(k)).length;
 
-console.log(`迁移 ${moved}/${keys.length} = ${(moved / keys.length * 100).toFixed(1)}%`);
+console.log(`迁移 ${moved}/${keys.length} = `
+  + `${(moved / keys.length * 100).toFixed(1)}%`);
 ```
 
 理论值是 `1/(N+1) = 20%`，实测 **23.6%**（708 / 3000）。虚拟节点带来方差，几个百分点的偏差属于正常。作为对照，传统的 `hash(key) % N` 在节点数变化时几乎 100% 的 key 都要迁移。
@@ -121,7 +122,9 @@ for (const k of moved) {
 console.log('原 B 的 key:', moved.length, '去向:', dest);
 
 // 原本不在 B 上的 key，一个都不该迁移
-const collateral = keys.filter(k => beforeRemove.get(k) !== 'B' && ring.get(k) !== beforeRemove.get(k));
+const collateral = keys.filter(k =>
+  beforeRemove.get(k) !== 'B'
+  && ring.get(k) !== beforeRemove.get(k));
 console.log('误迁移:', collateral.length);
 ```
 

@@ -28,9 +28,11 @@ pitfalls:
 
 ```bash
 hugo --logLevel debug --gc --minify
-# INFO  build: step process substep collect files 16 files_total 16 pagesources_total 0 resourcesources_total
+# INFO  build: step process substep collect files 16
+#       files_total 16 pagesources_total 0 resourcesources_total
 # INFO  static: syncing static files to \ duration 45.8ms
-# DEBUG Set expanded permalink path for page post\dns-debug\index.md to "/p/dns-debug"
+# DEBUG Set expanded permalink path for page
+#       post\dns-debug\index.md to "/p/dns-debug"
 # INFO  build: step assemble duration 258.8ms
 ```
 
