@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 520" width="860" height="520" role="img" aria-label="assets 与 static 的对照实验：同名探针文件放 assets 不进 public，放 static 进产物；删源文件后 hugo --gc 留下残留，--cleanDestinationDir 才清除">
+  <rect width="860" height="520" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">assets vs static：产物边界与残留</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">同名探针文件对照实验 · assets 9 个文件 / static 227 个文件</text>
+
+  <g font-family="system-ui,sans-serif" font-size="13">
+    <rect x="30" y="96" width="800" height="34" rx="4" fill="#161b22"/>
+    <text x="44" y="118" fill="#8b949e" font-weight="700">操作</text>
+    <text x="420" y="118" fill="#8b949e" font-weight="700">命令</text>
+    <text x="690" y="118" fill="#8b949e" font-weight="700">public 里</text>
+
+    <text x="44" y="160" fill="#c9d1d9">探针放 assets/</text>
+    <text x="420" y="160" fill="#8b949e">hugo --gc</text>
+    <text x="690" y="160" fill="#f85149">ABSENT</text>
+
+    <text x="44" y="202" fill="#c9d1d9">探针放 static/</text>
+    <text x="420" y="202" fill="#8b949e">hugo --gc</text>
+    <text x="690" y="202" fill="#3fb950">PRESENT</text>
+
+    <text x="44" y="244" fill="#c9d1d9">删源文件后再构建</text>
+    <text x="420" y="244" fill="#8b949e">hugo --gc</text>
+    <text x="690" y="244" fill="#f85149">PRESENT 残留</text>
+
+    <text x="44" y="286" fill="#c9d1d9">同上，加清理参数</text>
+    <text x="420" y="286" fill="#8b949e">--cleanDestinationDir</text>
+    <text x="690" y="286" fill="#3fb950">ABSENT</text>
+
+    <line x1="30" y1="304" x2="830" y2="304" stroke="#30363d" stroke-width="2"/>
+  </g>
+
+  <g font-family="system-ui,sans-serif">
+    <rect x="30" y="320" width="386" height="184" rx="6" fill="#161b22" stroke="#30363d"/>
+    <text x="46" y="348" fill="#58c4dc" font-size="15" font-weight="700">判断规则</text>
+    <text x="46" y="378" fill="#c9d1d9" font-size="13">被 resources.Get 引用？</text>
+    <text x="46" y="408" fill="#3fb950" font-size="13">是 → assets，走 Pipes 处理链</text>
+    <text x="46" y="436" fill="#3fb950" font-size="13">　　minify / fingerprint / srcset</text>
+    <text x="46" y="470" fill="#d29922" font-size="13">否 → static，原样拷到目标根</text>
+    <text x="46" y="492" fill="#8b949e" font-size="12">LICENSE / robots / favicon / demo 都归 static</text>
+
+    <rect x="444" y="320" width="386" height="184" rx="6" fill="#2d1518" stroke="#f85149"/>
+    <text x="460" y="348" fill="#f85149" font-size="15" font-weight="700">真实事故</text>
+    <text x="460" y="378" fill="#c9d1d9" font-size="13">4 份 LICENSE 放 assets/ → 线上 404</text>
+    <text x="460" y="408" fill="#c9d1d9" font-size="13">git mv 到 static/ → 7 份全 200</text>
+    <text x="460" y="438" fill="#8b949e" font-size="12">photoswipe / mermaid / Inter / JetBrains</text>
+    <line x1="460" y1="454" x2="814" y2="454" stroke="#30363d"/>
+    <text x="460" y="480" fill="#d29922" font-size="13">--gc ≠ 清目标目录</text>
+    <text x="460" y="498" fill="#d29922" font-size="12">残留会把旧产物伪装成构建成功</text>
+  </g>
+</svg>
