@@ -6,6 +6,33 @@
 
 ---
 
+## 2026-12-13 — 抓帧闭环 enablePush 疑点：CF 未发 0x02，不违规
+
+**提交**：`8154c0f` · **类型**：内容修正 · **影响面**：改 2 篇 + 1 张配图，sitemap 条数不变（97），RSS / 首页摘要与 OG 更新
+
+### 变更内容
+
+| 文件 | 改动 |
+|---|---|
+| `content/post/reading-rfc9113-settings/index.md` | 补 Chrome NetLog 抓帧证据；结论从「存疑」翻转为「CF 省略 0x02 合法、不违规」；对照表加「原始帧」列，纠正 6 项里 3 项实为 Node 填充 |
+| `content/post/http2-single-connection/index.md` | SETTINGS 段加注：解析值 ≠ 服务端配置，链到抓帧篇 |
+| `static/img/reading-rfc9113-settings.svg` | 重画为「只有 3 项真是 CF 发的」 |
+
+### 关键实测
+
+- Chrome NetLog 会话归属 `blog-err.pages.dev:443`：服务端 SETTINGS 只有 id=3(256)、id=4(65,536)、id=5(16,777,215)，**无 id=2**；另有 4 个无关 h2 会话（并发 100、窗口 1,048,576），未混入
+- 客户端发的 SETTINGS 含 `id:2 value:0`；结合 RFC 9113 §6.5.2「A server MAY choose to omit this setting」，判定 CF 合规，违规结论不成立
+- Node 走代理 CONNECT + `ALPNProtocols:['h2']` 独立复核：`remoteSettings.enablePush=true` 确为规范初始值填充
+- 填充项共 3 个：`headerTableSize=4096`、`enablePush=true`、`maxHeaderListSize=4294967295`（2^32-1 表示 unlimited）
+- 验证：审计 OK=61 WARN=0 INFO=1 FAIL=0；CDP 两页代码块溢出 0、配图 `naturalWidth=860`、body 溢出 0
+
+### 坑
+
+- 新版 NetLog 的 `events[]` 只存数字 `type`，事件名表 `constants.logEventTypes` 是 name→id 方向；`RECV_SETTING`=270、`SEND_SETTINGS`=266
+- 沙箱 DNS 直连不通，Chrome 需显式 `--proxy-server`；Node 走代理缺 ALPN 会握手成功但报 `ERR_HTTP2_ERROR(-505)`
+
+---
+
 ## 2026-12-12 — 第五线「轻量款」五篇：月度小结 / 工具测评 / 读规范 / 出处 / 复盘
 
 **提交**：`52d2fa5` · **类型**：内容 · **影响面**：新增 5 篇 + 5 张配图，补 4 份上游 LICENSE，sitemap 86 → 97，RSS / 首页 / 归档
@@ -27,7 +54,7 @@
 - 78 次提交按天：12-08 37 / 12-09 9 / 12-10 23 / 12-11 7 / 12-12 2；开仓第一天占 47.4%
 - 34 篇按分类：记录 6 / 拆解 16 / 复现 8 / 折腾 4；39 个唯一标签，20 个是单篇 tag
 - 工具：glslang 16.7.0 二进制 5,184,512 B、30 次编译 2.790 s；Dart Sass 1.108.2、5 次 0.810 s；Hugo 0.171.2 全站 824 ms
-- RFC 9113 §6.5.2 逐字核对：6 项里仅 HEADER_TABLE_SIZE 等于默认值；CF 的 `enablePush:true` 与规范「服务端 MUST NOT 显式设 1」表面冲突，缺原始帧证据不定性
+- RFC 9113 §6.5.2 逐字核对：6 项里仅 HEADER_TABLE_SIZE 等于默认值；CF 的 `enablePush:true` 与规范「服务端 MUST NOT 显式设 1」表面冲突，缺原始帧证据不定性 **（2026-12-13 已抓帧闭环，见上条：CF 合规）**
 - 出处盘点：9 个 LICENSE → 补 4 份后 13 个；waline.js 里的 `0.7.0` 实为 marked 弃用提示
 - 站龄两套口径：git 第一条 12-08（4 天）vs 最早文章 date 11-24（18 天），差 14 天是回填的叙事时间
 
