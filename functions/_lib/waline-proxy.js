@@ -121,6 +121,9 @@ export async function proxyWaline(ctx, opts) {
         for (const p of opts.stripPrefixes ?? ["/api"]) {
           upPath = upPath.replace(new RegExp(`^${p}(?=/|$)`), "");
         }
+        // 削完只剩空串但原路径是目录（结尾带 /）时，把斜杠还回去，
+        // 否则 /ui/ 会被写成 /ui，少一级目录
+        if (upPath === "" && abs.pathname.endsWith("/")) upPath = "/";
         resHeaders.set("location", `${reqUrl.origin}${prefix}${upPath}${abs.search}`);
       }
     } catch {

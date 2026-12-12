@@ -6,9 +6,9 @@
 
 ---
 
-## 2026-12-13 — 管理后台 `/wl-ui/` 同域映射 + admin 包本地化
+## 2026-12-13 — 管理后台 `/ui/` 同域映射 + admin 包本地化
 
-**提交**：`<pending>` · **类型**：基础设施 · **影响面**：新增 2 个路由（`/wl-ui/*`、`/waline/admin/*` 静态），评论接口反代逻辑抽成共享内核，sitemap 不变
+**提交**：`<pending>` · **类型**：基础设施 · **影响面**：新增 2 个路由（`/ui/*`、`/waline/admin/*` 静态），评论接口反代逻辑抽成共享内核，sitemap 不变
 
 **起因**：上一轮只修了读者侧 `/wl-api/*`，管理后台仍在 `exia-waline.meitu.workers.dev/ui/`——同一个被污染的域名，国内打不开。
 
@@ -24,23 +24,24 @@
 |---|---|
 | 反代内核抽成共享模块（含头处理、Location 回写、cookie 剥 Domain、502 兜底），`_` 前缀不挂路由 | `functions/_lib/waline-proxy.js`（新增） |
 | `/wl-api/*` 改为薄入口，行为不变 | `functions/wl-api/[[path]].js`（重写） |
-| `/wl-ui/*` → `/ui/*`，HTML 两处改写 + 无尾斜杠 308 | `functions/wl-ui/[[path]].js`（新增） |
+| `/ui/*` 映射上游 `/ui/*`，HTML 两处改写 + 无尾斜杠 308 | `functions/ui/[[path]].js`（新增） |
 | `@waline/admin@0.36.2` 本地化，729,624 B 原样未改 | `static/waline/admin/{admin.js,LICENSE,NOTICE.txt}` |
 | 30 天缓存规则 | `static/_headers` |
 | 链路与坑位 | `README.md` |
 
 **关键坑**：
+- **路径形状不能改**。第一版挂 `/wl-ui/`，结果页面 200、`/wl-api/token` 也 200、控制台零报错，但 `.waline-root` 里是空 DOM —— 面板的 react-router 路由**硬编码**为 `/ui`、`/ui/login`、`/ui/user`，`Access` 组件未登录时直接 `location.href = `${basename}/ui/login?redirect=…``，换个前缀后没有一个路由匹配得上。改为挂在 `/ui/`（与上游同形状）后正常。
 - 上游那行是**赋值**（`window.serverURL = null ?? …`），把覆盖脚本插在它**前面会被整行覆盖**。改为换掉 `new URL('/api/', location.href).href` 字面量，再在 admin 包脚本前插一条兜底。
 - `admin.js` 是 `fetch(serverURL + n.url)` 字符串拼接，`n.url` 形如 `comment`、`user/${id}`（不带前导斜杠），所以基址**必须以 `/` 结尾**：`/wl-api/`。
-- `/wl-ui` 与 `/wl-ui/` 必须分开处理：都当空路径 308 会自己redirect自己成死循环。
+- `/ui` 与 `/ui/` 必须分开处理：都当空路径 308 会自己 redirect 自己成死循环。
 - `@waline/admin` 的 `package.json` 写 MIT，tarball 里附的 LICENSE 却是 GPL-2.0 全文（上游打包混入的错误文本）。原样保留该文件不做删改，另写 `NOTICE.txt` 说明来源与版本。
 
 **验证**（`wrangler pages dev` + mock 上游复刻 dashboard 模板）：
 
 | 用例 | 结果 |
 |---|---|
-| `/wl-ui/?x=1` | 308 → `/wl-ui/?x=1` |
-| `/wl-ui/` | 200 HTML，`window.serverURL = null ?? "/wl-api/"`，`<script src="/waline/admin/admin.js">`，无 unpkg |
+| `/ui/?x=1` | 308 → `/ui/?x=1` |
+| `/ui/` | 200 HTML，`window.serverURL = null ?? "/wl-api/"`，`<script src="/waline/admin/admin.js">`，无 unpkg |
 | `/wl-api/comment?type=count` | 上游收 `GET /api/comment`，query 原样 |
 | `POST /wl-api/comment/42?method=PUT` + body + `Authorization` | 方法/体/头全保留 |
 | 同源 302 / 跨域 302 | 分别改写为 `/wl-api/comment?y=2` / 原值保留 |

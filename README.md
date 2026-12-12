@@ -287,7 +287,7 @@ static/katex/
 | 服务端 | `comments/`（官方 cloudflare-starter + `@waline/worker`） |
 | Worker | <https://exia-waline.meitu.workers.dev>（国内 DNS 污染，**不要**直连） |
 | 浏览器侧入口 | `/wl-api/*` → `functions/wl-api/[[path]].js` → 上面那个 Worker |
-| 管理后台 | <https://blog-err.pages.dev/wl-ui/>（同域反代，国内可用；登录后才可操作） |
+| 管理后台 | <https://blog-err.pages.dev/ui/>（同域反代，国内可用；登录后才可操作） |
 | D1 | `exia-waline`，ID `8ed245f5-a4d2-4dd6-9aa9-005652178646`，APAC |
 | 客户端 | `static/waline/`（v2 client + weibo/tieba 表情），896 KB |
 
@@ -328,9 +328,9 @@ static/katex/
 
 上游地址可用 `WALINE_UPSTREAM` 环境变量覆盖（Pages → Settings → Environment variables），换 Worker 域名不用改代码。
 
-### 管理后台 `/wl-ui/`
+### 管理后台 `/ui/`
 
-`functions/wl-ui/[[path]].js` 把 `/wl-ui/*` 映射到上游 `/ui/*`。但上游 `/ui` 不是静态目录，是 `dashboard()` 现场吐的一页 HTML，里面有两处必须改，否则「能打开但用不了」：
+`functions/ui/[[path]].js` 把 `/ui/*` 映射到上游 `/ui/*`。但上游 `/ui` 不是静态目录，是 `dashboard()` 现场吐的一页 HTML，里面有两处必须改，否则「能打开但用不了」：
 
 ```html
 <script>
@@ -346,7 +346,9 @@ static/katex/
 
 结尾斜杠不能少：`admin.js` 用 `fetch(serverURL + n.url)` 字符串拼接，`n.url` 形如 `comment`、`user/${id}`，不带前导斜杠。
 
-`/wl-ui`（无尾斜杠）由 Function 本地 308 到 `/wl-ui/`，不走上游——上游 `/ui` 会 302 到 `/ui/`，那串路径经改写会变成 `/wl-ui/ui/`。
+**路径必须是 `/ui`，不能自己换个前缀**。面板的 react-router 路由硬编码为 `/ui`、`/ui/login`、`/ui/user`，未登录时 `Access` 组件直接 `location.href = `${basename}/ui/login?redirect=…``。挂到 `/wl-ui/` 这类路径上，路由一个都匹配不到，结果是「页面能打开、接口也通、React 渲染出空 DOM」的白屏——不是反代坏了，是路径形状不对。
+
+`/ui`（无尾斜杠）由 Function 本地 308 到 `/ui/`，省一次回源（上游自己也会 302 到 `/ui/`，Location 同样会被改写成同域）。
 
 升级 admin 包：`curl -O https://registry.npmjs.org/@waline/admin/-/admin-<ver>.tgz`，解包后把 `dist/admin.js` 覆盖到 `static/waline/admin/admin.js`，同步改 `NOTICE.txt` 里的版本号。`static/_headers` 里 `/waline/admin/*` 给 30 天缓存（文件名不带哈希，不能 immutable）。
 
