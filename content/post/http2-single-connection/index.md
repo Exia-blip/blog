@@ -84,7 +84,7 @@ const client = http2.connect('https://blog-err.pages.dev');
 client.on('remoteSettings', (s) => console.log(s));
 ```
 
-Cloudflare 返回的 SETTINGS：
+Cloudflare 返回的 SETTINGS（Node 的 `remoteSettings` 解析值）：
 
 ```
 headerTableSize       4096
@@ -94,6 +94,8 @@ maxFrameSize          16777215
 maxConcurrentStreams  256
 maxHeaderListSize     4294967295
 ```
+
+**注意**：这 6 项里有 3 项是 Node 按规范初始值补出来的，原始 SETTINGS 帧里并没有——`headerTableSize`、`enablePush`、`maxHeaderListSize`。尤其 `enablePush:true` 不是 CF 显式发的 1；抓帧确认服务端帧里没有 0x02，走的是 RFC 允许的"省略"分支，不违规。详见[抓帧对照](/p/reading-rfc9113-settings/)。
 
 两个数字值得记：
 
