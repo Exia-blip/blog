@@ -1,0 +1,53 @@
+{{- /*
+    文章卡片
+    图左文右，卡片高 18em（见 _card.scss）。没有封面图时用主色渐变的
+    自动封面兜底 —— 42 篇的 image 全是空串，纯文字卡片会让左半边塌成空白。
+    以后某篇配了图，这里自动切成真图，不用改模板。
+*/ -}}
+{{- $cover := "" -}}
+{{- with .Params.image }}{{ $cover = . | relURL }}{{ end -}}
+{{- $cat := "" -}}
+{{- with .Params.categories }}{{ $cat = index . 0 }}{{ end -}}
+
+{{- /* 没有配 image 时，按目录名找 static/img/<slug>.svg —— 站里 33 张文章配图
+       都叫这个名字，命中率比空着高得多。找不到才退到自动封面。 */ -}}
+{{- if not $cover }}
+    {{- with .File }}
+        {{- $cand := printf "img/%s.svg" .ContentBaseName }}
+        {{- if fileExists (printf "static/%s" $cand) }}
+            {{- $cover = $cand | relURL }}
+        {{- end }}
+    {{- end }}
+{{- end }}
+
+<article class="azy-post">
+    {{- if $cover }}
+        {{- $isSvg := hasSuffix (lower $cover) ".svg" }}
+        <a class="azy-post__cover{{ if $isSvg }} azy-post__cover--svg{{ end }}" href="{{ $.RelPermalink }}" tabindex="-1" aria-hidden="true">
+            <img src="{{ $cover }}" alt="" loading="lazy" decoding="async">
+        </a>
+    {{- else }}
+        <a class="azy-post__cover azy-post__cover--auto" href="{{ $.RelPermalink }}" tabindex="-1" aria-hidden="true"></a>
+    {{- end }}
+
+    <div class="azy-post__info">
+        <a class="azy-post__title" href="{{ .RelPermalink }}">{{ .Title }}</a>
+
+        <div class="azy-post__meta">
+            <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z"/></svg>
+                <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+            </span>
+            {{- with $cat }}
+                <span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4a2 2 0 0 0-2 2v4l10 10 8-8L10 4zm-3.5 5A1.5 1.5 0 1 1 8 7.5 1.5 1.5 0 0 1 6.5 9z"/></svg>
+                    {{ . }}
+                </span>
+            {{- end }}
+        </div>
+
+        {{- with .Summary }}
+            <p class="azy-post__excerpt">{{ . | plainify | truncate 130 }}</p>
+        {{- end }}
+    </div>
+</article>

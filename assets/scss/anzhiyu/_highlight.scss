@@ -1,0 +1,188 @@
+/* ---------------------------------------------------------------------------
+ * 代码块
+ *
+ * 语法色分亮/暗两套：浅底用 GitHub Light 那组（对比够、不刺眼），
+ * 深底用 One Dark 那组。容器统一深色，避免同一页里浅色代码块打断节奏。
+ * 类名是 Hugo chroma 的标准输出（配置里 noClasses = false）。
+ * ------------------------------------------------------------------------- */
+
+.azy-prose .highlight,
+.azy-prose .chroma {
+    margin: 1.2em 0;
+    border-radius: var(--azy-radius);
+    /* 配置里 lineNumbersInTable = true，chroma 输出的是 <table> 行号结构。
+       table 不会收缩，窄屏下会把整页撑出横向滚动 —— 必须让它自己滚。 */
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: #282c34;
+    box-shadow: var(--azy-shadow-border);
+}
+
+/* 无高亮的裸代码块（language-fallback）走这条 */
+.azy-prose pre {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.highlight {
+    position: relative;
+
+    pre {
+        margin: 0;
+        padding: 1rem 1.1rem;
+        overflow: visible;
+        color: #abb2bf;
+        font-family: var(--azy-font-mono);
+        font-size: 0.86rem;
+        line-height: 1.65;
+        tab-size: 4;
+        white-space: pre;
+    }
+
+    /* 行号表结构（lineNumbersInTable = true）：
+       <table><tr><td.lntd>行号</td><td.lntd><pre>代码</pre></td></tr></table>
+       默认 table-layout 是 auto，会按最长的代码行把表格顶到 2700px 宽，
+       连带整页横向滚动。改成 fixed + 固定行号列，滚动交给代码列的 pre。 */
+    table.lntable {
+        table-layout: fixed;
+        width: 100%;
+        min-width: 0;
+        border: none;
+    }
+
+    td,
+    th {
+        padding: 0;
+        border: none;
+    }
+
+    td.lntd:first-child {
+        width: 3.4rem;
+        white-space: nowrap;
+    }
+
+    td.lntd:last-child {
+        width: auto;
+    }
+
+    /* 代码列里的 pre 自己横向滚，不再把 td 撑开 */
+    td.lntd pre {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    /* 代码行内不断词：长路径要能横向滚，不能折成几段 */
+    code,
+    .cl,
+    .line {
+        word-break: normal;
+        overflow-wrap: normal;
+    }
+}
+
+/* 行号列：不加分隔线，靠透明度区分 */
+.chroma .lnt,
+.chroma .ln {
+    margin-right: 0.75em;
+    color: #5c6370;
+    opacity: 0.7;
+    user-select: none;
+}
+
+/* ---------- 深色语法（默认） ---------- */
+.chroma {
+    .k,
+    .kc,
+    .kd,
+    .kn,
+    .kp,
+    .kr,
+    .kt {
+        color: #c678dd;
+    }
+
+    .s,
+    .sa,
+    .sb,
+    .sc,
+    .dl,
+    .sd,
+    .s2,
+    .se,
+    .sh,
+    .si,
+    .sx,
+    .sr,
+    .s1,
+    .ss {
+        color: #98c379;
+    }
+
+    .c,
+    .ch,
+    .cm,
+    .c1,
+    .cs,
+    .cp,
+    .cpf {
+        color: #5c6370;
+        font-style: italic;
+    }
+
+    .na,
+    .nv {
+        color: #e06c75;
+    }
+
+    .nb,
+    .nc,
+    .nd,
+    .ne,
+    .nf,
+    .nl,
+    .nn,
+    .nt {
+        color: #61afef;
+    }
+
+    .no {
+        color: #d19a66;
+    }
+
+    .ni {
+        color: #e5c07b;
+    }
+
+    .m,
+    .mb,
+    .mf,
+    .mh,
+    .mi,
+    .il {
+        color: #d19a66;
+    }
+
+    .o,
+    .ow {
+        color: #56b6c2;
+    }
+
+    .p {
+        color: #abb2bf;
+    }
+
+    .err {
+        color: #e06c75;
+    }
+
+    .gd {
+        color: #e06c75;
+    }
+
+    .gi {
+        color: #98c379;
+    }
+}
+
+/* 亮色模式不改代码块底色：参考站亮色下也是深色代码块，
+   反成浅底后既与整体割裂，也丢掉了语法色该有的对比。 */

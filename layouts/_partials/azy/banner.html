@@ -1,0 +1,49 @@
+{{- /*
+    Banner
+
+    首页满屏，内页 400px。底部那条波浪用内联 SVG 画，fill 取页面底色，
+    配合 .azy-home 的负 margin 让内容卡片叠上来。
+*/ -}}
+{{- $isHome := .IsHome -}}
+{{- $banner := "/img/banner.webp" -}}
+{{- with .Params.image }}{{ $banner = . | relURL }}{{ end -}}
+{{- $avatar := resources.Get "img/avatar.png" -}}
+
+{{- /* taxonomy 总览页的 .Title 是 Hugo 内建的 "Categories"/"Tags"，
+       本站其余全中文，这里顺手换掉 */ -}}
+{{- $title := .Title -}}
+{{- if eq .Kind "taxonomy" -}}
+    {{- if eq .Data.Plural "tags" }}{{ $title = "标签" }}{{ else if eq .Data.Plural "categories" }}{{ $title = "分类" }}{{ end -}}
+{{- end -}}
+
+<header class="azy-banner{{ if not $isHome }} azy-banner--sub{{ end }}"
+        style="background-image:url('{{ $banner }}')">
+    {{- partial "azy/nav.html" . -}}
+
+    <div class="azy-banner__inner">
+        {{- if $isHome }}
+            {{- with $avatar }}
+                <img class="azy-banner__avatar" src="{{ .RelPermalink }}" alt="" width="100" height="100" loading="eager">
+            {{- end }}
+            <h1 class="azy-banner__title">{{ .Site.Title }}</h1>
+            {{- with .Site.Params.sidebar.subtitle }}
+                <p class="azy-banner__subtitle">{{ . }}</p>
+            {{- end }}
+        {{- else }}
+            <h1 class="azy-banner__title">{{ $title }}</h1>
+            {{- with .Params.description }}
+                <p class="azy-banner__subtitle">{{ . }}</p>
+            {{- end }}
+        {{- end }}
+    </div>
+
+    {{- if $isHome }}
+        <a class="azy-banner__scroll" href="#azy-start" aria-label="向下滚动">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16.5 6 10.5l1.4-1.4L12 13.7l4.6-4.6L18 10.5z"/></svg>
+        </a>
+    {{- end }}
+
+    <svg class="azy-banner__wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 30c120 18 240 27 360 18s240-27 360-27 240 18 360 27 240-9 360-18v30H0z"/>
+    </svg>
+</header>

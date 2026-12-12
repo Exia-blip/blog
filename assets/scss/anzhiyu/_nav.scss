@@ -1,0 +1,166 @@
+/* ---------------------------------------------------------------------------
+ * 顶部导航
+ *
+ * 参考站两种态：压在 banner 上时全透明 + 白字 + 文字阴影；滚过 banner 后
+ * 加 .nav-fixed，变成 fixed + 卡片底色 + 1px outline，字色回到正文色。
+ * 这里用 data-scrolled 属性驱动，脚本只加一个属性，不做 class 拼接。
+ * ------------------------------------------------------------------------- */
+
+.azy-nav {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 91;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: var(--azy-nav-h);
+    padding: 0 1.5rem;
+    transition: background-color 0.3s, box-shadow 0.3s, transform 0.3s;
+
+    &__brand {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #fff;
+        font-size: 1.35rem;
+        font-weight: 600;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        transition: color 0.3s;
+
+        img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    }
+
+    &__menus {
+        display: flex;
+        gap: 1.75rem;
+
+        a {
+            position: relative;
+            color: #fff;
+            font-size: 0.95rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            transition: color 0.3s;
+
+            &::after {
+                content: "";
+                position: absolute;
+                left: 50%;
+                bottom: -6px;
+                width: 0;
+                height: 2px;
+                border-radius: 1px;
+                background: currentColor;
+                transform: translateX(-50%);
+                transition: width 0.3s var(--azy-ease);
+            }
+
+            &:hover::after,
+            &.is-active::after {
+                width: 100%;
+            }
+        }
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    &__btn {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(4px);
+        transition: background-color 0.3s, color 0.3s, transform 0.3s;
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.28);
+            transform: translateY(-2px);
+        }
+
+        svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+    }
+
+    &__toggle {
+        display: none;
+    }
+}
+
+/* 滚动之后的固定态 */
+[data-scrolled="true"] .azy-nav {
+    position: fixed;
+    background: var(--azy-card-bg);
+    outline: 1px solid var(--azy-card-border);
+    box-shadow: var(--azy-shadow-border);
+
+    .azy-nav__brand,
+    .azy-nav__menus a {
+        color: var(--azy-fontcolor);
+        text-shadow: none;
+    }
+
+    .azy-nav__btn {
+        color: var(--azy-fontcolor);
+        background: var(--azy-secondbg);
+    }
+}
+
+@media (max-width: 768px) {
+    .azy-nav {
+        padding: 0 1rem;
+
+        &__menus {
+            position: fixed;
+            top: var(--azy-nav-h);
+            left: 0;
+            flex-direction: column;
+            gap: 0;
+            width: 100%;
+            padding: 0.5rem 0;
+            background: var(--azy-card-bg);
+            box-shadow: var(--azy-shadow-border);
+            /* 只靠 translateY 收不干净：父级是 absolute 定位的 nav，
+               fixed 子元素偏出去一截会被 banner 的裁切断面。用 visibility 兜死。 */
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(-8px);
+            transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+
+            a {
+                padding: 0.75rem 1.5rem;
+                color: var(--azy-fontcolor);
+                text-shadow: none;
+
+                &::after {
+                    display: none;
+                }
+            }
+
+            &.is-open {
+                visibility: visible;
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        &__toggle {
+            display: grid;
+        }
+    }
+}

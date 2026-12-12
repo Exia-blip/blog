@@ -6,6 +6,54 @@
 
 ---
 
+## 2026-12-13 — 换成安知鱼外观：项目层重写视觉，主题一行未改
+
+**提交**：`<pending>` · **类型**：主题/视觉 · **影响面**：全站 188 页的 DOM 与 CSS 全换，URL / sitemap / RSS / OG 不变
+
+**起因**：想把 Hexo 的安知鱼主题（`exia-blog-hexo`，v1.7.1）用到这个 Hugo 站上。
+
+**结论：装不上，只能重写。** 两边不是「换个主题目录」的关系：
+
+| 层面 | 安知鱼 v1.7.1 | 本站 |
+|---|---|---|
+| 模板 | Pug 121 + Stylus 72 + JS 57（320 文件 / 2.0 MB） | Go template + SCSS |
+| 运行时 | `hexo.extend.helper.register` 注册 13 个 helper + 2 个 filter；模板内 `theme.*` 842 处、`url_for` 255 处、`_p()` 片段缓存 213 处 | Hugo 编译期，无 Node 运行时 |
+| 数据 | 靠 `hexo-generator-searchdb` / `hexo-abbrlink` / `hexo-bilibili-bangumi` 注入 | Hugo 原生 |
+| 许可 | GPL-3.0 | — |
+
+搜过：无官方或成熟社区的 Hugo 移植版。所以按参考站线上 `index.css` 的 `:root` 与 `[data-theme="dark"]` 逐键抓令牌，重写一套视觉层。
+
+**做法：全部落在项目层，`themes/hugo-theme-stack/` 一个字节没动。**
+
+| 新增 | 作用 |
+|---|---|
+| `assets/scss/style.scss` | 项目级同名覆盖主题入口，`head/style.html` 一行不用改 |
+| `assets/scss/anzhiyu/_tokens.scss` | 双套令牌（亮 `#425aef`/`#f7f9fe`，暗 `#f2b94b`/`#18171d`），暗色走既有的 `[data-scheme="dark"]` |
+| `assets/scss/anzhiyu/_{base,nav,banner,layout,card,aside,article,highlight,footer}.scss` | 布局与组件 |
+| `layouts/baseof.html`（改） | 换成 `#body-wrap` + banner + main + footer 结构，保留 `head/head.html`（SEO 全套）与 `footer/include.html`（cookie 条、图片懒加载、代码复制） |
+| `layouts/{home,list,single,archives,404}.html`、`layouts/page/search.html` | 五个页面类型重写 |
+| `layouts/_partials/azy/*` | nav / banner / post-card / aside / footer / pagination / script |
+| `static/img/banner.webp` | 142 KB，从 hexo 站取来 |
+
+**关键数值均取自参考站实测**：`.layout` max-width 1200px / padding 1.25rem 1.5rem、`#aside-content` 300px、`.recent-post-item` height 18em + radius 12px、卡片阴影 `0 8px 16px -4px rgba(44,45,48,.047)`、banner 渐变 `0.55 / 0.15 / 0.42`。
+
+**封面兜底**：42 篇的 `image` 全是空串。先试主色渐变，出来是六张一样的色块；改按目录名匹配 `static/img/<slug>.svg`，命中 33 篇（站里现成的文章配图），余下走几何纹理封面。SVG 是终端截图型信息图，用 `cover` 会把左边半句切掉，改 `contain` + 深底完整显示。
+
+**踩到的坑**：
+
+- **Dart Sass 根本没装**。本地一直吃 `resources/_gen` 里的旧编译产物，`--ignoreCache` 后才暴露 `Dart Sass not found`。CI 已装 1.108.2，本地补了同版本的 `sass.bat`。
+- `hugo --gc` 不删 `public/` 残留，堆了 **10 份** `style.min.*.css`，我前几轮 grep 的是排序第一的旧文件，结论全错。必须 `--cleanDestinationDir`。
+- `lineNumbersInTable = true` 时 chroma 输出 `<table class=lntable>`，默认 `table-layout: auto` 会按最长代码行把表顶到 2700px，整页横滚。改 `fixed` + 固定行号列，滚动交给代码列的 `pre`。
+- 给 Markdown 表格加的 `display: block` 不能连带命中 `.lntable`，否则行号列与代码列上下堆起来。
+- 行内 `code` 的长路径不换行会把段落顶出视口，需 `overflow-wrap: anywhere`；但 `pre` 内必须 `normal`，不然代码被折成几段。
+- `/categories/` 是 taxonomy 总览页，`.Pages` 是分类条目本身，直接喂给文章卡片会渲染成「复现 2026-12-08」这种空卡。得用 `.Data.Terms.Alphabetical`。
+- 移动端菜单只靠 `translateY(-120%)` 收不干净，父级是 absolute 定位的 nav，会漏半截「友链」在视口顶；加 `visibility: hidden` 兜死。
+- 搜索页放 `layouts/` 根目录不生效——被主题的 `layouts/page/search.html` 抢先，必须在同路径覆盖。
+
+**验证**：`--cleanDestinationDir` 重建 161 页 / 188 个 HTML，桌面 1440 与移动 390 两档全站扫描 **188/188 零横向溢出**（改前移动端 18 页溢出）；五个页面类型控制台**零报错**；站内搜索索引 42 篇、搜「Hugo」命中 20 条。
+
+---
+
 ## 2026-12-13 — 管理后台 `/ui/` 同域映射 + admin 包本地化
 
 **提交**：`1189543`（初版挂 `/wl-ui`，白屏） + `7b9938b`（改挂 `/ui`，可用） · **类型**：基础设施 · **影响面**：新增 2 个路由（`/ui/*`、`/waline/admin/*` 静态），评论接口反代逻辑抽成共享内核，sitemap 不变

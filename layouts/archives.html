@@ -1,0 +1,36 @@
+{{ define "banner" }}
+    {{- partial "azy/banner.html" . -}}
+{{ end }}
+
+{{ define "main" }}
+    <main class="azy-main azy-home">
+        <div class="azy-layout">
+            <div class="azy-content">
+                {{- $posts := where site.RegularPages "Section" "post" -}}
+
+                {{- range $posts.GroupByDate "2006" }}
+                    <div class="azy-archive">
+                        <h2 class="azy-archive__year">
+                            {{ .Key }}
+                            <span class="azy-archive__count">{{ len .Pages }}</span>
+                        </h2>
+                        <ul class="azy-archive__list">
+                            {{- range .Pages }}
+                                <li>
+                                    <a href="{{ .RelPermalink }}">
+                                        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01-02" }}</time>
+                                        <span class="azy-archive__title">{{ .Title }}</span>
+                                    </a>
+                                </li>
+                            {{- end }}
+                        </ul>
+                    </div>
+                {{- end }}
+            </div>
+
+            <aside class="azy-aside">
+                {{- partial "azy/aside.html" . -}}
+            </aside>
+        </div>
+    </main>
+{{ end }}

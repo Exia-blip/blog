@@ -1,0 +1,24 @@
+{{- $p := .Paginator -}}
+{{- if gt $p.TotalPages 1 }}
+    <nav class="azy-pagination" aria-label="分页">
+        {{- if $p.HasPrev }}
+            <a href="{{ $p.Prev.URL }}" rel="prev">上一页</a>
+        {{- else }}
+            <span class="is-disabled">上一页</span>
+        {{- end }}
+
+        {{- range $p.Pagers }}
+            {{- if eq . $p }}
+                <span class="is-current" aria-current="page">{{ .PageNumber }}</span>
+            {{- else }}
+                <a href="{{ .URL }}">{{ .PageNumber }}</a>
+            {{- end }}
+        {{- end }}
+
+        {{- if $p.HasNext }}
+            <a href="{{ $p.Next.URL }}" rel="next">下一页</a>
+        {{- else }}
+            <span class="is-disabled">下一页</span>
+        {{- end }}
+    </nav>
+{{- end }}

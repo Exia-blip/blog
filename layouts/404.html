@@ -1,0 +1,34 @@
+{{ define "banner" }}
+    <header class="azy-banner azy-banner--sub" style="background-image:url('/img/banner.webp')">
+        {{- partial "azy/nav.html" . -}}
+        <div class="azy-banner__inner">
+            <h1 class="azy-banner__title">页面不存在</h1>
+            <p class="azy-banner__subtitle">404 · 这里什么都没有</p>
+        </div>
+        <svg class="azy-banner__wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 30c120 18 240 27 360 18s240-27 360-27 240 18 360 27 240-9 360-18v30H0z"/>
+        </svg>
+    </header>
+{{ end }}
+
+{{ define "main" }}
+    <main class="azy-main azy-home">
+        <div class="azy-layout">
+            <div class="azy-content">
+                <div class="azy-article azy-prose" style="text-align:center;padding:3rem 1.5rem">
+                    <p style="font-size:4rem;font-weight:700;margin:0;color:var(--azy-theme);line-height:1">404</p>
+                    <p style="color:var(--azy-secondtext);margin:.75rem 0 1.5rem">链接可能改过，或者这篇文章还没写。</p>
+                    <p style="margin:0">
+                        <a href="{{ "/" | relLangURL }}">回首页</a>
+                        <span style="color:var(--azy-card-border);margin:0 .75rem">|</span>
+                        <a href="{{ "/search/" | relLangURL }}">搜一下</a>
+                    </p>
+                </div>
+            </div>
+
+            <aside class="azy-aside">
+                {{- partial "azy/aside.html" . -}}
+            </aside>
+        </div>
+    </main>
+{{ end }}

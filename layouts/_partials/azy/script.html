@@ -1,0 +1,104 @@
+{{- /*
+    交互脚本
+    只做三件事：滚动切导航态、深浅色切换、移动端菜单。
+    主题键沿用 Stack 的 StackColorScheme，两个主题来回切不会打架。
+*/ -}}
+<script>
+    (function () {
+        var html = document.documentElement;
+
+        /* 滚动：过 60px 把导航切成固定态 */
+        var applyScroll = function () {
+            html.dataset.scrolled = window.scrollY > 60 ? "true" : "false";
+        };
+        window.addEventListener("scroll", applyScroll, { passive: true });
+        applyScroll();
+
+        /* 深浅色 */
+        var btn = document.getElementById("azy-theme-toggle");
+        if (btn) {
+            btn.addEventListener("click", function () {
+                var next = html.dataset.scheme === "dark" ? "light" : "dark";
+                html.dataset.scheme = next;
+                try { localStorage.setItem("StackColorScheme", next); } catch (e) {}
+            });
+        }
+
+        /* 移动端菜单 */
+        var toggle = document.getElementById("azy-menu-toggle");
+        var menus = document.getElementById("azy-menus");
+        if (toggle && menus) {
+            toggle.addEventListener("click", function () {
+                var open = menus.classList.toggle("is-open");
+                toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+            menus.addEventListener("click", function (e) {
+                if (e.target.tagName === "A") {
+                    menus.classList.remove("is-open");
+                    toggle.setAttribute("aria-expanded", "false");
+                }
+            });
+        }
+
+        /* 站内搜索：拉 /search/index.json，做包含匹配。
+           40 多篇的量，不值得为此拉一个 Fuse.js。 */
+        var input = document.getElementById("azy-search-input");
+        if (input) {
+            var box = document.getElementById("azy-search-results");
+            var hint = document.getElementById("azy-search-hint");
+            var totalEl = document.getElementById("azy-search-total");
+            var all = [];
+
+            fetch("/search/index.json")
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    all = d || [];
+                    if (totalEl) totalEl.textContent = all.length;
+                })
+                .catch(function () {
+                    if (hint) hint.textContent = "索引加载失败，稍后重试。";
+                });
+
+            var esc = function (s) {
+                return String(s).replace(/[&<>"]/g, function (c) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+                });
+            };
+
+            var run = function () {
+                var kw = input.value.trim().toLowerCase();
+                if (!kw) {
+                    box.innerHTML = "";
+                    if (hint) hint.style.display = "";
+                    return;
+                }
+                if (hint) hint.style.display = "none";
+
+                var hits = all.filter(function (p) {
+                    return (p.title || "").toLowerCase().indexOf(kw) >= 0 ||
+                           (p.content || "").toLowerCase().indexOf(kw) >= 0;
+                }).slice(0, 20);
+
+                if (!hits.length) {
+                    box.innerHTML = '<p class="azy-search__empty">没有匹配的文章。</p>';
+                    return;
+                }
+
+                box.innerHTML = hits.map(function (p) {
+                    var c = p.content || "";
+                    var i = c.toLowerCase().indexOf(kw);
+                    var snip = i >= 0 ? c.slice(Math.max(0, i - 40), i + 130) : c.slice(0, 130);
+                    return '<a class="azy-search__item" href="' + p.permalink + '">' +
+                           '<div class="azy-search__item-title">' + esc(p.title) + "</div>" +
+                           '<div class="azy-search__item-snip">' + esc(snip.replace(/\s+/g, " ")) + "</div></a>";
+                }).join("");
+            };
+
+            var timer;
+            input.addEventListener("input", function () {
+                clearTimeout(timer);
+                timer = setTimeout(run, 160);
+            });
+        }
+    })();
+</script>
