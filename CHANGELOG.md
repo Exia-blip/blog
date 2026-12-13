@@ -6,6 +6,32 @@
 
 ---
 
+## 2026-12-14 — 自定义域名下评论区 `Failed to fetch`（跨源 CORS）
+
+**提交**：见下一条提交 · **类型**：评论 / 线上故障 · **影响面**：从 `exia.pvf.cc` 访问的全部文章页
+
+**现象**：截图里输入框、登录、排序都在，列表区只有一个「刷新」按钮，并弹「exia.pvf.cc 显示 Failed to fetch」。预期是空列表文案「来发评论吧~」。
+
+**根因**：`waline.serverURL` 写死 `https://blog-err.pages.dev/wl-v2`，而老板实际访问 `exia.pvf.cc` —— 跨源。CDP 抓包对照：
+
+| 来源 | 请求 | 结果 |
+|---|---|---|
+| `exia.pvf.cc` | `OPTIONS /wl-v2/article` | `204`，但无 `Access-Control-Allow-Origin` |
+| `exia.pvf.cc` | `GET/POST` ×3 | `undefined`，body 空，浏览器拦截 |
+| `blog-err.pages.dev` | 同样 3 个请求 | 全 `200`，正常返回 JSON |
+
+`functions/_lib/waline-proxy.js` 主动删 `access-control-*` 响应头，Functions 不带 CORS；预检即便回 204，后续请求照样被拦。Waline 捕获 `TypeError: Failed to fetch` 后 `alert()`，列表退化成「刷新」。**接口本身没坏**：同源直打 `exia.pvf.cc/wl-v2/comment` 返回 200。
+
+**修法**：`serverURL` 改为跟随当前域名的同源路径。
+1. `config/_default/params.yml`：`serverURL: "/wl-v2"`。
+2. `layouts/partials/post/comment.html`：相对路径用 `location.origin` 补成绝对地址再交给 Waline（其归一化只认带协议的）；填绝对 URL 时原样使用，保留切外部后端的口子。
+
+两个域名绑同一 CF Pages 项目，`/wl-v2` Functions 在两者下都可用，同源后 CORS 不再参与。此前「线上同域正常、只有本地是假象」的判断只对 `blog-err.pages.dev` 成立，对自定义域名不成立，已一并纠正。
+
+**验证**：本地 42/42 页 0 异常，每页 3 个 `/wl-v2` 同源请求成功，评论区显示「来发评论吧~」。线上复扫结果见本次提交说明。
+
+---
+
 ## 2026-12-14 — 本地预览评论区只剩「刷新」按钮
 
 **提交**：`d750482`（远端 `72190c9`） · **类型**：评论 / 开发工具 · **影响面**：只改本地预览；线上评论区行为不变

@@ -383,10 +383,18 @@ valine:
 # https://waline.js.org/
 waline:
   enable: true
-  # 必须绝对地址：Waline 的归一化函数只认带协议的 URL，写相对值会被拼成 https://<相对值>。
+  # 同源相对路径，由 layouts/partials/post/comment.html 用 location.origin 补成绝对地址
+  # （Waline 的归一化只认带协议的 URL，直接写相对值会被它自己拼成 https://<相对值>）。
+  #
+  # 这里绝不写死 https://blog-err.pages.dev/wl-v2：本站同时绑了 exia.pvf.cc，
+  # 从自定义域名访问时那就是跨源。CF Pages Functions 的响应不带
+  # Access-Control-Allow-Origin，预检 OPTIONS 虽然回 204，后续 GET/POST 仍被浏览器
+  # 全部拦掉 —— 评论区只剩「刷新」按钮，并弹「<域名> 显示 Failed to fetch」。
+  # 改成同源后两个域名共用同一套 Functions，跨源问题从根上消失。
+  #
   # 走 /wl-v2/ 而不是 /wl-api/：站内客户端是 v2.15.8，要的是「不包 errno」的 raw 响应，
   # 只有后端的根挂载（deprecated 兼容路径）才这么吐；/wl-api 是 v3 形状，留给管理后台。
-  serverURL: "https://blog-err.pages.dev/wl-v2"
+  serverURL: "/wl-v2"
   # lang: zh-CN # deprecated, use html.lang instead
   locale: {} # https://waline.js.org/guide/features/i18n.html#%E8%87%AA%E5%AE%9A%E4%B9%89%E8%AF%AD%E8%A8%80
   emoji:                       # 本地表情，unpkg 国内不可靠

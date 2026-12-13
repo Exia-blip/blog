@@ -1,5 +1,7 @@
-{{- /* 站点层覆盖（基准 v0.16.1）：仅一处 —— 本地预览时 serverURL 改走同源 /wl-v2，
-   否则从 localhost 跨域打线上会被 CORS 拦掉，评论区只剩「刷新」按钮。 */ -}}
+{{- /* 站点层覆盖（基准 v0.16.1）：仅一处 —— serverURL 恒走当前域名的同源 /wl-v2。
+   配置里写相对路径，这里补 location.origin，因为 Waline 的 URL 归一化只认绝对地址。
+   写死 pages.dev 域名会从 exia.pvf.cc 跨源；Functions 响应不带 CORS 头，预检过后
+   请求全被浏览器拦掉，评论区只剩「刷新」并弹 Failed to fetch。 */ -}}
 {{- $site := .Site -}}
 {{- $params := .Site.Params -}}
 {{- $js := hugo.Data.vendor.js -}}
@@ -102,11 +104,15 @@
         
         window.walineInstance = walineInit({
           el: '.waline-comment',
-          // 本地预览走同源 /wl-v2（由 dev-server.mjs 反代）；线上仍用配置的绝对地址。
-          // Waline 的归一化只认带协议的地址，所以本地也必须拼 location.origin。
-          serverURL: ['127.0.0.1', 'localhost'].includes(location.hostname)
-            ? location.origin + '/wl-v2'
-            : '{{ $params.waline.serverURL }}',
+          // 恒走同源：线上自定义域名 / pages.dev / 本地预览共用同一套 /wl-v2 Functions，
+          // 不产生跨源请求，也就绕开了 Functions 响应缺少 CORS 头的问题。
+          // 配置里是相对路径时必须在这里补成绝对地址（Waline 归一化只认带协议的）。
+          serverURL: (() => {
+            const configured = '{{ $params.waline.serverURL }}';
+            return /^https?:\/\//i.test(configured)
+              ? configured
+              : location.origin + (configured.startsWith('/') ? '' : '/') + configured;
+          })(),
           lang: document.documentElement.lang || 'en',
           locale: JSON.parse({{ $params.waline.locale | jsonify }}),
           emoji: JSON.parse({{ $params.waline.emoji | jsonify}}),

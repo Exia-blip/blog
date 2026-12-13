@@ -129,9 +129,11 @@ SRI 全部保留且**逐条核对过**：`openssl dgst -sha384 -binary | openssl
 
 表情包本地化：`static/waline/emojis/{weibo,tieba}`（92 + 57 个文件），`params.yml` 里写站内路径。
 
-**`/wl-api` / `/wl-v2` 只服务同域**：`functions/_lib/waline-proxy.js` 会主动删掉 `access-control-*` 响应头。所以本地用普通静态服务器（`python -m http.server`、`hugo server`）预览时，客户端从 `localhost` 跨域打线上接口必报 `Failed to fetch`，评论区只剩一个「刷新」按钮——**截图里那个状态就是这么来的**，线上同域正常。
+**`/wl-api` / `/wl-v2` 只服务同源**：`functions/_lib/waline-proxy.js` 会主动删掉 `access-control-*` 响应头。所以只要页面域名与 `serverURL` 的域名不一致，跨域请求必报 `Failed to fetch`，评论区只剩一个「刷新」按钮。两个来源都踩过：本地普通静态服务器（`python -m http.server`、`hugo server`）从 `localhost` 打线上接口；以及从自定义域名 `exia.pvf.cc` 打写死的 `blog-err.pages.dev`。**后者是线上故障**，不是本地假象 —— 预检 `OPTIONS` 虽然回 204，后续 GET/POST 仍全部被浏览器拦掉。
 
-本地要看真评论区，用仓库自带的 `dev-server.mjs`：它一边吐 `public/`，一边把 `/wl-v2/*`、`/wl-api/*`、`/ui/*` 原样反代到线上（同源，无 CORS），配合 `layouts/partials/post/comment.html` 里「localhost 时 serverURL 改成本地同源」的分支，本地就能正常显示「来发评论吧~」。本地实测 36 请求全同源、0 失败、0 控制台报错。
+修法是让 `serverURL` 恒走当前域名：`config/_default/params.yml` 写相对路径 `/wl-v2`，`layouts/partials/post/comment.html` 用 `location.origin` 补成绝对地址（Waline 归一化只认带协议的）。这样 `exia.pvf.cc`、`blog-err.pages.dev`、本地预览三种入口全部同源，共用同一套 Functions。若要改回外部后端，在 `params.yml` 填绝对 URL 即可，模板会原样使用。
+
+本地要看真评论区，用仓库自带的 `dev-server.mjs`：它一边吐 `public/`，一边把 `/wl-v2/*`、`/wl-api/*`、`/ui/*` 原样反代到线上。本地实测 42/42 页 0 异常、0 控制台报错，评论区显示「来发评论吧~」。
 
 ```bash
 node dev-server.mjs                                   # http://127.0.0.1:8899/
