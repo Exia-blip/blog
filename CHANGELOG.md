@@ -69,6 +69,16 @@
 
 `static/_headers` 还是 Stack 时期的 `/scss/*`、`/ts/*`、`/mermaid/*`、`/photoswipe/*`，换主题后全部匹配 0 个文件。按「文件名带不带内容哈希」重写：`/css/main.min.*`、`/css/loader.min.*`、`/fonts/*` 给 `immutable`；`/css/site.css`、`/js/*` 给 600 s（名字固定，升级后 URL 不变）；`/vendor/*`、`/katex/*`、`/waline/*` 给 30 天；`/img/*`、`/images/*`、`/avatar/*` 给 7 天。
 
+**这条改了三轮，前两轮都是线上实测才发现不对**：
+
+| 轮次 | 提交 | 发现的问题 |
+|---|---|---|
+| 1 | `e465b8b`（远端 `27cbcd4`） | 按 `/css/main.min.*` 这种**文件名通配**写，线上拿到 `max-age=0, must-revalidate` —— CF Pages 的 `_headers` 只认 `/dir/*` 目录通配，文件名通配匹配 0 个文件 |
+| 2 | `2b8a12d`（远端 `eca901c`） | 改成 `/css/*` 整目录 immutable + 后面 `/css/site.css` 压回 600 s。线上响应头是 `public, max-age=31536000, immutable, public, max-age=600` —— **CF 把两条规则的值拼接，不是覆盖**，浏览器只认第一段 |
+| 3 | `737df82`（远端 `c7540d6`） | 把 `site.css` 从 `static/` 挪到 `assets/`，改成 Hugo Pipes `minify + fingerprint`，产物 `site.min.<96hex>.css`。至此 `/css/` 下全部是「内容变则 URL 变」的指纹文件，只留一条 `/css/*` immutable 就够 |
+
+另外这一轮还暴露了推送脚本的缺口：`git diff --name-status` 里重命名是 `R100 old new`，`push-api.mjs` 当时只写新路径、不写旧路径的 `sha:null`，远端就留了个幽灵文件（线上 `/css/site.css` 仍 200）。脚本已修（`R` 现在同时产出 `D` + `A`），幽灵靠下一提交的真实删除清掉。
+
 ---
 
 ## 2026-12-13 — 回退安知鱼外观，恢复 Stack 原版
