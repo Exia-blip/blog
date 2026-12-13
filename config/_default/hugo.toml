@@ -14,7 +14,7 @@
 baseURL = "https://blog-err.pages.dev/"
 title = "Exia 的博客"
 
-theme = "hugo-theme-stack"
+theme = "hugo-theme-reimu"
 
 defaultContentLanguage = "zh"
 defaultContentLanguageInSubdir = false

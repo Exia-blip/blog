@@ -1,6 +1,6 @@
 # Exia 的博客
 
-Hugo + Stack v4 静态博客，托管在 GitHub + Cloudflare Pages。
+Hugo + [reimu](https://github.com/D-Sketon/hugo-theme-reimu) 静态博客，托管在 GitHub + Cloudflare Pages。
 
 | | |
 | --- | --- |
@@ -10,6 +10,138 @@ Hugo + Stack v4 静态博客，托管在 GitHub + Cloudflare Pages。
 | Cloudflare 账号 | huaxia2012@gmail.com · `df3b6232a4668484576cb81486c74660` |
 
 > 子域是 `blog-err.pages.dev` —— `blog.pages.dev` 已被别人占用，CF 自动加了后缀。
+
+## 主题
+
+| | |
+| --- | --- |
+| 主题 | [hugo-theme-reimu v0.16.1](https://github.com/D-Sketon/hugo-theme-reimu)（MIT），来源提交 `3be8426` |
+| 位置 | `themes/hugo-theme-reimu/`，**普通目录 vendored 进仓库**，不是 submodule |
+| 要求 | Hugo **extended** ≥ 0.158.0（本地 0.171.2 满足，短代码/TS/SCSS 全走内置管道） |
+| 切换点 | `config/_default/hugo.toml` 的 `theme = "hugo-theme-reimu"` 一行 |
+
+**为什么 vendored 而不是 submodule**：Cloudflare Pages 构建时不能保证拿到 submodule 权限，vendored 目录最省事。代价是升级要手动：
+
+```bash
+# 升级：整目录替换后，必须重新核对下面「站点层覆盖清单」里每个文件的 diff
+mv themes/hugo-theme-reimu themes/_reimu-old
+tar xzf <新版本 tarball> -C themes && mv themes/D-Sketon-hugo-theme-reimu-* themes/hugo-theme-reimu
+rm -rf themes/hugo-theme-reimu/{images,_example,.github,static/resources}
+```
+
+> **`static/resources/` 一定要删**：主题自带 13 MB 第三方库（twikoo / live2d / aplayer / photoswipe 旧壳…），本站一条都没引用，留着就是纯打包体积（实测 `public/` 从 23 MB 降到 9.7 MB）。
+
+旧主题 `themes/hugo-theme-stack/`（submodule，v4.0.4）仍在仓库里，仅作回退依据；把 `theme` 改回 `hugo-theme-stack` 并取回已被删的 Stack 期覆盖文件即可切回去（`git log` 里都能捞）。
+
+## 站点层覆盖清单（改主题前后必看）
+
+Hugo 的覆盖是**文件级**的：项目层 `layouts/`、`assets/` 同名文件顶掉主题同名文件；`static/`、`data/`、`i18n/`、`config/_default/` 是合并语义。下表是当前所有覆盖，每一条都只差一两行，升级后逐个 diff 即可：
+
+| 文件 | 做了什么 |
+| --- | --- |
+| `layouts/partials/head.html` | 只改一处：iconfont `preload` 从 `//at.alicdn.com/...` 改成本站 `/fonts/iconfont.woff2` |
+| `layouts/partials/article.html` | 整份复制自主题，正文后插入 `partial "pitfalls.html"`（渲染 front matter 的 `pitfalls`） |
+| `layouts/partials/post.html` | 列表卡片的「更新时间」只在 `Lastmod ≠ Date` 时输出，避免两行一模一样的日期 |
+| `layouts/partials/post/date.html` | 同上，文章页那一处 |
+| `layouts/partials/pitfalls.html` | 站内自建：`<div class="article-pitfalls">` 列表，标题走 `i18n "pitfalls"` |
+| `layouts/post/list.html` | 新增：`/post/` 这个 section 的列表页，复用主题 `partials/list.html` 的按月分组 + 分页 |
+| `layouts/page/search.html` | 新增：本地索引搜索页（见下「搜索」） |
+| `assets/css/iconfont.scss` | 整份复制，只改 `$icon-url` 指向本站字体 |
+| `static/css/site.css` | 站内补丁集合：字体 `@font-face`、`.article-pitfalls`、搜索页样式、表格横滚、移动端断点 |
+| `static/fonts/iconfont.woff2` | 与主题 `icon_font: 4552607_ex15nbittbh` 同一个文件，10 KB |
+| `data/vendor.yml` | 主题全部第三方依赖的地址表，本站把用到的 9 条改成 `local|`（见下） |
+| `data/covers.yml` | 36 张站内封面池，替掉主题默认的单张外链封面 |
+| `i18n/zh-CN.yml` | 只补 `posts` / `labs` / `pitfalls` 三个键 |
+| `content/archives/_index.md` | `type: archives`，让主题 `layouts/archives/section.html` 接管 `/archives/` |
+| `content/page/_index.md` | `build: {render: never, list: never}`，阻止 `/page/` 变成空 section |
+
+## 第三方依赖全部本地化
+
+主题默认从 `npm.webcache.cn` / `cdn.jsdelivr.net` 拉 20+ 个库。实测 `npm.webcache.cn` 对下列资源**全部 403**（0.04–0.28 s 返回），所以用到的 9 条一律落到 `static/`，`data/vendor.yml` 里改前缀 `local|`（`local: /`）：
+
+| 依赖 | 本地路径 | 备注 |
+| --- | --- | --- |
+| lazysizes 5.3.2 | `/vendor/lazysizes.min.js` | 图片懒加载，卡片和头像都靠它 |
+| clipboard 2.0.11 | `/vendor/clipboard.min.js` | 代码块复制 |
+| pace-js 1.2.4 | `/vendor/pace.min.js` | 顶部加载进度 |
+| mouse-firework 0.2.0 | `/vendor/mouse-firework.umd.js` | 点击烟花 |
+| @reimujs/aos 0.1.3 | `/vendor/aos.css` | **只有 CSS 是外链**，`aos.js` 由主题自己的 `assets/js/aos.ts` 编译产出 |
+| photoswipe 5.4.4 | `/vendor/photoswipe.css`、`/vendor/photoswipe.esm.min.js`、`/vendor/photoswipe-lightbox.esm.min.js` | 图片灯箱；ESM 走 `import`，因为 `vendorLocalCheck` 认 `local|` |
+| katex 0.16.47 | `/katex/katex.min.css` + 本地 `fonts/`（20 个 woff2） | CSS 无条件 `preload`；`math.katex.enable = false`，没有文章用公式 |
+| busuanzi 2.3.0 | 已停用 | 见「访问统计」 |
+
+SRI 全部保留且**逐条核对过**：`openssl dgst -sha384 -binary | openssl base64 -A` 的结果与 `data/vendor.yml` 里 `integrity` 逐字节一致（同源资源带 SRI 也有效，等于防止误改）。
+
+实测结果：文章页、列表页、归档、搜索、404 的**跨域请求数为 0**；只有评论页（文章 / 关于 / 友链）会往 `https://blog-err.pages.dev/wl-api/*` 发请求，那是同域。
+
+## 搜索
+
+主题只内置 Algolia（要账号 + 上传索引），本站改成**构建期本地索引 + 零依赖前端过滤**：
+
+- `layouts/page/search.html` 在构建时把 `site.RegularPages` 压成 JSON 塞进页面（`{{ $idx | jsonify | safeJS }}`）
+- 前端 `document.createElement` + `textContent` 渲染，不用 `innerHTML`，标题/摘要里的尖括号不会变成标签
+- 支持 `/search/?q=xxx` 直达
+
+查询里踩过的三处，改这个文件前先读：
+
+1. **`$idx` 必须在 `define "main"` 内部构造**。`define` 和文件顶层不共享变量作用域，放外面就是 `undefined variable "$idx"`。
+2. **`jsonify` 会被模板上下文再包一层引号**，`JSON.parse` 拿到的是字符串而不是数组。加 `| safeJS`，前端再加 `Array.isArray` 兜底二次 parse。
+3. **摘要字段要 `htmlUnescape`**，否则摘要里出现 `&#xA;` 这类实体。
+4. 搜索页 front matter 的 `outputs` **只能写 `html`**：主题没有 `list.algolia.json` 模板，留着 `json` 就是 `found no layout file for "json"`。
+
+## 评论（Waline）
+
+数据面是同域反代 `/wl-api/*` → 自建 Waline 服务，前端是本地 ESM 客户端。
+
+**reimu 下的两个关键点**：
+
+1. **`serverURL` 必须写绝对地址**。Waline 内部有个归一化函数（压缩后叫 `z`）——
+   `z = e => E(e) ? e : 'https://' + e`，只认带协议的绝对 URL。写 `/wl-api` 会被拼成
+   `https:///wl-api`，浏览器解析成 `https://wl-api/comment`，直接 `ERR_NAME_NOT_RESOLVED`。
+   所以 `params.yml` 写 `https://blog-err.pages.dev/wl-api`，由 `functions/wl-api/` 反代到后端。
+   换域名时**必须同步改这一行**。
+2. **客户端必须是 ESM**。主题是 `await import(url)` 后取 `module.init`，UMD 版拿不到。
+   `static/waline/waline.esm.js` 就是把 UMD 包一层：`export const init = Waline.init.bind(Waline)`。
+
+表情包本地化：`static/waline/emojis/{weibo,tieba}`（92 + 57 个文件），`params.yml` 里写站内路径。
+
+**`/wl-api` 只服务同域**：`functions/_lib/waline-proxy.js` 会主动删掉 `access-control-*` 响应头。所以用 `http://127.0.0.1:8899` 预览时评论必报 `Failed to fetch`（跨域被拦），**这是本地预览的假象**，线上同域正常。验证评论要直接打线上。
+
+## 访问统计
+
+- **busuanzi 已关**（`footer.busuanzi: false`）。它的脚本自己往 `//busuanzi.ibruce.info` 发 JSONP，实测在本机不可达（`CONNECT tunnel failed, 502`），留着就是每页挂一个外部单点、还拖慢首屏。
+- 阅读量改走 **Waline `/article` 接口**（`waline.pageview: true`）。`GET /wl-api/article?path=/p/xxx/&type=time` 实测 `200 {"errno":0,"data":[{"time":0}]}`，计数在自建库里，不依赖第三方。
+
+## 构建 & 部署
+
+```bash
+# dart-sass 必须在 PATH 里（Hugo extended 自己不带 sass，主题 SCSS 靠它）
+export PATH="/c/Users/Exia/tools/hugo:/c/Users/Exia/tools/sassemb/node_modules/sass-embedded-win32-x64/dart-sass:$PATH"
+
+# 构建：改过样式/模板一定要 --cleanDestinationDir
+# hugo --gc 只清缓存，不清 public/，旧的 main.min.<hash>.css 会残留
+hugo --gc --cleanDestinationDir
+
+# 本地预览
+hugo server --buildDrafts --disableFastRender
+```
+
+部署走 Cloudflare Pages Git 集成，push 到 `main` 自动构建。**必须让内容提交先落地、skip 提交后落地**，否则 `[CF-Pages-Skip]` 提交会顺带把内容一起带进去（详见 `CHANGELOG.md` 里 `HEAD 带 skip, 整次 push 被吞` 那条）。
+
+## 本次迁移踩到的坑（reimu 专项）
+
+1. **`/page/` 会变成空 section**：`content/page/` 有子页却没有 `_index.md`，Hugo 就报 `found no layout file for "html" for kind "section"`。加 `_index.md` + `build: render: never` 解决。
+2. **`/archives/` 要 `type: archives`**：主题只有 `layouts/archives/section.html`，没有 `_default/list.html`，不指定 `type` 就渲染不出来；顺带删掉旧的 `content/page/archives/`。
+3. **主页分页路径就是 `/page/N/`**（`pagerSize = 6`），别再新建 `content/page/index.md`，会撞车。
+4. **移动端卡片 meta 被截成「2026-...」**：主题 `.post-title` / `.post-meta span` 强制 `nowrap + ellipsis`。`static/css/site.css` 在 767px 断点放开三行标题与 meta 换行。
+5. **长 URL / 长代码撑破容器**：`.article-content { overflow-wrap: anywhere }`，但 `pre` 内改回 `normal`，代码块自己横向滚动；表格在窄屏 `display: block; overflow-x: auto`。
+6. **上游域名教训仍然有效**：`github.com:443` 不通、`api.github.com` 通，所以推送走 Git Data API（`push-api.mjs`）。
+
+---
+
+# 附录 · Stack 版记录（2026-12 之前，仅存档）
+
+> 下面这一整段写于 Stack v4.0.4 时期，主题已经换成 reimu，**命令、路径、模板名都不再适用**，当历史笔记读：里面的 CDN 污染排查、`/wl-api` 反代原理、Waline 部署、Cloudflare Pages 构建设置、内容结构与 front matter 约定等与主题无关的部分仍然有效。
 
 ## 环境
 

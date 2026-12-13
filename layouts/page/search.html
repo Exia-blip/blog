@@ -1,0 +1,128 @@
+{{- /*
+  /search/ 页面模板（layout: search → layouts/page/search.html）
+
+  reimu 自带搜索走 Algolia（要账号 + 上传索引），本站没有。这里在构建期把
+  42 篇文章的标题/日期/摘要/标签/分类塞进页面，浏览器里做本地过滤：
+  一次请求、无第三方库、断网也能用。
+
+  过滤逻辑刻意不用 innerHTML 拼字符串，全部走 createElement + textContent，
+  搜索结果里的标题来自文章内容，不当地拼 HTML 会留 XSS 口子。
+*/ -}}
+
+{{- define "main" -}}
+{{- /* 索引必须在 define 内部构造：Hugo 的 define 块与文件顶层不共享变量作用域 */ -}}
+{{- $idx := slice -}}
+{{- range site.RegularPages -}}
+  {{- $idx = $idx | append (dict
+      "t" .Title
+      "u" .RelPermalink
+      "d" (.Date.Format "2006-01-02")
+      "s" (.Summary | plainify | htmlUnescape | truncate 160 "")
+      "g" (delimit (.Params.tags | default slice) " ")
+      "c" (delimit (.Params.categories | default slice) " ")
+    ) -}}
+{{- end -}}
+<div class="search-page" data-aos="{{ .Site.Params.animation.options.archive.whole }}">
+  <div class="search-page__box">
+    <input
+      id="search-input"
+      class="search-page__input"
+      type="search"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="搜标题、摘要、标签、分类…"
+      aria-label="站内搜索"
+    />
+    <div class="search-page__hint">共 {{ len site.RegularPages }} 篇，输入关键词即时过滤</div>
+  </div>
+  <div id="search-hits" class="search-page__hits" aria-live="polite"></div>
+</div>
+<script id="search-index" type="application/json">{{ $idx | jsonify | safeJS }}</script>
+<script>
+(function () {
+  var raw = document.getElementById("search-index");
+  if (!raw) return;
+  var data = JSON.parse(raw.textContent);
+  // 兜底：jsonify 一旦被模板上下文再包一层引号，parse 出来就是字符串，
+  // 后面 slice/filter 会整页静默崩掉。这里直接把它变成空数组而不是让脚本挂掉。
+  if (!Array.isArray(data)) {
+    try { data = JSON.parse(data) || []; } catch (e) { data = []; }
+    if (!Array.isArray(data)) data = [];
+  }
+  var input = document.getElementById("search-input");
+  var box = document.getElementById("search-hits");
+  var MAX = 40;
+
+  function render(list, q) {
+    box.textContent = "";
+    if (!list.length) {
+      var empty = document.createElement("p");
+      empty.className = "search-page__empty";
+      empty.textContent = q ? "没有匹配「" + q + "」的文章" : "还没有文章";
+      box.appendChild(empty);
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    list.slice(0, MAX).forEach(function (it) {
+      var a = document.createElement("a");
+      a.className = "search-hit";
+      a.href = it.u;
+
+      var h = document.createElement("span");
+      h.className = "search-hit__title";
+      h.textContent = it.t;
+
+      var m = document.createElement("span");
+      m.className = "search-hit__meta";
+      m.textContent = it.d + (it.c ? " · " + it.c : "");
+
+      var s = document.createElement("span");
+      s.className = "search-hit__summary";
+      s.textContent = it.s;
+
+      a.appendChild(h);
+      a.appendChild(m);
+      a.appendChild(s);
+      frag.appendChild(a);
+    });
+    box.appendChild(frag);
+    if (list.length > MAX) {
+      var more = document.createElement("p");
+      more.className = "search-page__hint";
+      more.textContent = "还有 " + (list.length - MAX) + " 条未显示，写更具体的关键词缩小范围";
+      box.appendChild(more);
+    }
+  }
+
+  function search(q) {
+    var key = q.trim().toLowerCase();
+    if (!key) return render(data, "");
+    var words = key.split(/\s+/);
+    var hits = data.filter(function (it) {
+      var hay = (it.t + " " + it.s + " " + it.g + " " + it.c).toLowerCase();
+      return words.every(function (w) { return hay.indexOf(w) !== -1; });
+    });
+    render(hits, q.trim());
+  }
+
+  var timer = null;
+  input.addEventListener("input", function () {
+    clearTimeout(timer);
+    var v = input.value;
+    timer = setTimeout(function () { search(v); }, 120);
+  });
+
+  // 打开页面就显示全部，别让人对着空框发呆
+  render(data, "");
+
+  // 支持 /search/?q=xxx 直接带词进来
+  var preset = new URLSearchParams(location.search).get("q");
+  if (preset) {
+    input.value = preset;
+    search(preset);
+  } else {
+    input.focus();
+  }
+})();
+</script>
+{{- end -}}

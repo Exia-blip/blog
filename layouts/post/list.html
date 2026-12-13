@@ -1,0 +1,29 @@
+{{- /*
+  /post/ 这个 section 的列表页。reimu 主题只给了 archives/section.html，
+  没有 _default/list.html，所以 section 页会「找不到模板」并渲染空白。
+  这里沿用主题的归档视图（partial/list.html 按月分组），只把数据源换成 section 自己的 Pages。
+
+  样式与 /archives/ 一致 —— 两者都是「按时间列全部文章」，视觉不必再造一套。
+*/ -}}
+{{- define "main" -}}
+  {{- $posts := .Pages.ByDate.Reverse -}}
+  {{- $pageSize := 0 -}}
+  {{- with .Site.Params.paginate.post -}}
+    {{- $pageSize = . -}}
+  {{- end -}}
+  {{- $paginator := "" -}}
+  {{- if gt $pageSize 0 -}}
+    {{- $paginator = .Paginate $posts $pageSize -}}
+  {{- else -}}
+    {{- $paginator = .Paginate $posts -}}
+  {{- end -}}
+  {{- $sortedPages := $paginator.Pages.GroupByDate .Site.Params.yearFormat "desc" -}}
+  <div
+    class="archives-outer-wrap"
+    data-aos="{{ .Site.Params.animation.options.archive.whole }}"
+  >
+    {{- partialCached "archives.html" . -}}
+    {{- partial "list.html" (dict "paginator" $sortedPages "ctx" .) -}}
+  </div>
+  {{- partial "pagination.html" . -}}
+{{- end -}}
