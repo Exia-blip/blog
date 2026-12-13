@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" font-family="system-ui, -apple-system, 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="460" fill="#ffffff"/>
+
+  <text x="450" y="40" text-anchor="middle" font-size="21" font-weight="700" fill="#111827">同一个评论接口，两种请求路径</text>
+  <text x="450" y="65" text-anchor="middle" font-size="13" fill="#6b7280">差别只在 serverURL 用的是写死的域名，还是当前页面的 origin</text>
+
+  <!-- 左：跨源失败 -->
+  <rect x="34" y="90" width="398" height="340" rx="12" fill="#fdf3f2" stroke="#e8b4b0"/>
+  <rect x="34" y="90" width="398" height="44" rx="12" fill="#c0392b"/>
+  <rect x="34" y="122" width="398" height="12" fill="#c0392b"/>
+  <text x="233" y="118" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">跨源 · serverURL 写死 pages.dev</text>
+
+  <rect x="60" y="152" width="346" height="44" rx="7" fill="#ffffff" stroke="#e5c7c4"/>
+  <text x="76" y="172" font-size="12" fill="#6b7280">页面 origin</text>
+  <text x="76" y="189" font-size="14" font-weight="600" fill="#1f2937">https://exia.pvf.cc</text>
+
+  <path d="M233 196 L233 214" stroke="#c0392b" stroke-width="2" marker-end="url(#redArrow)"/>
+
+  <rect x="60" y="218" width="346" height="44" rx="7" fill="#ffffff" stroke="#e5c7c4"/>
+  <text x="76" y="238" font-size="12" fill="#6b7280">请求目标</text>
+  <text x="76" y="255" font-size="14" font-weight="600" fill="#1f2937">https://blog-err.pages.dev/wl-v2/…</text>
+
+  <path d="M233 262 L233 280" stroke="#c0392b" stroke-width="2" marker-end="url(#redArrow)"/>
+
+  <rect x="60" y="284" width="346" height="58" rx="7" fill="#ffffff" stroke="#e5c7c4"/>
+  <text x="76" y="304" font-size="12" fill="#6b7280">预检 OPTIONS</text>
+  <text x="76" y="322" font-size="14" font-weight="600" fill="#c0392b">204，但无 Access-Control-Allow-Origin</text>
+  <text x="76" y="336" font-size="11" fill="#9ca3af">反代层主动删除了所有 access-control-* 头</text>
+
+  <path d="M233 342 L233 358" stroke="#c0392b" stroke-width="2" marker-end="url(#redArrow)"/>
+
+  <rect x="60" y="362" width="346" height="52" rx="7" fill="#c0392b"/>
+  <text x="233" y="383" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">GET/POST 全被浏览器拦截</text>
+  <text x="233" y="402" text-anchor="middle" font-size="12" fill="#ffe8e6">Failed to fetch → 列表只剩「刷新」</text>
+
+  <!-- 右：同源成功 -->
+  <rect x="468" y="90" width="398" height="340" rx="12" fill="#f0f8f3" stroke="#b8dcc6"/>
+  <rect x="468" y="90" width="398" height="44" rx="12" fill="#27805a"/>
+  <rect x="468" y="122" width="398" height="12" fill="#27805a"/>
+  <text x="667" y="118" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">同源 · serverURL 跟当前域名走</text>
+
+  <rect x="494" y="152" width="346" height="44" rx="7" fill="#ffffff" stroke="#cbe6d5"/>
+  <text x="510" y="172" font-size="12" fill="#6b7280">页面 origin</text>
+  <text x="510" y="189" font-size="14" font-weight="600" fill="#1f2937">任意：pages.dev / 自定义域名 / localhost</text>
+
+  <path d="M667 196 L667 214" stroke="#27805a" stroke-width="2" marker-end="url(#greenArrow)"/>
+
+  <rect x="494" y="218" width="346" height="44" rx="7" fill="#ffffff" stroke="#cbe6d5"/>
+  <text x="510" y="238" font-size="12" fill="#6b7280">配置值</text>
+  <text x="510" y="255" font-size="14" font-weight="600" fill="#1f2937">"/wl-v2" → location.origin + 它</text>
+
+  <path d="M667 262 L667 280" stroke="#27805a" stroke-width="2" marker-end="url(#greenArrow)"/>
+
+  <rect x="494" y="284" width="346" height="58" rx="7" fill="#ffffff" stroke="#cbe6d5"/>
+  <text x="510" y="304" font-size="12" fill="#6b7280">请求目标</text>
+  <text x="510" y="322" font-size="14" font-weight="600" fill="#27805a">https://当前域名/wl-v2/…</text>
+  <text x="510" y="336" font-size="11" fill="#9ca3af">同源请求，不需要 CORS，不发预检</text>
+
+  <path d="M667 342 L667 358" stroke="#27805a" stroke-width="2" marker-end="url(#greenArrow)"/>
+
+  <rect x="494" y="362" width="346" height="52" rx="7" fill="#27805a"/>
+  <text x="667" y="383" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">三个请求全部 200</text>
+  <text x="667" y="402" text-anchor="middle" font-size="12" fill="#e3f4ea">42/42 页零异常 →「来发评论吧~」</text>
+
+  <defs>
+    <marker id="redArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#c0392b"/>
+    </marker>
+    <marker id="greenArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#27805a"/>
+    </marker>
+  </defs>
+</svg>
