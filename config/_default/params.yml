@@ -383,7 +383,10 @@ valine:
 # https://waline.js.org/
 waline:
   enable: true
-  serverURL: "https://blog-err.pages.dev/wl-api"  # Waline 内部会把相对值拼成 https://<相对值>，必须绝对地址；域名由 functions/wl-api/ 反代
+  # 必须绝对地址：Waline 的归一化函数只认带协议的 URL，写相对值会被拼成 https://<相对值>。
+  # 走 /wl-v2/ 而不是 /wl-api/：站内客户端是 v2.15.8，要的是「不包 errno」的 raw 响应，
+  # 只有后端的根挂载（deprecated 兼容路径）才这么吐；/wl-api 是 v3 形状，留给管理后台。
+  serverURL: "https://blog-err.pages.dev/wl-v2"
   # lang: zh-CN # deprecated, use html.lang instead
   locale: {} # https://waline.js.org/guide/features/i18n.html#%E8%87%AA%E5%AE%9A%E4%B9%89%E8%AF%AD%E8%A8%80
   emoji:                       # 本地表情，unpkg 国内不可靠
