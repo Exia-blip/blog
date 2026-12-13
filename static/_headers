@@ -4,47 +4,54 @@
     Referrer-Policy: strict-origin-when-cross-origin
     Permissions-Policy: geolocation=(), microphone=(), camera=()
 
-# Hugo Pipes 产物：文件名带 64 位内容哈希，内容一变 URL 就变，可以给 immutable。
-# 原先这里写的是 /assets/*，但本站产物目录是 /scss/ 和 /ts/，public/assets/ 从不
-# 存在（线上 /assets/style.min.css 一直是 404），这条规则匹配了 0 个文件，
-# 指纹产物全部落到兜底 must-revalidate —— 每次访问白付一次 RTT。
-/scss/*
+# ---------------------------------------------------------------------------
+# 规则按「文件名里有没有内容哈希」分档，这是唯一的分界线：
+#   有哈希 → 内容一变 URL 就变 → immutable 安全
+#   无哈希 → 升级后 URL 不变 → 只能给短 max-age，否则老访客卡死在旧版本
+# 换主题（Stack → reimu）时产物目录从 /scss//ts/ 变成 /css//js/，整段重写过：
+# 旧规则一条都没匹配到文件，等于全网白付一次 RTT。
+# ---------------------------------------------------------------------------
+
+# Hugo Pipes 指纹产物：main.min.<64hex>.css / loader.min.<64hex>.css
+/css/main.min.*
     Cache-Control: public, max-age=31536000, immutable
 
-# /ts/ 下只有这三个是 Hugo Pipes 指纹产物；search.js 文件名不带哈希，不在此列，
-# 仍然走兜底 must-revalidate（升级后 URL 不变，不能 immutable）。
-# gallery.js 原先也不带哈希，现在 templates 不再引用它，Hugo Pipes 不再产出，
-# 规则一并删掉——线上已无此路径，留着的规则匹配 0 个文件。
-/ts/main.*
+/css/loader.min.*
     Cache-Control: public, max-age=31536000, immutable
 
-/ts/cookies.*
-    Cache-Control: public, max-age=31536000, immutable
+# 站内补丁样式，文件名固定，改了 URL 也不变 → 不缓存长
+/css/site.css
+    Cache-Control: public, max-age=600
 
-/ts/commentsConsent.*
-    Cache-Control: public, max-age=31536000, immutable
+# 主题用 helpers/ts.html 把 TypeScript 编到固定名（aos.js / main.js /
+# pjax_main.js / insert_highlight.js / tabs.js），全部**不带哈希**。
+# 原来打算给 /ts/* 上 immutable，那是 Stack 的目录；reimu 是 /js/，
+# 而且这些文件名永不变，给 immutable 会让升级后的脚本一年不更新。
+/js/*
+    Cache-Control: public, max-age=600
 
-/img/*
-    Cache-Control: public, max-age=604800
+# 自托管第三方库（SRI 逐条校验，见 data/vendor.yml）：文件名不带内容哈希，
+# 升级后 URL 不变。30 天是「升级延迟」与「回源次数」的折中。
+/vendor/*
+    Cache-Control: public, max-age=2592000
 
-/fonts/*
-    Cache-Control: public, max-age=31536000, immutable
-
-# 自托管第三方库：文件名不带内容哈希，升级后 URL 不变。
-# 不能给 immutable——那会让老访客拿旧文件卡满一年。30 天是升级延迟与缓存收益的折中。
 /katex/*
     Cache-Control: public, max-age=2592000
 
 /waline/*
     Cache-Control: public, max-age=2592000
 
-# mermaid 走的是 assets/ + fingerprint，不是 static/ 直出：
-# 产物名带内容哈希（mermaid.min.<64hex>.js），内容一变 URL 就变，可以 immutable。
-# 3.4 MB 的运行时只在正文出现 mermaid 图时才加载（模板由 hasMermaid 门控）。
-/mermaid/*
+# 字体：woff2 文件名固定（Inter / JetBrains Mono / iconfont），
+# 换字体必然换文件名前缀，所以 immutable 可以吃满。
+/fonts/*
     Cache-Control: public, max-age=31536000, immutable
 
-# PhotoSwipe 5.4.4 三件套（core 54270 + lightbox 14338 + css 7423 B），同样走
-# assets/ + fingerprint。三个文件各自零相对依赖，互不引用，指纹后不会断链。
-/photoswipe/*
-    Cache-Control: public, max-age=31536000, immutable
+# 站内插图 / 头像 / 封面池：内容偶尔替换但 URL 复用，7 天足够。
+/img/*
+    Cache-Control: public, max-age=604800
+
+/images/*
+    Cache-Control: public, max-age=604800
+
+/avatar/*
+    Cache-Control: public, max-age=604800

@@ -91,17 +91,40 @@ SRI 全部保留且**逐条核对过**：`openssl dgst -sha384 -binary | openssl
 
 ## 评论（Waline）
 
-数据面是同域反代 `/wl-api/*` → 自建 Waline 服务，前端是本地 ESM 客户端。
+数据面是两个同域反代（`/wl-v2/*` 给站内客户端，`/wl-api/*` 给管理后台）→ 自建 Waline 服务，
+前端是本地 ESM 客户端。
 
-**reimu 下的两个关键点**：
+**reimu 下的三个关键点**：
 
 1. **`serverURL` 必须写绝对地址**。Waline 内部有个归一化函数（压缩后叫 `z`）——
    `z = e => E(e) ? e : 'https://' + e`，只认带协议的绝对 URL。写 `/wl-api` 会被拼成
    `https:///wl-api`，浏览器解析成 `https://wl-api/comment`，直接 `ERR_NAME_NOT_RESOLVED`。
-   所以 `params.yml` 写 `https://blog-err.pages.dev/wl-api`，由 `functions/wl-api/` 反代到后端。
-   换域名时**必须同步改这一行**。
+   所以 `params.yml` 写绝对地址，换域名时**必须同步改这一行**。
 2. **客户端必须是 ESM**。主题是 `await import(url)` 后取 `module.init`，UMD 版拿不到。
    `static/waline/waline.esm.js` 就是把 UMD 包一层：`export const init = Waline.init.bind(Waline)`。
+3. **要打 `/wl-v2/`，不是 `/wl-api/`** —— 这是踩过一次的坑，两个前缀形状不同：
+
+   | 前缀 | 回源路径 | 响应 | 谁在用 |
+   | --- | --- | --- | --- |
+   | `/wl-api/*` | 上游 `/api/*` | `{"errno":0,"data":…}` | 管理后台 `/ui`（v3 形状） |
+   | `/wl-v2/*` | 上游根挂载 `/*` | **裸 payload，不包 errno** | 站内客户端 v2.15.8 |
+
+   后端 `@waline/worker@0.1.0` 把同一套 handler 挂了两次：
+   `addRoutes("/api", false)` 和 `addRoutes("", true)`；后者 `run(handler, deprecated=true)`
+   里 `raw=true`，`success()` 直接 `json(data)`。
+
+   而 reimu 钉死的客户端是 `@waline/client@2.15.8`：解包函数只判 `errno` 就原样返回
+   body，然后直接读 `body.data / body.count / body.totalPages`；计数是
+   `json()` 后 `Array.isArray(e)?e:[e]` 再逐项 `.toString()` 写进 DOM。
+
+   打 `/wl-api`（v3 形状 `data = {page,totalPages,…,data:[]}`）的后果，线上实测：
+   评论列表一片空白、控制台 `Spread syntax requires ...iterable[Symbol.iterator]`、
+   阅读/评论数显示 `[object Object]`。改成 `/wl-v2` 后三处全好。
+
+   **改这块前先在本地验证**，别靠线上试：`cd comments && npx wrangler dev --local
+   --port 8799 --var JWT_TOKEN:<32+ 位>`，然后对比
+   `curl localhost:8799/api/comment?type=count&url=/x/` 与 `curl localhost:8799/comment?type=count&url=/x/`
+   的返回 —— 前者 `{"errno":0,"data":[0]}`，后者 `0`。
 
 表情包本地化：`static/waline/emojis/{weibo,tieba}`（92 + 57 个文件），`params.yml` 里写站内路径。
 
