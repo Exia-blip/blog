@@ -43,6 +43,7 @@ Hugo 的覆盖是**文件级**的：项目层 `layouts/`、`assets/` 同名文�
 | `layouts/partials/article.html` | 整份复制自主题，正文后插入 `partial "pitfalls.html"`（渲染 front matter 的 `pitfalls`） |
 | `layouts/partials/post.html` | 列表卡片的「更新时间」只在 `Lastmod ≠ Date` 时输出，避免两行一模一样的日期 |
 | `layouts/partials/post/date.html` | 同上，文章页那一处 |
+| `layouts/partials/post/comment.html` | 整份复制自主题，只改一处：`localhost` 下 `serverURL` 走同源 `/wl-v2`，否则本地预览会被 CORS 拦 |
 | `layouts/partials/pitfalls.html` | 站内自建：`<div class="article-pitfalls">` 列表，标题走 `i18n "pitfalls"` |
 | `layouts/post/list.html` | 新增：`/post/` 这个 section 的列表页，复用主题 `partials/list.html` 的按月分组 + 分页 |
 | `layouts/page/search.html` | 新增：本地索引搜索页（见下「搜索」） |
@@ -128,12 +129,20 @@ SRI 全部保留且**逐条核对过**：`openssl dgst -sha384 -binary | openssl
 
 表情包本地化：`static/waline/emojis/{weibo,tieba}`（92 + 57 个文件），`params.yml` 里写站内路径。
 
-**`/wl-api` 只服务同域**：`functions/_lib/waline-proxy.js` 会主动删掉 `access-control-*` 响应头。所以用 `http://127.0.0.1:8899` 预览时评论必报 `Failed to fetch`（跨域被拦），**这是本地预览的假象**，线上同域正常。验证评论要直接打线上。
+**`/wl-api` / `/wl-v2` 只服务同域**：`functions/_lib/waline-proxy.js` 会主动删掉 `access-control-*` 响应头。所以本地用普通静态服务器（`python -m http.server`、`hugo server`）预览时，客户端从 `localhost` 跨域打线上接口必报 `Failed to fetch`，评论区只剩一个「刷新」按钮——**截图里那个状态就是这么来的**，线上同域正常。
+
+本地要看真评论区，用仓库自带的 `dev-server.mjs`：它一边吐 `public/`，一边把 `/wl-v2/*`、`/wl-api/*`、`/ui/*` 原样反代到线上（同源，无 CORS），配合 `layouts/partials/post/comment.html` 里「localhost 时 serverURL 改成本地同源」的分支，本地就能正常显示「来发评论吧~」。本地实测 36 请求全同源、0 失败、0 控制台报错。
+
+```bash
+node dev-server.mjs                                   # http://127.0.0.1:8899/
+# 想用本地 D1、不写线上数据：
+# WALINE_UPSTREAM=http://127.0.0.1:8799 node dev-server.mjs
+```
 
 ## 访问统计
 
 - **busuanzi 已关**（`footer.busuanzi: false`）。它的脚本自己往 `//busuanzi.ibruce.info` 发 JSONP，实测在本机不可达（`CONNECT tunnel failed, 502`），留着就是每页挂一个外部单点、还拖慢首屏。
-- 阅读量改走 **Waline `/article` 接口**（`waline.pageview: true`）。`GET /wl-api/article?path=/p/xxx/&type=time` 实测 `200 {"errno":0,"data":[{"time":0}]}`，计数在自建库里，不依赖第三方。
+- 阅读量改走 **Waline `/article` 接口**（`waline.pageview: true`）。`GET /wl-v2/article?path=/p/xxx/&type=time` 实测 `200 0`（裸数字，v2 客户端要的形状；`/wl-api` 那版包 `errno` 是给管理后台的），计数在自建库里，不依赖第三方。
 
 ## 构建 & 部署
 
@@ -145,7 +154,10 @@ export PATH="/c/Users/Exia/tools/hugo:/c/Users/Exia/tools/sassemb/node_modules/s
 # hugo --gc 只清缓存，不清 public/，旧的 main.min.<hash>.css 会残留
 hugo --gc --cleanDestinationDir
 
-# 本地预览
+# 本地预览（带评论反代，推荐）
+node dev-server.mjs          # http://127.0.0.1:8899/
+
+# 只看页面、不关心评论时也可以用 Hugo 自带的 server
 hugo server --buildDrafts --disableFastRender
 ```
 
