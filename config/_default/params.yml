@@ -233,7 +233,7 @@ font:
 # Local FallBack Font
 local_font:
   article:
-    - "Inter"                 # static/fonts/ 自托管，@font-face 见 static/css/site.css
+    - "Inter"                 # static/fonts/ 自托管，@font-face 见 assets/css/site.css
     - "-apple-system"
     - PingFang SC
     - Microsoft YaHei
@@ -635,7 +635,9 @@ home_categories:
 # Make sure your code snippet is safeHTML
 injector:
   head_begin: # Inject code snippet right after <head>
-  head_end: '<link rel="stylesheet" href="/css/site.css">'  # 本站追加样式（字体/demo 卡片/窄屏兜底）
+  # 本站追加样式（字体/demo 卡片/窄屏兜底）改由 layouts/partials/head.html 直接输出
+  # 指纹指纹后的链接：static/ 直出没有内容哈希，放在 /css/ 下没法吃 immutable。
+  head_end:
   body_begin: # Inject code snippet right after <body>
   body_end: # Inject code snippet right before </body>
   sidebar_begin: # Inject code snippet right after <aside>

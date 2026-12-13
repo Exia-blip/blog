@@ -12,18 +12,19 @@
 # 旧规则一条都没匹配到文件，等于全网白付一次 RTT。
 # ---------------------------------------------------------------------------
 
-# /css/ 下只有两份 Hugo Pipes 指纹产物（main.min.<64hex>.css /
-# loader.min.<64hex>.css），外加一份文件名固定的 site.css。
+# /css/ 下**全部**是指纹产物：main.min.<64hex>.css、loader.min.<64hex>.css、
+# site.<64hex>.css（本站补丁样式从 static/ 挪到 assets/，改成 Hugo Pipes
+# minify+fingerprint 就是为了这一步）。既然都能保证「内容变则 URL 变」，
+# 整目录 immutable 就安全了。
 #
-# 为什么先写 /*  再写 site.css（顺序不能反）：Cloudflare Pages 的 _headers 只认
-# **目录型通配**（`/dir/*`），文件名通配 `/css/main.min.*` 实测匹配不到——
-# 线上验证时它落到兜底的 max-age=0, must-revalidate。所以整目录先给 immutable，
-# 再用后面更具体的 site.css 规则把固定名那份压回短缓存（同一响应头，后匹配的覆盖前面的）。
+# 两条已经踩过的坑：
+#   1. Cloudflare Pages 的 _headers 只认**目录型通配** `/dir/*`；文件名通配
+#      `/css/main.min.*` 实测匹配 0 个文件，落到兜底 max-age=0, must-revalidate。
+#   2. 同一响应头被两条规则命中时，CF 是把值**拼接**而不是覆盖（实测
+#      `public, max-age=31536000, immutable, public, max-age=600`），浏览器只认
+#      第一段，所以不要指望「后写的短缓存压前面」。要么只留一条，要么把文件挪成指纹产物。
 /css/*
     Cache-Control: public, max-age=31536000, immutable
-
-/css/site.css
-    Cache-Control: public, max-age=600
 
 # 主题用 helpers/ts.html 把 TypeScript 编到固定名（aos.js / main.js /
 # pjax_main.js / insert_highlight.js / tabs.js），全部**不带哈希**。

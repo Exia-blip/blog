@@ -47,7 +47,7 @@ Hugo 的覆盖是**文件级**的：项目层 `layouts/`、`assets/` 同名文�
 | `layouts/post/list.html` | 新增：`/post/` 这个 section 的列表页，复用主题 `partials/list.html` 的按月分组 + 分页 |
 | `layouts/page/search.html` | 新增：本地索引搜索页（见下「搜索」） |
 | `assets/css/iconfont.scss` | 整份复制，只改 `$icon-url` 指向本站字体 |
-| `static/css/site.css` | 站内补丁集合：字体 `@font-face`、`.article-pitfalls`、搜索页样式、表格横滚、移动端断点 |
+| `assets/css/site.css` | 站内补丁集合：字体 `@font-face`、`.article-pitfalls`、搜索页样式、表格横滚、移动端断点 |
 | `static/fonts/iconfont.woff2` | 与主题 `icon_font: 4552607_ex15nbittbh` 同一个文件，10 KB |
 | `data/vendor.yml` | 主题全部第三方依赖的地址表，本站把用到的 9 条改成 `local|`（见下） |
 | `data/covers.yml` | 36 张站内封面池，替掉主题默认的单张外链封面 |
@@ -156,7 +156,7 @@ hugo server --buildDrafts --disableFastRender
 1. **`/page/` 会变成空 section**：`content/page/` 有子页却没有 `_index.md`，Hugo 就报 `found no layout file for "html" for kind "section"`。加 `_index.md` + `build: render: never` 解决。
 2. **`/archives/` 要 `type: archives`**：主题只有 `layouts/archives/section.html`，没有 `_default/list.html`，不指定 `type` 就渲染不出来；顺带删掉旧的 `content/page/archives/`。
 3. **主页分页路径就是 `/page/N/`**（`pagerSize = 6`），别再新建 `content/page/index.md`，会撞车。
-4. **移动端卡片 meta 被截成「2026-...」**：主题 `.post-title` / `.post-meta span` 强制 `nowrap + ellipsis`。`static/css/site.css` 在 767px 断点放开三行标题与 meta 换行。
+4. **移动端卡片 meta 被截成「2026-...」**：主题 `.post-title` / `.post-meta span` 强制 `nowrap + ellipsis`。`assets/css/site.css` 在 767px 断点放开三行标题与 meta 换行。
 5. **长 URL / 长代码撑破容器**：`.article-content { overflow-wrap: anywhere }`，但 `pre` 内改回 `normal`，代码块自己横向滚动；表格在窄屏 `display: block; overflow-x: auto`。
 6. **上游域名教训仍然有效**：`github.com:443` 不通、`api.github.com` 通，所以推送走 Git Data API（`push-api.mjs`）。
 
