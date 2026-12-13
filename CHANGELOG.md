@@ -6,6 +6,71 @@
 
 ---
 
+## 2026-12-13 — 换成 reimu 主题，外链依赖全部本地化
+
+**提交**：`efe74f6`（远端 `1142151`） · **类型**：主题 · **影响面**：全站换皮，页面数 188 → 184（旧 Stack 分类/标签分页形状不同），URL 规则不变
+
+**起因**：看过线上效果后决定换 `hugo-theme-reimu`。
+
+| 处理 | 内容 |
+|---|---|
+| 新增 | `themes/hugo-theme-reimu/`（v0.16.1，来源提交 `3be8426`，vendored 普通目录，非 submodule） |
+| 删除 | `themes/…/static/resources/`（13 MB 主题自带第三方库，一条没引用）→ `public/` 23 MB → 9.7 MB |
+| 删除 | Stack 期的项目层覆盖：`layouts/_partials/**`、`layouts/{baseof,rss,sitemap}.xml`、`assets/scss/custom.scss`、`config/_default/{menu,params}.toml`、`content/page/archives/` |
+| 新增 | `config/_default/params.yml`、`data/vendor.yml`、`data/covers.yml`、`i18n/zh-CN.yml` |
+| 新增 | 项目层覆盖 5 个模板 + 1 个 SCSS + `static/css/site.css`（清单见 README「站点层覆盖清单」） |
+
+**外链本地化**：`npm.webcache.cn` 对 `lazysizes` / `clipboard` / `pace` / `aos.css` 实测四连 **403**（0.04–0.28 s）。用到的 9 条依赖全部落到 `static/`，`data/vendor.yml` 改 `local|` 前缀：lazysizes、clipboard、pace、mouse-firework、aos.css、photoswipe（css + 两个 ESM）、katex css、iconfont（`static/fonts/iconfont.woff2`，10 KB，与主题 `icon_font` 同文件）。SRI 逐条用 `sha384` 复核：**10 条一致，0 条不一致**。
+
+**踩到的坑**：
+
+1. **SRI 会被 git 的换行归一化打穿**。`photoswipe.css` 从 jsdelivr 下载就是 CRLF，`git add` 提示转 LF，转完 sha384 立刻不符——部署出去的字节和本地算哈希的字节不是一个文件。`.gitattributes` 给 `static/vendor/**`、`static/katex/**` 加 `-text`，字节原样入库。
+2. **`/page/` 会变成空 section**（`content/page/` 有子页无 `_index.md`）→ 加 `_index.md` + `build: render: never`。
+3. **`/archives/` 要 `type: archives`**：主题只有 `layouts/archives/section.html`，没有 `_default/list.html`。
+4. **搜索页 `outputs` 只能 `html`**；`$idx` 必须在 `define "main"` 内构造；`jsonify` 要 `| safeJS`，否则 `JSON.parse` 拿到字符串。
+5. **移动端标题被 `nowrap` 截成「2026-...」** → `site.css` 767px 断点放开。
+6. **`.gitignore` 没管住的死规则**：`static/_headers` 还是 `/scss/`、`/ts/` 那套，匹配 0 个文件（见下一条提交）。
+
+**验证**：159 页 / 184 HTML / 259 静态文件；`hugo --gc --cleanDestinationDir` 后 `public/` 9.7 MB；本地与线上 1440px、390px 各 **184/184 零横向溢出**；文章 / 列表 / 归档 / 搜索 / 404 控制台零报错、**跨域请求 0**；`/search/?q=hugo` 返回 22 条。
+
+---
+
+## 2026-12-13 — 修评论：客户端走 v2 兼容挂载
+
+**提交**：`10b62fc`（远端 `08dd019`） · **类型**：评论 · **影响面**：评论区与阅读量，页面输出不变
+
+**现象（线上实测）**：文章页只有输入框没有列表；`.waline-comment-count` 显示 `[object Object]`；控制台 `Spread syntax requires ...iterable[Symbol.iterator] to be a function`，栈顶 `waline.js` 的 `list.push(...t.data)`。
+
+**根因**：客户端与服务端 API 代数不一致，两边都「官方」：
+
+- 客户端是 reimu 钉死的 `@waline/client@2.15.8`：解包函数只判 `errno` 就原样返回 body，随后直读 `body.data / body.count / body.totalPages`；计数是 `json()` → `Array.isArray(e)?e:[e]` → 逐项 `.toString()`。
+- 后端是 `@waline/worker@0.1.0`（v3 内核），同一套 handler 挂两个前缀：`addRoutes("/api", false)` 包 `{errno,data}`；`addRoutes("", true)` 走 `run(handler, deprecated=true)`，`raw=true` 让 `success()` 直接 `json(data)`，**不包 errno**。
+- 原 `/wl-api` 回源到 `/api` → v2 客户端吃 v3 形状 → 全崩。
+
+**本地 wrangler dev + 本地 D1 实测**（选方案的依据，不是猜）：
+
+| 请求 | 返回 |
+|---|---|
+| `/api/comment?type=count` | `{"errno":0,"data":[0]}` |
+| `/comment?type=count` | `0` |
+| `/api/comment?path=…` | `{"errno":0,"data":{"page":1,…,"data":[]}}` |
+| `/comment?path=…` | `{"page":1,"totalPages":0,"pageSize":10,"count":0,"data":[]}` |
+| `/article?path=/x/&type=time` | `0`（多路径时 `[0,0]`） |
+
+**改法**：新增 `functions/wl-v2/[[path]].js`，`/wl-v2/*` 回源到**根挂载**（不带 `/api`），`stripPrefixes` 置空；`/wl-api` 保持 v3 形状留给管理后台 `/ui`；`params.yml` 的 `waline.serverURL` 改 `https://blog-err.pages.dev/wl-v2`。
+
+**验证（线上）**：`.waline-comment-count` = `0`、`.waline-pageview-count` = 递增数字、评论列表容器正常渲染；文章页 36 个请求全同源、**0 失败、0 控制台报错**。
+
+---
+
+## 2026-12-13 — _headers 按 reimu 路径重写
+
+**提交**：`e465b8b`（远端 `27cbcd4`） · **类型**：缓存 · **影响面**：无 DOM 变化，只改响应头
+
+`static/_headers` 还是 Stack 时期的 `/scss/*`、`/ts/*`、`/mermaid/*`、`/photoswipe/*`，换主题后全部匹配 0 个文件。按「文件名带不带内容哈希」重写：`/css/main.min.*`、`/css/loader.min.*`、`/fonts/*` 给 `immutable`；`/css/site.css`、`/js/*` 给 600 s（名字固定，升级后 URL 不变）；`/vendor/*`、`/katex/*`、`/waline/*` 给 30 天；`/img/*`、`/images/*`、`/avatar/*` 给 7 天。
+
+---
+
 ## 2026-12-13 — 回退安知鱼外观，恢复 Stack 原版
 
 **提交**：`76ff2a0`（走 Git Data API 落为远端 `e8e88cf`，tree 相同） · **类型**：主题/视觉 · **影响面**：全站 188 页 DOM 与 CSS 回到 Stack 原版，URL / sitemap / RSS / OG 不变

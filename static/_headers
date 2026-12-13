@@ -12,14 +12,16 @@
 # 旧规则一条都没匹配到文件，等于全网白付一次 RTT。
 # ---------------------------------------------------------------------------
 
-# Hugo Pipes 指纹产物：main.min.<64hex>.css / loader.min.<64hex>.css
-/css/main.min.*
+# /css/ 下只有两份 Hugo Pipes 指纹产物（main.min.<64hex>.css /
+# loader.min.<64hex>.css），外加一份文件名固定的 site.css。
+#
+# 为什么先写 /*  再写 site.css（顺序不能反）：Cloudflare Pages 的 _headers 只认
+# **目录型通配**（`/dir/*`），文件名通配 `/css/main.min.*` 实测匹配不到——
+# 线上验证时它落到兜底的 max-age=0, must-revalidate。所以整目录先给 immutable，
+# 再用后面更具体的 site.css 规则把固定名那份压回短缓存（同一响应头，后匹配的覆盖前面的）。
+/css/*
     Cache-Control: public, max-age=31536000, immutable
 
-/css/loader.min.*
-    Cache-Control: public, max-age=31536000, immutable
-
-# 站内补丁样式，文件名固定，改了 URL 也不变 → 不缓存长
 /css/site.css
     Cache-Control: public, max-age=600
 
