@@ -6,6 +6,31 @@
 
 ---
 
+## 2026-12-13 — 回退安知鱼外观，恢复 Stack 原版
+
+**提交**：`<pending>` · **类型**：主题/视觉 · **影响面**：全站 188 页 DOM 与 CSS 回到 Stack 原版，URL / sitemap / RSS / OG 不变
+
+**原因**：看过上线效果后否掉这套外观。
+
+**做法**（即 `9502e7a` 提交说明里写的那条回退路径）：
+
+| 处理 | 路径 |
+|---|---|
+| 删 | `assets/scss/style.scss`、`assets/scss/anzhiyu/`（10 个文件） |
+| 删 | `layouts/_partials/azy/`（7 个）、`layouts/{404,archives,home,list,single}.html`、`layouts/page/search.html` |
+| 删 | `static/img/banner.webp`（142 KB，复刻版专用） |
+| 恢复 | `layouts/baseof.html` → `9502e7a^`（`5bf6d49` 版本） |
+
+`themes/hugo-theme-stack/` 全程未动，所以删掉项目层覆盖即回落到原版外观；`assets/scss/custom.scss` 保留，主题的 `style.scss` 自己 `@import "custom.scss"`，本地字体与既有定制照旧生效。
+
+**验证**：重建 161 页 / 198 个 HTML；`--cleanDestinationDir` 后 `public/scss/style.min.*.css` 只剩 1 份 60,856 B，`azy-` 命中 **0**，`@font-face` **5** 个；CDP 实测首页 / 文章页 / 移动端**控制台零报错**、`bodyOver` 无溢出；全站扫描 **1440px 188/188** 与 **390px 188/188** 零横向溢出。
+
+**保留**：`README` 里 `dart-sass` 必须进 PATH、`hugo --gc` 不清 `public/` 要配 `--cleanDestinationDir` 两条环境坑——与外观无关，仍然适用。
+
+复刻版随时可取回：`git checkout 9502e7a -- assets/scss layouts static/img/banner.webp`。
+
+---
+
 ## 2026-12-13 — 换成安知鱼外观：项目层重写视觉，主题一行未改
 
 **提交**：`9502e7a` · **类型**：主题/视觉 · **影响面**：全站 188 页的 DOM 与 CSS 全换，URL / sitemap / RSS / OG 不变

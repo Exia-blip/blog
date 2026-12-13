@@ -20,15 +20,11 @@ Hugo + Stack v4 静态博客，托管在 GitHub + Cloudflare Pages。
 | Git | 2.55 | 系统 |
 | gh CLI | 2.106.1 | `C:\Users\Exia\tools\gh\bin\gh.exe` |
 
-主题：底层是 [hugo-theme-stack v4.0.4](https://github.com/CaiJimmy/hugo-theme-stack)（`themes/hugo-theme-stack`，git 克隆固定版本），**视觉层已被项目覆盖**成安知鱼配色与布局。
+主题：[hugo-theme-stack v4.0.4](https://github.com/CaiJimmy/hugo-theme-stack)（`themes/hugo-theme-stack`，git 克隆固定版本），原版外观。
 
-> 覆盖全在项目层，主题目录一个字节没改：
-> `assets/scss/style.scss` 同名覆盖样式入口、`assets/scss/anzhiyu/*` 是令牌与组件、
-> `layouts/` 下的 `baseof/home/list/single/archives/404` 与 `_partials/azy/*` 是结构。
-> 回退到原版外观：删掉 `assets/scss/style.scss` 和 `layouts/_partials/azy/`，
-> 并把 `baseof.html` / 各页模板从 git 恢复即可。
-> 拿掉了 Stack 的左侧边栏（导航改到 banner 顶部），但保留了它的 SEO head、
-> 评论 partial、图片渲染钩子、cookie 条与代码复制脚本。
+> 2026-12-13 曾按安知鱼配色在项目层重写过一套视觉层（提交 `9502e7a`），当日回退。
+> 复刻版仍在 git 历史里，需要时 `git show 9502e7a --stat` 查文件、`git checkout 9502e7a -- <path>` 取回。
+> 回退后的教训留在下一条：本地 Sass 与 `public/` 残留是那轮踩的两个坑。
 
 > 主题的 SCSS 走 `dart-sass`，**必须**在 PATH 里，否则 `hugo` 直接报 `Dart Sass not found`。
 > 本地这份在 `C:\Users\Exia\tools\sassemb\node_modules\sass-embedded-win32-x64\dart-sass\`（`sass.bat`，1.109.0），
