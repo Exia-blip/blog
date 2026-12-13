@@ -8,7 +8,7 @@
 
 ## 2026-12-13 — 回退安知鱼外观，恢复 Stack 原版
 
-**提交**：`<pending>` · **类型**：主题/视觉 · **影响面**：全站 188 页 DOM 与 CSS 回到 Stack 原版，URL / sitemap / RSS / OG 不变
+**提交**：`76ff2a0`（走 Git Data API 落为远端 `e8e88cf`，tree 相同） · **类型**：主题/视觉 · **影响面**：全站 188 页 DOM 与 CSS 回到 Stack 原版，URL / sitemap / RSS / OG 不变
 
 **原因**：看过上线效果后否掉这套外观。
 
