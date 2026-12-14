@@ -360,3 +360,50 @@
   border-radius: 8px;
 }
 
+/* ---- 评论反馈按钮（2026-12-15）------------------------------------------
+ * 与评论系统选择器同一行（右对齐），描边胶囊，颜色跟主题朱砂红。
+ * 全部用主题已有 CSS 变量，明暗双模式自动适配；不碰主题源码。
+ * ----------------------------------------------------------------------- */
+#comments .comment-selector {
+  align-items: center;
+  gap: 8px;
+}
+
+#comments .comment-feedback-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--red-0);
+  border: 1px solid var(--red-2);
+  border-radius: var(--tag-radius, 4px);
+  background: transparent;
+  cursor: var(--cursor-pointer) !important;
+  transition: 0.3s;
+}
+
+#comments .comment-feedback-btn:hover {
+  color: #fff;
+  background: var(--red-0);
+  border-color: var(--red-0);
+}
+
+#comments .comment-feedback-btn svg {
+  flex: none;
+}
+
+html[data-theme="dark"] #comments .comment-feedback-btn {
+  color: var(--red-3);
+}
+
+html[data-theme="dark"] #comments .comment-feedback-btn:hover {
+  color: var(--color-default);
+  background: var(--red-0);
+}
+

@@ -590,6 +590,31 @@
       commentInit();
     }
   };
+  // 评论反馈按钮：注入到评论系统选择器同行右侧，mailto 预填当前文章标题与链接。
+  // 走邮件不依赖任何第三方服务，国内网络可直接用；PJAX 切换页面时先删旧节点保证幂等。
+  function injectCommentFeedback() {
+    var host = document.querySelector('#comments .comment-selector')
+      || document.querySelector('#comments .comment-header');
+    if (!host) return;
+    var old = document.getElementById('comment-feedback-btn');
+    if (old) old.parentNode.removeChild(old);
+    var btn = document.createElement('a');
+    btn.id = 'comment-feedback-btn';
+    btn.className = 'comment-feedback-btn';
+    btn.setAttribute('title', '反馈评论区问题');
+    btn.setAttribute('aria-label', '反馈评论区问题');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>反馈</span>';
+    var subject = encodeURIComponent('[评论反馈] ' + (document.title || location.pathname));
+    var body = encodeURIComponent('页面：' + location.href + '\n\n问题描述：\n');
+    btn.href = 'mailto:{{ $params.email }}?subject=' + subject + '&body=' + body;
+    host.appendChild(btn);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectCommentFeedback);
+  } else {
+    injectCommentFeedback();
+  }
   loadComments();
 </script>
 {{- end -}}
