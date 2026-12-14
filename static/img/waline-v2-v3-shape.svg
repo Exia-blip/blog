@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" font-family="system-ui, -apple-system, 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="470" fill="#ffffff"/>
+
+  <text x="450" y="40" text-anchor="middle" font-size="21" font-weight="700" fill="#111827">同一份数据，两种响应形状</text>
+  <text x="450" y="65" text-anchor="middle" font-size="13" fill="#6b7280">状态码都是 200，差别只在顶层有没有 errno 包装</text>
+
+  <!-- 左：v3 包装 -->
+  <rect x="34" y="90" width="398" height="350" rx="12" fill="#fdf3f2" stroke="#e8b4b0"/>
+  <rect x="34" y="90" width="398" height="44" rx="12" fill="#c0392b"/>
+  <rect x="34" y="122" width="398" height="12" fill="#c0392b"/>
+  <text x="233" y="118" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">/wl-api → 后端 /api/*（v3 包装）</text>
+
+  <rect x="60" y="152" width="346" height="72" rx="7" fill="#ffffff" stroke="#e5c7c4"/>
+  <text x="76" y="173" font-size="12" fill="#6b7280">响应体</text>
+  <text x="76" y="193" font-size="13" font-family="ui-monospace, monospace" fill="#1f2937">{"errno":0,"data":{…}}</text>
+  <text x="76" y="212" font-size="12" font-family="ui-monospace, monospace" fill="#1f2937">计数：{"errno":0,"data":[0]}</text>
+
+  <path d="M233 224 L233 242" stroke="#c0392b" stroke-width="2" marker-end="url(#redArrow)"/>
+
+  <rect x="60" y="246" width="346" height="62" rx="7" fill="#ffffff" stroke="#e5c7c4"/>
+  <text x="76" y="266" font-size="12" fill="#6b7280">v2.15.8 解包函数</text>
+  <text x="76" y="285" font-size="12.5" font-family="ui-monospace, monospace" fill="#c0392b">if (body.errno) throw …</text>
+  <text x="76" y="300" font-size="11" fill="#9ca3af">只判 errno，不取 body.data</text>
+
+  <path d="M233 308 L233 326" stroke="#c0392b" stroke-width="2" marker-end="url(#redArrow)"/>
+
+  <rect x="60" y="330" width="346" height="62" rx="7" fill="#ffffff" stroke="#e5c7c4"/>
+  <text x="76" y="350" font-size="12" fill="#6b7280">渲染代码读到</text>
+  <text x="76" y="369" font-size="12.5" font-family="ui-monospace, monospace" fill="#c0392b">push(...t.data) → 对象不可展开</text>
+  <text x="76" y="384" font-size="11" fill="#9ca3af">计数 → [object Object]</text>
+
+  <path d="M233 392 L233 408" stroke="#c0392b" stroke-width="2" marker-end="url(#redArrow)"/>
+
+  <rect x="60" y="412" width="346" height="20" rx="5" fill="#c0392b"/>
+  <text x="233" y="426" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">列表空白 · 控制台报错</text>
+
+  <!-- 右：v2 裸 payload -->
+  <rect x="468" y="90" width="398" height="350" rx="12" fill="#f0f8f3" stroke="#b8dcc6"/>
+  <rect x="468" y="90" width="398" height="44" rx="12" fill="#27805a"/>
+  <rect x="468" y="122" width="398" height="12" fill="#27805a"/>
+  <text x="667" y="118" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">/wl-v2 → 后端根挂载（裸 payload）</text>
+
+  <rect x="494" y="152" width="346" height="72" rx="7" fill="#ffffff" stroke="#cbe6d5"/>
+  <text x="510" y="173" font-size="12" fill="#6b7280">响应体</text>
+  <text x="510" y="193" font-size="13" font-family="ui-monospace, monospace" fill="#1f2937">{"page":1,…,"data":[]}</text>
+  <text x="510" y="212" font-size="12" font-family="ui-monospace, monospace" fill="#1f2937">计数：0</text>
+
+  <path d="M667 224 L667 242" stroke="#27805a" stroke-width="2" marker-end="url(#greenArrow)"/>
+
+  <rect x="494" y="246" width="346" height="62" rx="7" fill="#ffffff" stroke="#cbe6d5"/>
+  <text x="510" y="266" font-size="12" fill="#6b7280">v2.15.8 解包函数</text>
+  <text x="510" y="285" font-size="12.5" font-family="ui-monospace, monospace" fill="#27805a">无 errno → 原样返回 body</text>
+  <text x="510" y="300" font-size="11" fill="#9ca3af">约定就是裸数据</text>
+
+  <path d="M667 308 L667 326" stroke="#27805a" stroke-width="2" marker-end="url(#greenArrow)"/>
+
+  <rect x="494" y="330" width="346" height="62" rx="7" fill="#ffffff" stroke="#cbe6d5"/>
+  <text x="510" y="350" font-size="12" fill="#6b7280">渲染代码读到</text>
+  <text x="510" y="369" font-size="12.5" font-family="ui-monospace, monospace" fill="#27805a">push(...t.data) → 数组可展开</text>
+  <text x="510" y="384" font-size="11" fill="#9ca3af">计数 → 数字 0</text>
+
+  <path d="M667 392 L667 408" stroke="#27805a" stroke-width="2" marker-end="url(#greenArrow)"/>
+
+  <rect x="494" y="412" width="346" height="20" rx="5" fill="#27805a"/>
+  <text x="667" y="426" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">列表渲染正常 · 阅读数显示数字</text>
+
+  <defs>
+    <marker id="redArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#c0392b"/>
+    </marker>
+    <marker id="greenArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#27805a"/>
+    </marker>
+  </defs>
+</svg>
