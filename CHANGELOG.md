@@ -6,6 +6,18 @@
 
 ---
 
+## 2026-12-16 — baseURL 改为主域名 exia.pvf.cc
+
+**类型**：站点配置 / SEO · **影响面**：全站 sitemap、OG、RSS、canonical
+
+**问题**：`baseURL` 一直是 `https://blog-err.pages.dev/`，但主域名是 `exia.pvf.cc`。sitemap 110 条 URL、每篇文章的 `og:url` / `og:image`、`index.xml` 订阅地址全指向 pages.dev，分享到微信/推特时封面与回链走错域名。
+
+**做法**：`config/_default/hugo.toml` 改 `baseURL = "https://exia.pvf.cc/"`；`.github/workflows/build.yml` 的 `--baseURL` fallback 同步改（原 `example.pages.dev` 是错的），避免将来 CI 链路覆盖回去。评论不受影响——按 `location.pathname` 存储，与域名无关。
+
+**验证**：本地构建 sitemap 110/110 全为 `exia.pvf.cc`，文章 `og:url`、RSS 均为新域名，评论 `serverURL` 仍走 `location.origin` 同源。文章正文里残留的 `blog-err.pages.dev` 是 CDN 回源那篇的技术示例，属内容不动。
+
+---
+
 ## 2026-12-16 — 反馈按钮改站内表单（原 mailto 点不开）
 
 **类型**：评论 / 功能修复 · **影响面**：全部文章页评论区
