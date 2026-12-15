@@ -705,6 +705,15 @@
           throw new Error(msg);
         }
         setStatus('已收到，谢谢反馈！', 'ok');
+        // 旁路通知：fire-and-forget 发到同源 /feedback-notify，由服务端拿密钥推第三方。
+        // 绝不 await、绝不根据它的结果改提示——通知失败不能影响反馈已落库这个事实。
+        try {
+          fetch('/feedback-notify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nick: nick, mail: mail, content: content, source: page })
+          }).catch(function () {});
+        } catch (ignored) {}
         form.reset();
         setTimeout(close, 1200);
       } catch (err) {

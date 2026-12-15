@@ -133,6 +133,24 @@ SRI 全部保留且**逐条核对过**：`openssl dgst -sha384 -binary | openssl
 
 修法是让 `serverURL` 恒走当前域名：`config/_default/params.yml` 写相对路径 `/wl-v2`，`layouts/partials/post/comment.html` 用 `location.origin` 补成绝对地址（Waline 归一化只认带协议的）。这样 `exia.pvf.cc`、`blog-err.pages.dev`、本地预览三种入口全部同源，共用同一套 Functions。若要改回外部后端，在 `params.yml` 填绝对 URL 即可，模板会原样使用。
 
+### 反馈通知（第三方即时推送）
+
+站内反馈表单提交后，正文落进 Waline 后台的 `/feedback` 聚合页。要第一时间收到而不必主动去后台看，用 `functions/feedback-notify/index.js` —— 反馈落库后前端 `fire-and-forget` `POST /feedback-notify`，由服务端拿密钥推到第三方。**密钥只在 CF Pages 环境变量里，前端零接触**；通知失败不影响「已收到」提示（旁路）。
+
+**配置**（Cloudflare Pages → 项目 → Settings → Environment variables，Production + Preview 都加）：
+
+| 变量 | 说明 |
+|---|---|
+| `NOTIFY_CHANNEL` | 渠道：`serverchan`（默认，微信 / Server酱³）、`pushplus`（微信）、`feishu`、`dingtalk`、`telegram`、`webhook` |
+| `NOTIFY_KEY` | 该渠道凭证：Server酱 SendKey（`SCT...`）/ PushPlus token / 飞书或钉钉完整 webhook URL（或尾段 token）/ Telegram bot token / 自定义 webhook URL |
+| `NOTIFY_TARGET` | 仅 Telegram 需要：接收消息的 `chat_id` |
+
+加完触发一次重新部署才生效。**不配也能正常提交反馈**——Function 检测无凭证时静默降级（`notified:false`），不报错。各渠道 payload 与降级 / 校验逻辑用 `probe-notify.mjs` 本地验证（23 项）。
+
+**安全**：只接受同源 POST（校验 `Origin`），body 上限 4 KB，上游失败吞掉不回传详情，避免被当开放通知代理滥用。
+
+---
+
 本地要看真评论区，用仓库自带的 `dev-server.mjs`：它一边吐 `public/`，一边把 `/wl-v2/*`、`/wl-api/*`、`/ui/*` 原样反代到线上。本地实测 42/42 页 0 异常、0 控制台报错，评论区显示「来发评论吧~」。
 
 ```bash

@@ -6,6 +6,18 @@
 
 ---
 
+## 2026-12-16 — 反馈接入第三方即时通知
+
+**类型**：评论 / 功能增强 · **影响面**：全部文章页反馈表单
+
+**做法**：新增 CF Pages Function `functions/feedback-notify/index.js`，反馈落库后前端 fire-and-forget `POST /feedback-notify`，服务端拿 env 里的密钥推第三方。支持 Server酱³ / PushPlus / 飞书 / 钉钉 / Telegram / 自定义 webhook 六渠道，密钥只在 `NOTIFY_KEY` / `NOTIFY_TARGET` / `NOTIFY_CHANNEL` 三个环境变量里，前端零接触。未配置时静默降级，不影响反馈提交。
+
+**安全**：同源校验（Origin）、body 4 KB 上限、上游错误吞掉、8 秒超时。`layouts/partials/post/comment.html` 提交成功分支加旁路通知调用；README 补配置表。
+
+**验证**：`probe-notify.mjs` 用 fetch stub 测 6 渠道 payload + 降级 + 校验 + 上游失败，23/23 通过；Hugo 构建确认通知调用进入产物、Function 语法通过。
+
+---
+
 ## 2026-12-16 — baseURL 改为主域名 exia.pvf.cc
 
 **类型**：站点配置 / SEO · **影响面**：全站 sitemap、OG、RSS、canonical
