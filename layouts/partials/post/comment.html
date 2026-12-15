@@ -590,24 +590,142 @@
       commentInit();
     }
   };
-  // 评论反馈按钮：注入到评论系统选择器同行右侧，mailto 预填当前文章标题与链接。
-  // 走邮件不依赖任何第三方服务，国内网络可直接用；PJAX 切换页面时先删旧节点保证幂等。
+  // 站内反馈表单：按钮注入到评论系统选择器同行右侧，点击弹出模态框。
+  // 提交走同源 /wl-v2/comment（与评论区同一套 Functions 反代，国内可用），
+  // 固定 url=/feedback 让反馈在 Waline 后台聚合成一个「页面」，正文带来源页。
+  // PJAX 切页会重跑本脚本，先删旧按钮/弹层再插，保证幂等。
   function injectCommentFeedback() {
+    var oldBtn = document.getElementById('comment-feedback-btn');
+    if (oldBtn) oldBtn.parentNode.removeChild(oldBtn);
+    var oldModal = document.getElementById('site-feedback-modal');
+    if (oldModal) oldModal.parentNode.removeChild(oldModal);
+
+    var configured = '{{ $params.waline.serverURL }}';
+    var serverURL = /^https?:\/\//i.test(configured)
+      ? configured.replace(/\/+$/, '')
+      : location.origin + (configured.startsWith('/') ? '' : '/') + configured.replace(/\/+$/, '');
+    var page = location.pathname + location.search;
+    var escapeHtml = function (s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    };
+
+    // ---- 按钮 ----
     var host = document.querySelector('#comments .comment-selector')
       || document.querySelector('#comments .comment-header');
     if (!host) return;
-    var old = document.getElementById('comment-feedback-btn');
-    if (old) old.parentNode.removeChild(old);
-    var btn = document.createElement('a');
+    var btn = document.createElement('button');
+    btn.type = 'button';
     btn.id = 'comment-feedback-btn';
     btn.className = 'comment-feedback-btn';
-    btn.setAttribute('title', '反馈评论区问题');
-    btn.setAttribute('aria-label', '反馈评论区问题');
+    btn.setAttribute('title', '反馈站点问题');
+    btn.setAttribute('aria-label', '反馈站点问题');
     btn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>反馈</span>';
-    var subject = encodeURIComponent('[评论反馈] ' + (document.title || location.pathname));
-    var body = encodeURIComponent('页面：' + location.href + '\n\n问题描述：\n');
-    btn.href = 'mailto:{{ $params.email }}?subject=' + subject + '&body=' + body;
     host.appendChild(btn);
+
+    // ---- 弹层 ----
+    var modal = document.createElement('div');
+    modal.id = 'site-feedback-modal';
+    modal.className = 'cf-modal';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML = ''
+      + '<div class="cf-backdrop"></div>'
+      + '<div class="cf-panel" role="dialog" aria-modal="true" aria-labelledby="cf-title">'
+      + '  <div class="cf-head"><h3 id="cf-title">站点反馈</h3>'
+      + '    <button type="button" class="cf-close" aria-label="关闭">&times;</button></div>'
+      + '  <form class="cf-form" novalidate>'
+      + '    <label class="cf-field"><span>昵称 <em>*</em></span>'
+      + '      <input type="text" name="nick" maxlength="30" autocomplete="nickname" placeholder="怎么称呼你" required></label>'
+      + '    <label class="cf-field"><span>邮箱 <em>*</em></span>'
+      + '      <input type="email" name="mail" maxlength="80" autocomplete="email" placeholder="用于回复你" required></label>'
+      + '    <label class="cf-field"><span>反馈内容 <em>*</em></span>'
+      + '      <textarea name="content" rows="5" maxlength="1000" placeholder="说说你的问题或建议…" required></textarea></label>'
+      + '    <p class="cf-origin">来源页面：<span class="cf-page">' + escapeHtml(page) + '</span></p>'
+      + '    <p class="cf-status" role="status" aria-live="polite"></p>'
+      + '    <div class="cf-actions">'
+      + '      <button type="button" class="cf-cancel">取消</button>'
+      + '      <button type="submit" class="cf-submit">提交反馈</button>'
+      + '    </div>'
+      + '  </form>'
+      + '</div>';
+    document.body.appendChild(modal);
+
+    var form = modal.querySelector('.cf-form');
+    var statusEl = modal.querySelector('.cf-status');
+    var submitBtn = modal.querySelector('.cf-submit');
+    var setStatus = function (text, kind) {
+      statusEl.textContent = text || '';
+      statusEl.className = 'cf-status' + (kind ? ' cf-' + kind : '');
+    };
+    var close = function () {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      btn.focus();
+    };
+    var open = function () {
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      setStatus('');
+      setTimeout(function () { var input = form.querySelector('input'); if (input) input.focus(); }, 40);
+    };
+
+    btn.addEventListener('click', open);
+    modal.querySelector('.cf-close').addEventListener('click', close);
+    modal.querySelector('.cf-cancel').addEventListener('click', close);
+    modal.querySelector('.cf-backdrop').addEventListener('click', close);
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var nick = form.elements.nick.value.trim();
+      var mail = form.elements.mail.value.trim();
+      var content = form.elements.content.value.trim();
+      if (!nick || !mail || !content) { setStatus('请填完所有必填项', 'err'); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { setStatus('邮箱格式不正确', 'err'); return; }
+
+      var text = '【站点反馈】\n来源页面：' + escapeHtml(page)
+        + '\n标题：' + escapeHtml(document.title) + '\n\n' + escapeHtml(content);
+      submitBtn.disabled = true;
+      setStatus('提交中…', 'info');
+      try {
+        var res = await fetch(serverURL + '/comment?lang=zh-CN', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            comment: text, nick: nick, mail: mail, link: '',
+            url: '/feedback', ua: navigator.userAgent
+          })
+        });
+        var data = {};
+        try { data = await res.json(); } catch (ignored) {}
+        if (!res.ok || (data.errno && data.errno !== 0)) {
+          var msg = data.errmsg || data.message || ('HTTP ' + res.status);
+          if (/too fast/i.test(msg)) msg = '提交太频繁，稍等几秒再试';
+          throw new Error(msg);
+        }
+        setStatus('已收到，谢谢反馈！', 'ok');
+        form.reset();
+        setTimeout(close, 1200);
+      } catch (err) {
+        setStatus('提交失败：' + (err && err.message ? err.message : '网络错误'), 'err');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+
+  if (!window.__cfEscBound) {
+    window.__cfEscBound = true;
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var m = document.getElementById('site-feedback-modal');
+      if (m && m.classList.contains('is-open')) {
+        m.classList.remove('is-open');
+        m.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+    });
   }
 
   if (document.readyState === 'loading') {
