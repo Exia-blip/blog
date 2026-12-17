@@ -6,6 +6,20 @@
 
 ---
 
+## 2026-12-17 — 后台 OAuth 登录 404（/api/oauth 无路由）
+
+**类型**：评论 / 线上故障 · **影响面**：Waline 管理后台 GitHub 等第三方登录
+
+**现象**：面板停在 `/wl-v2/ui/profile`（野生后台路径）点 GitHub 登录，弹 `exia.pvf.cc/api/oauth` 404。
+
+**根因**：后台 dashboard 原生 HTML 注入 `window.serverURL = new URL('/api/', location.href)`，面板按 `/api/oauth` 发请求；本站只有 `/wl-api`、`/wl-v2` 两条反代，无 `/api`，故 404。正路 `/ui/` 的反代有 `rewriteDashboard` 把 serverURL 改成 `/wl-api/`，不会踩坑——问题只出在野生后台路径（缓存 / 历史链接 / `/wl-v2/ui` 透出的旧页面）。更深的坑：上游 OAuth 302 把回调地址埋在 `redirect` 查询参数里（URL 编码），常规 Location 回写只解析最外层 host，碰不到；不修的话 GitHub 授权后浏览器直连被污染的 workers.dev 回调，国内必挂。
+
+**做法**：① 新增 `functions/api/[[path]].js` 兼容路由兜底 `/api/*`；② `_lib/waline-proxy.js` 抽出 `rewriteLocation`，把上游 origin 的 raw / 单层编码 / 双层编码形态换成本站，并把 `/wl-v2/ui`、`/wl-api/ui`、`/api/ui` 野生路径归一到 `/ui`；③ `/ui` 与 `/wl-v2` 路由开 `uiPassthrough`，后台路径同源放行不套 API 前缀。
+
+**验证**：`probe-oauth-location.mjs` 11/11（回调域名替换单/双层编码、野生路径归一、常规映射不回归、跨站保留）；全 Functions 语法通过，Hugo 构建正常。
+
+---
+
 ## 2026-12-16 — 反馈接入第三方即时通知
 
 **类型**：评论 / 功能增强 · **影响面**：全部文章页反馈表单

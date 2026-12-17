@@ -151,6 +151,8 @@ SRI 全部保留且**逐条核对过**：`openssl dgst -sha384 -binary | openssl
 
 ---
 
+**后台 OAuth 登录为什么可能撞 404**：管理面板正确的入口是 `/ui/`，其反代（`functions/ui/[[path]].js`）会把 dashboard 注入的 `window.serverURL` 从 `/api/` 改写成 `/wl-api/`。但如果落在野生后台路径（历史链接 / 缓存 / 从 `/wl-v2/ui` 透出来的旧页面），面板按原生 `/api/oauth` 发请求——本站原本只有 `/wl-api`、`/wl-v2`，于是 404。修法两层：`functions/api/[[path]].js` 兼容路由兜底 `/api/*`；`functions/_lib/waline-proxy.js` 的 `rewriteLocation` 把 OAuth 302 里**埋在 `redirect` 参数中的上游回调域名**（编码形态）换成本站——否则 GitHub 授权后浏览器会直连被污染的 workers.dev，国内必挂。另外 `/wl-v2/ui`、`/api/ui` 这类野生后台路径统一归一到 `/ui`。用 `probe-oauth-location.mjs` 验证（11 项）。
+
 本地要看真评论区，用仓库自带的 `dev-server.mjs`：它一边吐 `public/`，一边把 `/wl-v2/*`、`/wl-api/*`、`/ui/*` 原样反代到线上。本地实测 42/42 页 0 异常、0 控制台报错，评论区显示「来发评论吧~」。
 
 ```bash

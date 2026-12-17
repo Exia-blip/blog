@@ -40,6 +40,9 @@ export async function onRequest(context) {
     prefix: "/wl-v2",
     // 上游这边没有 /api 前缀要削，Location 回写只保留 /wl-v2
     stripPrefixes: [],
+    // /ui/* 后台路径同源放行，不套成 /wl-v2/ui/*（那种野生路径会吐未改写的
+    // dashboard，serverURL 落回 /api/，点登录就撞 404）
+    uiPassthrough: true,
     cacheControl: isCount ? "public, max-age=30" : "no-store",
   });
 }

@@ -64,6 +64,78 @@ const jsonError = (status, errno, message) =>
   });
 
 /**
+ * 把上游 3xx 的 Location 掰回本站。除了常规的「上游路径 → 本站前缀」映射，
+ * 还要处理 OAuth 这个特例：上游 /api/oauth 返回的 Location 会把**回调地址埋在
+ * redirect 查询参数里**，形如
+ *   https://oauth.lithub.cc/github?redirect=https%3A%2F%2F<上游>%2Fapi%2Foauth%3F...
+ * URL 构造器只解析最外层 host，碰不到埋在参数里的回调域名。若不放宽，GitHub 授权
+ * 完成后浏览器会直连被污染的 workers.dev 回调，国内必然失败。
+ *
+ * 做法（纯字符串，按编码层数从深到浅，避免互相误伤）：
+ *   1. 上游 origin 的 raw / 单层编码 / 双层编码 → 本站 origin；
+ *   2. 野生后台路径 /wl-v2/ui、/wl-api/ui、/api/ui（raw + 编码）→ 正路 /ui；
+ *   3. 再按常规规则解析、strip、加本站前缀。
+ *
+ * @param {string} location 上游 Location 原值
+ * @param {object} o
+ * @param {URL}    o.target 回源 URL（相对 Location 的解析基准）
+ * @param {string} o.siteOrigin 本站 origin
+ * @param {string} o.upstreamOrigin 上游 origin
+ * @param {string} o.prefix 本站路由前缀（/wl-api、/wl-v2、/api…）
+ * @param {string[]} [o.stripPrefixes] 回写前要削掉的上游前缀
+ * @param {boolean} [o.uiPassthrough] 后台页面路径 /ui/* 直接同源放行、不套 API 前缀
+ */
+export function rewriteLocation(location, o) {
+  if (!location) return location;
+  const {
+    target, siteOrigin, upstreamOrigin, prefix,
+    stripPrefixes = ["/api"], uiPassthrough = false,
+  } = o;
+
+  // 1) origin 替换：双层编码 → 单层编码 → raw
+  let out = location;
+  for (const [from, to] of [
+    [encodeURIComponent(encodeURIComponent(upstreamOrigin)), encodeURIComponent(encodeURIComponent(siteOrigin))],
+    [encodeURIComponent(upstreamOrigin), encodeURIComponent(siteOrigin)],
+    [upstreamOrigin, siteOrigin],
+  ]) {
+    out = out.split(from).join(to);
+  }
+
+  // 2) 野生后台路径归一：任何 <前缀>/ui 都掰回正路 /ui
+  for (const bad of ["/wl-v2/ui", "/wl-api/ui", "/api/ui"]) {
+    for (const [from, to] of [
+      [encodeURIComponent(encodeURIComponent(bad)), encodeURIComponent(encodeURIComponent("/ui"))],
+      [encodeURIComponent(bad), encodeURIComponent("/ui")],
+      [bad, "/ui"],
+    ]) {
+      out = out.split(from).join(to);
+    }
+  }
+
+  // 3) 常规解析 + 前缀映射
+  let abs;
+  try { abs = new URL(out, target); } catch { return out; }
+
+  // 真正的跨站跳转（如 oauth.lithub.cc 本身）保持原样，上面只换了埋进去的回调地址
+  if (abs.origin !== siteOrigin && abs.origin !== upstreamOrigin) return out;
+
+  const path = abs.pathname;
+  // 后台页面路径：直接同源放行，不套 /api /wl-v2 等前缀
+  if (uiPassthrough && /^\/ui(?=\/|$)/.test(path)) {
+    return `${siteOrigin}${path}${abs.search}${abs.hash}`;
+  }
+
+  let upPath = path;
+  for (const p of stripPrefixes) {
+    upPath = upPath.replace(new RegExp(`^${p}(?=/|$)`), "");
+  }
+  // 削完只剩空串但原路径是目录（结尾带 /）时，把斜杠还回去
+  if (upPath === "" && path.endsWith("/")) upPath = "/";
+  return `${siteOrigin}${prefix}${upPath}${abs.search}${abs.hash}`;
+}
+
+/**
  * @param {object} ctx                Pages Function 的 context
  * @param {object} opts
  * @param {string} opts.path          回源路径，如 "/api/comment"、"/ui/"
@@ -72,6 +144,7 @@ const jsonError = (status, errno, message) =>
  * @param {string} [opts.cacheControl] 兜底缓存策略
  * @param {(text:string, res:Response)=>(string|Promise<string>)} [opts.transformText]
  *        文本响应改写钩子（admin 面板要换 serverURL 与脚本地址）
+ * @param {boolean} [opts.uiPassthrough] Location 里的 /ui/* 后台路径同源放行、不套 API 前缀
  */
 export async function proxyWaline(ctx, opts) {
   const { request, env } = ctx;
@@ -110,25 +183,17 @@ export async function proxyWaline(ctx, opts) {
   const resHeaders = new Headers(upstreamRes.headers);
   for (const name of DROP_RESPONSE_HEADERS) resHeaders.delete(name);
 
-  // 3xx：同源 Location 掰回本站前缀。上游路径自带 /api（或 /ui）前缀，拼回前要削掉，
-  // 否则 /wl-api/api/xxx 再进来会被拼成 /api/api/xxx 404。
+  // 3xx：Location 掰回本站。常规路径映射 + OAuth 埋在 redirect 参数里的回调域名替换。
   const location = resHeaders.get("location");
-  if (location && prefix) {
-    try {
-      const abs = new URL(location, target);
-      if (abs.origin === new URL(base).origin) {
-        let upPath = abs.pathname;
-        for (const p of opts.stripPrefixes ?? ["/api"]) {
-          upPath = upPath.replace(new RegExp(`^${p}(?=/|$)`), "");
-        }
-        // 削完只剩空串但原路径是目录（结尾带 /）时，把斜杠还回去，
-        // 否则 /ui/ 会被写成 /ui，少一级目录
-        if (upPath === "" && abs.pathname.endsWith("/")) upPath = "/";
-        resHeaders.set("location", `${reqUrl.origin}${prefix}${upPath}${abs.search}`);
-      }
-    } catch {
-      /* 保留原值 */
-    }
+  if (location) {
+    resHeaders.set("location", rewriteLocation(location, {
+      target,
+      siteOrigin: reqUrl.origin,
+      upstreamOrigin: new URL(base).origin,
+      prefix,
+      stripPrefixes: opts.stripPrefixes ?? ["/api"],
+      uiPassthrough: opts.uiPassthrough === true,
+    }));
   }
 
   // 上游若下发 cookie，剥掉 Domain 让它落在本站域下
