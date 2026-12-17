@@ -12,7 +12,8 @@
  */
 
 const ALLOWED_HOSTS = [
-    'blog-err.pages.dev',
+    'https://exia.pvf.cc',
+    'https://blog-err.pages.dev',
     'localhost',
     '127.0.0.1',
 ];
@@ -20,7 +21,7 @@ const ALLOWED_HOSTS = [
 function corsHeaders(origin) {
     const allow = ALLOWED_HOSTS.includes(origin) || /^https:\/\/[\w-]+\.pages\.dev$/.test(origin)
         ? origin
-        : 'https://blog-err.pages.dev';
+        : 'https://exia.pvf.cc';
     return {
         'Access-Control-Allow-Origin': allow,
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',

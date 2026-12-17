@@ -28,6 +28,10 @@ export async function onRequest(context) {
   return proxyWaline(context, {
     path: `/api/${sub}`,
     prefix: "/wl-api",
+    // /ui/* 后台路径同源放行，与 /wl-v2、/api 两条路由保持一致：
+    // 否则上游吐出的 /ui/login 会被拼成 /wl-api/ui/login 野生路径，
+    // 落到未改写的 dashboard（serverURL 回到 /api/），点登录撞 404。
+    uiPassthrough: true,
     // 评论必须实时：计数查询给 30 秒边缘缓存，其余不缓存
     cacheControl: isCount ? "public, max-age=30" : "no-store",
   });

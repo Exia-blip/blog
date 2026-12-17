@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-BASE = "https://blog-err.pages.dev"
+BASE = "https://exia.pvf.cc"
 
 # 每个 demo 的专属描述。写的是"能看到什么、能调什么"，不是关键词堆砌。
 META = {

@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const PORT = Number(process.env.PORT || 8899);
-const UPSTREAM = (process.env.WALINE_UPSTREAM || "https://blog-err.pages.dev").replace(/\/$/, "");
+const UPSTREAM = (process.env.WALINE_UPSTREAM || "https://exia-waline.meitu.workers.dev").replace(/\/$/, "");
 const PROXIED = /^\/(wl-v2|wl-api|ui)(\/|$)/;
 
 const MIME = {
