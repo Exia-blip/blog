@@ -1,0 +1,74 @@
+/* ---------------------------------------------------------------------------
+ * 官方原版皮肤（official）
+ * 目标：与 https://d-sketon.github.io/hugo-theme-reimu/ 的观感一致。
+ *
+ * 由 html[data-skin="official"] 激活（见 layouts/partials/head.html 的引导脚本
+ * 与 assets/js/skin-official.js）。默认皮肤（朱砂）不受影响：
+ * site.css 的「视觉精修」段全部限定在 html:not([data-skin="official"]) 下。
+ *
+ * 本文件只做三件事：
+ *   1. 还原主题出厂色板（--red-* 为 #ff0000/#ff5252 系，暗色同出厂值）
+ *   2. 还原官方 demo 的字体栈（LXGW WenKai / Mulish / Noto Serif SC，代码 Menlo）
+ *   3. 自托管 Mulish 的 400/700（latin 子集，来自 @fontsource/mulish）
+ * ------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Mulish";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/mulish-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Mulish";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/mulish-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---- 出厂色板（light）--------------------------------------------------- */
+html[data-skin="official"] {
+  --red-0: #ff0000;
+  --red-1: #ff5252;
+  --red-2: #ff7c7c;
+  --red-3: #ffafaf;
+  --red-4: #ffd0d0;
+  --red-5: #ffecec;
+  --red-5-5: #fff3f3;
+  --red-6: #fff7f7;
+  --color-red-6-shadow: rgba(255, 78, 78, 0.6);
+  --color-red-3-shadow: rgba(255, 78, 78, 0.3);
+}
+
+/* ---- 出厂色板（dark）：与主题 _variables.scss 的 [data-theme="dark"] 对齐 -- */
+html[data-skin="official"][data-theme="dark"] {
+  --red-0: var(--red-1);
+  --red-4: rgba(255, 208, 208, 0.5);
+  --red-5: rgba(255, 228, 228, 0.15);
+  --red-5-5: rgba(255, 236, 236, 0.05);
+  --red-6: rgba(255, 243, 243, 0.2);
+}
+
+/* ---- 官方 demo 字体栈 ---------------------------------------------------- */
+html[data-skin="official"] body {
+  font-family: "LXGW WenKai", "Mulish", "Noto Serif SC", -apple-system,
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+html[data-skin="official"] .article-entry pre,
+html[data-skin="official"] .article-entry code,
+html[data-skin="official"] .article-entry kbd {
+  font-family: Menlo, Monaco, Consolas, monospace;
+}
+
+/* LXGW WenKai 由皮肤切换脚本按需挂载
+ * https://fontsapi.zeoseven.com/292/main/result.css（与官方 demo 同源）。
+ */

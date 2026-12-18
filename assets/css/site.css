@@ -270,11 +270,13 @@
 /* ---- 视觉精修（2026-12-15）----------------------------------------------
  * 配色走 params.yml 的 internal_theme（沉稳朱砂红），这里只补主题没做好的
  * 层次与对比度。全部用主题已有 CSS 变量，明暗双模式自动适配；不碰主题源码。
+ * 全部限定在 html:not([data-skin="official"])：官方原版皮肤下回到主题出厂样式
+ * （见 assets/css/skin-official.css 与 assets/js/skin-official.js）。
  * ----------------------------------------------------------------------- */
 
 /* banner 白字压在亮云上对比不足：加一层极淡的暖色渐罩（img 的 mask 在 -2 层，
  * 这里在 header-outer 内铺 -1 层，正好夹在图和标题之间），再收紧标题字距。 */
-#header-outer::before {
+html:not([data-skin="official"]) #header-outer::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -288,27 +290,27 @@
   );
 }
 
-#logo,
-#subtitle {
+html:not([data-skin="official"]) #logo,
+html:not([data-skin="official"]) #subtitle {
   text-shadow:
     0 1px 2px rgba(0, 0, 0, 0.45),
     0 2px 16px rgba(0, 0, 0, 0.55);
 }
 
-#logo {
+html:not([data-skin="official"]) #logo {
   letter-spacing: 3px;
 }
 
 /* 导航项：出厂 opacity 0.7 在浅色底上偏淡，提到 0.85，hover 给一条朱砂下划线 */
-.main-nav-link {
+html:not([data-skin="official"]) .main-nav-link {
   opacity: 0.85;
 }
 
-.main-nav-link-wrap {
+html:not([data-skin="official"]) .main-nav-link-wrap {
   position: relative;
 }
 
-.main-nav-link-wrap::after {
+html:not([data-skin="official"]) .main-nav-link-wrap::after {
   content: "";
   position: absolute;
   left: 15px;
@@ -321,42 +323,42 @@
   transition: transform 0.25s ease;
 }
 
-.main-nav-link-wrap:hover::after {
+html:not([data-skin="official"]) .main-nav-link-wrap:hover::after {
   transform: scaleX(1);
 }
 
 /* 卡片层次：出厂卡片是平白块，补一层柔和阴影，hover 再抬起 */
-.post-wrap {
+html:not([data-skin="official"]) .post-wrap {
   box-shadow: var(--shadow-card);
   transition: 0.3s;
 }
 
-.post-wrap:hover {
+html:not([data-skin="official"]) .post-wrap:hover {
   box-shadow: var(--shadow-card-hover);
 }
 
 /* 正文排版：行高与段距放宽，长文读着不挤；标题上下留白拉开层级 */
-.article-entry {
+html:not([data-skin="official"]) .article-entry {
   line-height: 1.85;
 }
 
-.article-entry p {
+html:not([data-skin="official"]) .article-entry p {
   line-height: 1.85;
   margin: 1.15em 0;
 }
 
-.article-entry h2,
-.article-entry h3 {
+html:not([data-skin="official"]) .article-entry h2,
+html:not([data-skin="official"]) .article-entry h3 {
   margin-top: 1.8em;
   margin-bottom: 0.7em;
 }
 
-.article-entry blockquote {
+html:not([data-skin="official"]) .article-entry blockquote {
   border-left-color: var(--red-3);
   border-radius: 0 6px 6px 0;
 }
 
-.article-entry img {
+html:not([data-skin="official"]) .article-entry img {
   border-radius: 8px;
 }
 
