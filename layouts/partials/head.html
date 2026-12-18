@@ -1,5 +1,6 @@
-{{- /* 站点层覆盖（基准 v0.16.1）：与主题同名文件仅差一处 —— iconfont preload
-   由 //at.alicdn.com/t/c/font_<icon_font>.woff2 改为本站 /fonts/iconfont.woff2。
+{{- /* 站点层覆盖（基准 v0.16.1）：与主题同名文件的差异 ——
+   1) iconfont preload 由 //at.alicdn.com/t/c/font_<icon_font>.woff2 改为本站 /fonts/iconfont.woff2；
+   2) 追加 site.css 与 js/stats-polish.js（均走 Hugo Pipes 指纹）。
    主题升级后需重新对比本文件。 */ -}}
 <meta charset="utf-8" />
 <meta
@@ -138,6 +139,10 @@
 {{- with resources.Get "css/site.css" -}}
   {{- $siteCss := . | minify | fingerprint "sha384" -}}
   <link rel="stylesheet" href="{{ $siteCss.RelPermalink }}" integrity="{{ $siteCss.Data.Integrity }}" crossorigin="anonymous" />
+{{- end -}}
+{{- with resources.Get "js/stats-polish.js" -}}
+  {{- $siteJs := . | minify | fingerprint "sha384" -}}
+  <script src="{{ $siteJs.RelPermalink }}" integrity="{{ $siteJs.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end -}}
 <!-- photo-swipe -->
 {{- partial "helpers/cdnCss.html" (dict "name" "photoswipe" "ctx" . "async" true) -}}

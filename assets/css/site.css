@@ -402,3 +402,99 @@ html[data-theme="dark"] #comments .comment-feedback-btn:hover {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* ---- 页脚访问统计胶囊（assets/js/stats-polish.js 注入结构）----------------
+ * 不蒜子的容器会拿到 inline display:inline，这里必须 !important 才能改成 flex。
+ * 配色全部走主题 CSS 变量，material_theme 切主色 / 暗黑模式自动跟随。
+ */
+#footer .footer-stats {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  padding: 7px 17px;
+  border: 1px solid var(--red-3, rgba(190, 13, 27, 0.22));
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(190, 13, 27, 0.08),
+    rgba(190, 13, 27, 0.02)
+  );
+  box-shadow: 0 2px 14px -10px rgba(190, 13, 27, 0.55);
+  font-size: 13px;
+  line-height: 1.4;
+  transition: transform 0.25s ease, box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+#footer .footer-stats:hover {
+  transform: translateY(-2px);
+  border-color: var(--red-2, rgba(190, 13, 27, 0.4));
+  box-shadow: 0 8px 20px -12px rgba(190, 13, 27, 0.75);
+}
+
+#footer .footer-stats .bz-item {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+#footer .footer-stats .bz-item.is-ready {
+  opacity: 1;
+  transform: none;
+}
+
+/* 数字刷新时短暂提亮，提示数据在更新 */
+#footer .footer-stats .bz-item.is-bump [id^="busuanzi_value_"] {
+  animation: bz-bump 0.7s ease;
+}
+
+@keyframes bz-bump {
+  0% { color: var(--red-1, #c52532); transform: scale(1.12); }
+  100% { color: var(--red-0, #be0d1b); transform: scale(1); }
+}
+
+#footer .footer-stats [id^="busuanzi_value_"] {
+  display: inline-block;
+  min-width: 4.5em;
+  color: var(--red-0, #be0d1b);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+#footer .footer-stats .icon-eye,
+#footer .footer-stats .icon-user {
+  color: var(--red-1, #c52532);
+  font-size: 15px;
+}
+
+#footer .footer-stats .bz-sep {
+  width: 1px;
+  height: 13px;
+  background: var(--red-3, rgba(190, 13, 27, 0.22));
+}
+
+/* JSONP 彻底失败时不留空标签 */
+#footer .footer-stats .bz-item.is-unavailable [id^="busuanzi_value_"]::after {
+  content: "—";
+}
+
+@media (max-width: 768px) {
+  #footer .footer-stats {
+    gap: 10px;
+    padding: 6px 13px;
+    font-size: 12px;
+  }
+  #footer .footer-stats .icon-eye,
+  #footer .footer-stats .icon-user {
+    font-size: 14px;
+  }
+  #footer .footer-stats [id^="busuanzi_value_"] {
+    min-width: 4em;
+  }
+}
