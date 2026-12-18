@@ -77,7 +77,7 @@ banner_srcset:
     - src: "images/banner-demo.avif"
       media: "(min-width: 800px)"
 
-avatar: "avatar.webp"   # 主题拼成 /avatar/{值}，文件在 static/avatar/
+avatar: "avatar-demo.webp"   # 主题拼成 /avatar/{值}，文件在 static/avatar/
 
 # Control the display of the post cover
 # If not set, the banner image will be displayed by default
