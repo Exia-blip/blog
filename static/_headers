@@ -28,8 +28,11 @@
 
 # Service Worker 固定路径 /sw.js，不做内容哈希。必须每次回源校验，
 # 否则新版本发布后浏览器可能 4 小时内检查不到更新，继续用旧缓存跑旧页面。
+# 注意 Cloudflare 的 Browser Cache TTL（默认 4h）会重写比它短的 max-age，
+# 所以这里用 no-store + CDN-Cache-Control no-store，浏览器和边缘都不缓存。
 /sw.js
-    Cache-Control: no-cache
+    Cache-Control: no-store
+    CDN-Cache-Control: no-store
 
 # 主题用 helpers/ts.html 把 TypeScript 编到固定名（aos.js / main.js /
 # pjax_main.js / insert_highlight.js / tabs.js），全部**不带哈希**。
