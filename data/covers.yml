@@ -2,9 +2,9 @@
 # randomCover 每次构建前 shuffle，同屏不会重样；全部是站内文件，零外部请求。
 # 想固定某篇封面：在该篇 front matter 写 cover: /img/xxx.svg（优先于此池）
 
-- /images/banner.webp
+- /images/banner-crimson.webp
 - /images/reimu.png
-- /images/taichi.png
+- /images/taichi-crimson.png
 - /img/covers/audit-log.svg
 - /img/covers/bloom-filter.svg
 - /img/covers/cache-key.svg

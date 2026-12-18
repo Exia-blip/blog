@@ -62,7 +62,7 @@ subtitle:
     smartBackspace: false       # 智能退格，只删除不同的部分
   text: "记录、拆解、复现。"        # 当 typing.enable = false 时使用
 
-banner: "images/banner.webp"
+banner: "images/banner-crimson.webp"
 # You can also write it in the form of the following url
 # banner: "https://example.com"
 
@@ -74,7 +74,7 @@ banner_srcset:
       media: "(max-width: 479px)"
     - src: "images/banner-800w.webp"
       media: "(max-width: 799px)"
-    - src: "images/banner.webp"
+    - src: "images/banner-crimson.webp"
       media: "(min-width: 800px)"
 
 avatar: "avatar.webp"   # 主题拼成 /avatar/{值}，文件在 static/avatar/
@@ -120,7 +120,7 @@ footer:
   count: true
   busuanzi: false             # 依赖外站 busuanzi.ibruce.info，实测不可达；PV 走 Waline pageview
   icon:
-    url: "../images/taichi.png" # this path is relative to the css/main.css, so it needs to go up one level to reach the images folder
+    url: "../images/taichi-crimson.png" # this path is relative to the css/main.css, so it needs to go up one level to reach the images folder
     rotate: true
     mask: true # whether to use the images as a mask
 
@@ -571,7 +571,7 @@ top:
   enable: true
   position: right # left or right
   icon:
-    url: "../images/taichi.png" # this path is relative to the css/main.css, so it needs to go up one level to reach the images folder
+    url: "../images/taichi-crimson.png" # this path is relative to the css/main.css, so it needs to go up one level to reach the images folder
     rotate: true
     mask: true # whether to use the images as a mask
 
@@ -606,7 +606,7 @@ sponsor:
     ja: コーヒーを買ってください
     pt-BR: Compre-me um café
   icon:
-    url: "../images/taichi.png" # this path is relative to the css/main.css, so it needs to go up one level to reach the images folder
+    url: "../images/taichi-crimson.png" # this path is relative to the css/main.css, so it needs to go up one level to reach the images folder
     rotate: true
     mask: true # whether to use the images as a mask
   qr:
