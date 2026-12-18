@@ -26,6 +26,11 @@
 /css/*
     Cache-Control: public, max-age=31536000, immutable
 
+# Service Worker 固定路径 /sw.js，不做内容哈希。必须每次回源校验，
+# 否则新版本发布后浏览器可能 4 小时内检查不到更新，继续用旧缓存跑旧页面。
+/sw.js
+    Cache-Control: no-cache
+
 # 主题用 helpers/ts.html 把 TypeScript 编到固定名（aos.js / main.js /
 # pjax_main.js / insert_highlight.js / tabs.js），全部**不带哈希**。
 # 原来打算给 /ts/* 上 immutable，那是 Stack 的目录；reimu 是 /js/，

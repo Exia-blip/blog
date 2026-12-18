@@ -17,13 +17,21 @@ const cacheDomain = [
   "cdn.jsdelivr.net",
 ];
 
-// 安装时预加载必要内容
+// 安装时预加载必要内容，并立即跳过等待：
+// 旧 SW 若一直停在 waiting，访客普通刷新永远拿不到新版页面。
 self.addEventListener("install", (event: ExtendableEvent) => {
   console.log(`Service Worker ${VERSION} installing.`);
-  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(preCache)));
+  event.waitUntil(
+    caches
+      .open(VERSION)
+      .then((cache) => cache.addAll(preCache))
+      .then(() =>
+        (self as unknown as ServiceWorkerGlobalScope).skipWaiting(),
+      ),
+  );
 });
 
-async function cacheRequest(request, options?) {
+async function cacheRequest(request: Request, options?: RequestInit) {
   let responseToCache: Response;
   try {
     responseToCache = await fetch(request);
@@ -36,7 +44,8 @@ async function cacheRequest(request, options?) {
   return responseToCache;
 }
 
-async function respondRequest(request, options?) {
+// 跨域 CDN 资源：原策略保留（命中缓存即返回）
+async function respondRequest(request: Request, options?: RequestInit) {
   const response = await caches.match(request);
   if (response) {
     return response;
@@ -44,40 +53,88 @@ async function respondRequest(request, options?) {
   return cacheRequest(request, options);
 }
 
+// 页面导航（HTML）：必须网络优先，否则发新文章 / 改样式后访客普通刷新
+// 会一直停在旧版本，只能强刷或等 SW 换版本才能看到更新。
+async function networkFirst(request: Request) {
+  try {
+    const response = await fetch(request);
+    if (response && response.ok) {
+      const cache = await caches.open(VERSION);
+      cache.put(request, response.clone());
+    }
+    return response;
+  } catch (e) {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    throw e;
+  }
+}
+
+// 同源其他静态资源：先回缓存、后台更新。
+// 带指纹的 CSS/JS 内容不可变，命中即命中；无指纹图片 / 固定名脚本下次访问拿到新版。
+async function staleWhileRevalidate(request: Request) {
+  const cache = await caches.open(VERSION);
+  const cached = await cache.match(request);
+  const update = fetch(request)
+    .then((response) => {
+      if (response && response.ok) {
+        cache.put(request, response.clone());
+      }
+      return response;
+    })
+    .catch(() => undefined);
+  if (cached) {
+    update.catch(() => undefined);
+    return cached;
+  }
+  const fresh = await update;
+  if (fresh) return fresh;
+  return fetch(request);
+}
+
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   // 检查请求的域名是否在 CacheDomain 中
   if (cacheDomain.includes(url.hostname)) {
     event.respondWith(respondRequest(event.request));
-  } else {
-    // 检查请求是否为 POST 或带有查询参数的 GET 这样可避免错误缓存
-    if (
-      event.request.method === "POST" ||
-      (event.request.method === "GET" && url.search)
-    ) {
-      try {
-        event.respondWith(fetch(event.request));
-      } catch (e) {
-        event.respondWith(fetch(event.request, { mode: "no-cors" }));
-      }
-    } else {
-      event.respondWith(respondRequest(event.request, { mode: "no-cors" }));
-    }
+    return;
   }
+  // 拒绝 POST 与带查询参数的 GET，避免错误缓存
+  if (
+    event.request.method === "POST" ||
+    (event.request.method === "GET" && url.search)
+  ) {
+    event.respondWith(
+      fetch(event.request).catch(() =>
+        fetch(event.request, { mode: "no-cors" }),
+      ),
+    );
+    return;
+  }
+  if (event.request.mode === "navigate") {
+    event.respondWith(networkFirst(event.request));
+    return;
+  }
+  event.respondWith(staleWhileRevalidate(event.request));
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (VERSION !== cacheName) {
-            console.log(`Service Worker: deleting old cache ${cacheName}`);
-            return caches.delete(cacheName);
-          }
-        }),
-      );
-    }),
+    caches
+      .keys()
+      .then((cacheNames) =>
+        Promise.all(
+          cacheNames.map((cacheName) => {
+            if (VERSION !== cacheName) {
+              console.log(`Service Worker: deleting old cache ${cacheName}`);
+              return caches.delete(cacheName);
+            }
+          }),
+        ),
+      )
+      .then(() =>
+        (self as unknown as ServiceWorkerGlobalScope).clients.claim(),
+      ),
   );
   console.log(`Service Worker ${VERSION} activated.`);
 });

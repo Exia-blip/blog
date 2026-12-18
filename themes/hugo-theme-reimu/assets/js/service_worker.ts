@@ -1,4 +1,8 @@
 if ("serviceWorker" in navigator && window.siteConfig.swPath) {
+  // 首次访问时还没有 controller，clients.claim() 触发的 controllerchange
+  // 不应该让页面无意义地刷新一次；只有此前已被旧 SW 接管时才刷新到新版本。
+  const hadController = !!navigator.serviceWorker.controller;
+
   _$("#notification-update-btn").onclick = () => {
     try {
       navigator.serviceWorker.getRegistration().then((reg) => {
@@ -13,28 +17,14 @@ if ("serviceWorker" in navigator && window.siteConfig.swPath) {
     _$(".notification-wrapper").classList.remove("show");
   };
 
-  function emitUpdate() {
-    _$(".notification-wrapper").classList.add("show");
-  }
-
   navigator.serviceWorker
     .register(siteConfig.swPath)
     .then((registration) => {
       console.log("Service Worker 注册成功: ", registration);
-      if (registration.waiting) {
-        emitUpdate();
-        return;
-      }
+      // 新版 SW 在 install 阶段自行 skipWaiting，activate 后自动接管并刷新，
+      // 不再弹「点击更新」通知，避免与自动刷新冲突。
       registration.onupdatefound = () => {
         console.log("Service Worker 更新中...");
-        const installingWorker = registration.installing;
-        installingWorker.onstatechange = () => {
-          if (installingWorker.state === "installed") {
-            if (navigator.serviceWorker.controller) {
-              emitUpdate();
-            }
-          }
-        };
       };
     })
     .catch((error) => {
@@ -43,7 +33,7 @@ if ("serviceWorker" in navigator && window.siteConfig.swPath) {
 
   let refreshing = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing) {
+    if (refreshing || !hadController) {
       return;
     }
     refreshing = true;
