@@ -1,0 +1,59 @@
+# ---------------------------------------------------------------------------
+# 站级 i18n 覆盖（英文站 /en/）
+# 与 i18n/zh.toml 结构对齐；未列出的键走主题 i18n/en.yml。
+# 值里的 {{ .Count }} 等占位符是 Go template，原样保留。
+# ---------------------------------------------------------------------------
+
+# 菜单里 posts / labs 是本站新增键（主题 en.yml 无 posts 顶层键）
+posts = "Posts"
+labs = "Labs"
+pitfalls = "Pitfalls"
+
+[list]
+    page = "{{ .Count }} posts"
+    section = "All"
+
+[article]
+    readingTime = "{{ .Count }} min read"
+    lastUpdatedOn = "Last updated"
+    pitfalls = "Pitfalls"
+
+    [article.codeblock]
+        copy = "Copy"
+        copied = "Copied"
+
+[search]
+    placeholder = "Search posts, tags…"
+    resultTitle = "#PAGES_COUNT results (#TIME_SECONDS s)"
+
+[widget]
+    [widget.archives]
+        more = "View all"
+
+[cookies]
+    title = "Cookie consent"
+    text = "This site uses cookies to save your preferences: analytics for self-hosted visit stats, functional for comment sign-in state. Accept all, reject all, or choose per category."
+    acceptAll = "Accept all"
+    deny = "Necessary only"
+    managePreferences = "Manage preferences"
+    settingsTitle = "Cookie preferences"
+    savePreferences = "Save preferences"
+    cancel = "Cancel"
+    footerLink = "Cookie settings"
+    commentsDisabled = "Accept functional cookies to show comments."
+
+    [cookies.necessary]
+        title = "Necessary"
+        text = "Stores your cookie choice. Cannot be disabled."
+
+    [cookies.analytics]
+        title = "Analytics"
+        text = "Self-hosted visit stats: page path and referrer domain only, no cross-site tracking."
+
+    [cookies.functional]
+        title = "Functional"
+        text = "Used for Waline comment sign-in state and UI preferences."
+
+[pagination]
+    jumpToPage = "Go to page"
+    jump = "Go"

@@ -10,3 +10,10 @@
     # 中文分词：关闭会让 .WordCount / .Summary 按英文空格切分
     hasCJKLanguage = true
     locale = "zh-CN"
+
+# 英文站：默认语言 zh 在根路径，en 在 /en/ 下（defaultContentLanguageInSubdir=false）
+# 文章需有对应译文才会出现在英文站列表；未翻译的文章切换时会提示。
+[en]
+    label = "English"
+    weight = 2
+    locale = "en-US"
