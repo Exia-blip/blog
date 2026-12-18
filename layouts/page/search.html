@@ -22,20 +22,22 @@
       "c" (delimit (.Params.categories | default slice) " ")
     ) -}}
 {{- end -}}
-<div class="search-page" data-aos="{{ .Site.Params.animation.options.archive.whole }}">
-  <div class="search-page__box">
-    <input
-      id="search-input"
-      class="search-page__input"
-      type="search"
-      autocomplete="off"
-      spellcheck="false"
-      placeholder="搜标题、摘要、标签、分类…"
-      aria-label="站内搜索"
-    />
-    <div class="search-page__hint">共 {{ len site.RegularPages }} 篇，输入关键词即时过滤</div>
+<div class="archives-outer-wrap" data-aos="{{ .Site.Params.animation.options.archive.whole }}">
+  <div class="search-page">
+    <div class="search-page__box">
+      <input
+        id="search-input"
+        class="search-page__input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="搜标题、摘要、标签、分类…"
+        aria-label="站内搜索"
+      />
+      <div class="search-page__hint">共 {{ len site.RegularPages }} 篇，输入关键词即时过滤</div>
+    </div>
+    <div id="search-hits" class="search-page__hits" aria-live="polite"></div>
   </div>
-  <div id="search-hits" class="search-page__hits" aria-live="polite"></div>
 </div>
 <script id="search-index" type="application/json">{{ $idx | jsonify | safeJS }}</script>
 <script>

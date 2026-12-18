@@ -68,9 +68,11 @@
   white-space: nowrap;
 }
 
-/* ---- 本地搜索页（layouts/page/search.html）------------------------------- */
+/* ---- 本地搜索页（layouts/page/search.html）-------------------------------
+ * 外层借用主题的 .archives-outer-wrap 白卡片，与归档/分类页同一容器。
+ */
 .search-page {
-  padding: 0 0 2rem;
+  padding: 20px 24px 8px;
 }
 
 .search-page__box {
@@ -112,7 +114,7 @@
   flex-direction: column;
   gap: 0.25em;
   padding: 0.9em 1em;
-  background: var(--color-wrap, #fff);
+  background: var(--red-6, #fff7f7);
   border-left: 3px solid var(--red-3, #ffafaf);
   border-radius: 6px;
   text-decoration: none !important;

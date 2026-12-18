@@ -2,7 +2,7 @@
   文末「踩坑记录」块。数据源：文章 front matter 的 pitfalls 数组（字符串，支持行内 Markdown）。
   由项目层 layouts/partials/article.html 在正文之后调用；没写 pitfalls 的文章不输出任何东西。
   相对 Stack 时期的改动：标题文案改走 i18n（reimu 没有 article.pitfalls 键，这里用 pitfalls），
-  类名保持 article-pitfalls 不变，样式在 static/css/site.css。
+  类名保持 article-pitfalls 不变，样式在 assets/css/site.css。
 */ -}}
 {{- with .Params.pitfalls -}}
 <section class="article-pitfalls">

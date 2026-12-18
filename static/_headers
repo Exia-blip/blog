@@ -44,7 +44,7 @@
 /waline/*
     Cache-Control: public, max-age=2592000
 
-# 字体：woff2 文件名固定（Inter / JetBrains Mono / iconfont），
+# 字体：woff2 文件名固定（本站只剩 iconfont），
 # 换字体必然换文件名前缀，所以 immutable 可以吃满。
 /fonts/*
     Cache-Control: public, max-age=31536000, immutable
