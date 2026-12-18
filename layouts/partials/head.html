@@ -139,6 +139,11 @@
   {{- $siteCss := . | minify | fingerprint "sha384" -}}
   <link rel="stylesheet" href="{{ $siteCss.RelPermalink }}" integrity="{{ $siteCss.Data.Integrity }}" crossorigin="anonymous" />
 {{- end -}}
+<!-- 音乐播放器扩展控制（播放/暂停/倍速）；defer 保证 DOM 就绪后执行 -->
+{{- with resources.Get "js/music-controls.js" -}}
+  {{- $musicJs := . | minify | fingerprint "sha384" -}}
+  <script defer src="{{ $musicJs.RelPermalink }}" integrity="{{ $musicJs.Data.Integrity }}" crossorigin="anonymous"></script>
+{{- end -}}
 <!-- photo-swipe -->
 {{- partial "helpers/cdnCss.html" (dict "name" "photoswipe" "ctx" . "async" true) -}}
 <!-- katex -->

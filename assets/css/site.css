@@ -402,3 +402,51 @@ html[data-theme="dark"] #comments .comment-feedback-btn:hover {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* ---- 音乐播放器扩展控制：播放/暂停 + 倍速 ---------------------------------
+ * 由 assets/js/music-controls.js 注入到 APlayer 的 .aplayer-controller 前。
+ * 颜色跟随 material_theme 的 --color-link / --red-0，明暗自动切换。
+ * ------------------------------------------------------------------------- */
+.music-extra-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 2px 0 4px;
+}
+.music-extra-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1;
+  color: var(--color-link, #be0d1b);
+  background: transparent;
+  border: 1px solid var(--red-3, rgba(190, 13, 27, 0.35));
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.music-extra-btn:hover {
+  color: var(--color-wrap, #fff);
+  background: var(--red-0, #be0d1b);
+  border-color: var(--red-0, #be0d1b);
+}
+.music-extra-btn svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+.music-extra-toggle .ico-pause {
+  display: none;
+}
+.music-extra-toggle.is-playing .ico-play {
+  display: none;
+}
+.music-extra-toggle.is-playing .ico-pause {
+  display: inline-block;
+}
