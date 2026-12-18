@@ -27,7 +27,7 @@ pitfalls:
 
 > 拆解线新篇。前两篇写了域名跨源、接口形状错位，那两次都是「请求发出去了但结果不对」。这次反过来：**按钮点了根本没请求发出去**，问题出在浏览器之外。
 
-![mailto 与站内表单的提交链路对比](/img/feedback-form-mailto.svg)
+![mailto 与站内表单的提交链路对比](/img/feedback-form-mailto-v2.svg)
 
 ## 现象
 
