@@ -88,3 +88,42 @@ html[data-skin="official"] .article-entry kbd {
 /* LXGW WenKai 由皮肤切换脚本按需挂载
  * https://fontsapi.zeoseven.com/292/main/result.css（与官方 demo 同源）。
  */
+
+/* ---- 菜单项：深红实底版（对齐 demo 主色 #be0d1b）--------------------------
+ * 原主题仅激活项是实底，其余白底红框；这里把侧栏菜单项统一成深红实底 +
+ * 白字/白图标（明暗模式一致），悬停加深上浮，激活项反向渐变 + 白描边区分。
+ * ------------------------------------------------------------------------- */
+html[data-skin="official"] .sidebar-menu-link-wrap {
+  background: linear-gradient(180deg, #c9152a 0%, #be0d1b 55%, #9b0a15 100%);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 3px 10px rgba(190, 13, 27, 0.22);
+  opacity: 0.92;
+}
+
+html[data-skin="official"] .sidebar-menu-link-wrap .sidebar-menu-link,
+html[data-skin="official"] .sidebar-menu-link-wrap .sidebar-menu-icon {
+  color: #fff;
+  opacity: 0.95;
+}
+
+html[data-skin="official"] .sidebar-menu-link-wrap:hover {
+  background: linear-gradient(180deg, #d81b30 0%, #be0d1b 50%, #8c0812 100%);
+  border-color: #fff;
+  opacity: 1;
+  box-shadow: 0 5px 14px rgba(190, 13, 27, 0.35);
+}
+
+html[data-skin="official"] .sidebar-menu-link-wrap.link-active {
+  background: linear-gradient(180deg, #a50b17 0%, #be0d1b 48%, #d41a2c 100%);
+  border-color: #fff;
+  box-shadow:
+    0 0 0 2px rgba(190, 13, 27, 0.18),
+    0 5px 14px rgba(190, 13, 27, 0.4);
+  opacity: 1;
+}
+
+html[data-skin="official"] .sidebar-menu-link-wrap.link-active .sidebar-menu-link,
+html[data-skin="official"] .sidebar-menu-link-wrap.link-active .sidebar-menu-icon {
+  color: #fff;
+  opacity: 1;
+}

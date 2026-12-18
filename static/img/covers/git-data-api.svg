@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 520" width="860" height="520" role="img" aria-label="git push 被代理 502 掐断后改走 Git Data API：blob、tree、commit、ref 四步写入；本地与远端提交 tree 和 parent 相同但 author 身份时间不同导致 SHA 不同">
+  <rect width="860" height="520" fill="#1e060b"/>
+  <text x="30" y="46" fill="#f9e0e5" font-family="system-ui,sans-serif" font-size="23" font-weight="700">push 被 502 掐断：改走 Git Data API</text>
+  <text x="30" y="74" fill="#9d8c8f" font-family="system-ui,sans-serif" font-size="14">两条路径写同一个仓库 · tree/parent 一致 · author 不同导致 SHA 不同</text>
+
+  <g font-family="system-ui,sans-serif">
+    <rect x="30" y="96" width="386" height="176" rx="6" fill="#380b15" stroke="#ee536b"/>
+    <text x="48" y="126" fill="#ee536b" font-size="16" font-weight="700">git push</text>
+    <text x="48" y="158" fill="#eeb4c0" font-size="13">CONNECT tunnel failed: 502</text>
+    <text x="48" y="186" fill="#9d8c8f" font-size="13">git transport 走 CONNECT 隧道</text>
+    <text x="48" y="214" fill="#9d8c8f" font-size="13">api.github.com 同期返回 200</text>
+    <text x="48" y="250" fill="#ee536b" font-size="13">→ 协议层被拦，HTTPS API 可用</text>
+
+    <rect x="444" y="96" width="386" height="176" rx="6" fill="#2f0910" stroke="#d52343"/>
+    <text x="462" y="126" fill="#d52343" font-size="16" font-weight="700">Git Data API · 四步</text>
+    <text x="462" y="158" fill="#eeb4c0" font-size="13">POST  /git/blobs   → blob SHA</text>
+    <text x="462" y="186" fill="#eeb4c0" font-size="13">POST  /git/trees   → tree SHA</text>
+    <text x="462" y="214" fill="#eeb4c0" font-size="13">POST  /git/commits → commit SHA</text>
+    <text x="462" y="242" fill="#eeb4c0" font-size="13">PATCH /git/refs/heads/main</text>
+  </g>
+
+  <g font-family="system-ui,sans-serif">
+    <rect x="30" y="288" width="800" height="216" rx="6" fill="#2e0a11" stroke="#581522"/>
+    <text x="48" y="318" fill="#e74d6b" font-size="15" font-weight="700">等价提交：tree 相同，SHA 不同</text>
+    <text x="48" y="350" fill="#eeb4c0" font-size="13">local   9bbbc82   tree=3886d9ed   parent=8d84b64</text>
+    <text x="48" y="376" fill="#eeb4c0" font-size="13">remote  9834e68   tree=3886d9ed   parent=8d84b64</text>
+    <line x1="48" y1="390" x2="812" y2="390" stroke="#581522"/>
+    <text x="48" y="416" fill="#9d8c8f" font-size="13">local  author = noreply.github.com @1797005707</text>
+    <text x="48" y="440" fill="#9d8c8f" font-size="13">remote author = gmail.com          @1797005866</text>
+    <text x="48" y="470" fill="#d91b1c" font-size="13">author/committer 参与 SHA-1，不参与 tree → 差 159 秒就够改 SHA</text>
+    <text x="48" y="492" fill="#d52343" font-size="13">判据：git rev-parse &lt;sha&gt;^{tree} 相同即可放心 rebase</text>
+  </g>
+</svg>

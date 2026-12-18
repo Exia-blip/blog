@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 520" width="860" height="520" role="img" aria-label="六个提交的 check-runs 实测：HEAD 带 CF-Pages-Skip 时整次 push 被 Pages 跳过，内容提交连 check 都没有，补空提交才触发 Pages 构建">
+  <rect width="860" height="520" fill="#1e060b"/>
+  <text x="30" y="46" fill="#f9e0e5" font-family="system-ui,sans-serif" font-size="23" font-weight="700">skip 是 push 级，不是 commit 级</text>
+  <text x="30" y="74" fill="#9d8c8f" font-family="system-ui,sans-serif" font-size="14">六个提交逐个查 check-runs · 线上 sitemap 卡在 86 直到补空提交</text>
+
+  <g font-family="system-ui,sans-serif" font-size="13">
+    <rect x="30" y="96" width="800" height="34" rx="4" fill="#2e0a11"/>
+    <text x="44" y="118" fill="#9d8c8f" font-weight="700">提交</text>
+    <text x="164" y="118" fill="#9d8c8f" font-weight="700">角色</text>
+    <text x="404" y="118" fill="#9d8c8f" font-weight="700">check-runs</text>
+    <text x="660" y="118" fill="#9d8c8f" font-weight="700">Pages</text>
+
+    <text x="44" y="160" fill="#eeb4c0">52d2fa5</text>
+    <text x="164" y="160" fill="#eeb4c0">内容（同 push）</text>
+    <text x="404" y="160" fill="#ee536b">0</text>
+    <text x="660" y="160" fill="#ee536b">无</text>
+
+    <text x="44" y="200" fill="#eeb4c0">bf60ded</text>
+    <text x="164" y="200" fill="#d91b1c">CHANGELOG 带 skip</text>
+    <text x="404" y="200" fill="#eeb4c0">1 · build</text>
+    <text x="660" y="200" fill="#ee536b">无</text>
+
+    <text x="44" y="240" fill="#eeb4c0">59f14ab</text>
+    <text x="164" y="240" fill="#d52343">补的空提交</text>
+    <text x="404" y="240" fill="#eeb4c0">2 · Pages + build</text>
+    <text x="660" y="240" fill="#d52343">有 → 86→97</text>
+
+    <text x="44" y="280" fill="#eeb4c0">29bfc3f</text>
+    <text x="164" y="280" fill="#eeb4c0">LICENSE 修复</text>
+    <text x="404" y="280" fill="#eeb4c0">2</text>
+    <text x="660" y="280" fill="#d52343">有</text>
+
+    <text x="44" y="320" fill="#eeb4c0">8154c0f</text>
+    <text x="164" y="320" fill="#eeb4c0">抓帧修订</text>
+    <text x="404" y="320" fill="#eeb4c0">2</text>
+    <text x="660" y="320" fill="#d52343">有</text>
+
+    <text x="44" y="360" fill="#eeb4c0">c9a7d0b</text>
+    <text x="164" y="360" fill="#d91b1c">CHANGELOG 单独 push</text>
+    <text x="404" y="360" fill="#eeb4c0">1 · build</text>
+    <text x="660" y="360" fill="#d52343">跳过（预期）</text>
+
+    <line x1="30" y1="378" x2="830" y2="378" stroke="#581522" stroke-width="2"/>
+  </g>
+
+  <g font-family="system-ui,sans-serif">
+    <rect x="30" y="394" width="800" height="110" rx="6" fill="#2e0a11" stroke="#581522"/>
+    <text x="46" y="422" fill="#ee536b" font-size="14" font-weight="700">✗ 反例：内容 + skip 文档同一次 push</text>
+    <text x="46" y="448" fill="#eeb4c0" font-size="13">HEAD 带 skip → Pages 吞掉整次 push，5 篇压在线下</text>
+    <text x="46" y="478" fill="#d52343" font-size="13">✓ 正解：内容先 push（构建 1 次），skip 文档单独 push（0 次）</text>
+    <text x="46" y="496" fill="#9d8c8f" font-size="12">判据：check-runs 有 Pages + 线上 sitemap 条数变 + 页面 md5 一致</text>
+  </g>
+</svg>
