@@ -689,26 +689,27 @@ pace:
 player:
   disable_on_mobile: false
   position: before_sidebar # before_sidebar | after_sidebar | after_widget
-  # if you enable meting, you must enable aplayer first
+  # 对齐官方 demo：左上角侧栏 APlayer + Meting（网易云歌单 2265921590）
+  # 与 demo 同款配置：before_sidebar / 非固定 / 随机顺序 / 列表折叠
   aplayer:
     # https://github.com/DIYgod/APlayer
-    enable: false
+    enable: true
     options:
       audio: []
-      fixed: true
+      fixed: false
       autoplay:
       loop:
-      order:
+      order: random
       preload:
       volume:
       mutex:
-      listFolded:
+      listFolded: true
       lrcType:
   meting:
     # https://github.com/metowolf/MetingJS
     # if you want to use meting, please enable aplayer first
-    enable: false
-    meting_api: # custom api
+    enable: true
+    meting_api: "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r"
     options:
       id: 2265921590
       server: netease

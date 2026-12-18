@@ -34,6 +34,17 @@
     return script;
   };
   var commentConfigKeys = ['valine', 'waline', 'twikoo', 'gitalk', 'giscus', 'utterances', 'beaudar', 'disqus'];
+  // 本地静态预览（python -m http.server / dev-server.mjs 等没有 Functions 的环境）：
+  // /wl-v2/* 不存在，Waline 请求会拿到 HTML（404/501）并报 JSON 解析错误。
+  // 环回域名且非 wrangler dev 默认端口 8788 时跳过真实请求，只显示占位提示；
+  // 需要本地联调后端时加 ?comments=1 强制开启。
+  var isStaticPreview = (function () {
+    try {
+      if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return false;
+      if (new URLSearchParams(location.search).get('comments') === '1') return false;
+      return location.port !== '8788';
+    } catch (e) { return false; }
+  })();
   var commentConfig = {
     {{- if $commentSystems.valine -}}
     valine: {
@@ -85,6 +96,10 @@
         const container = document.querySelector('.waline-comment');
         if (!container) return;
         container.style.display = 'block';
+        if (isStaticPreview) {
+          container.innerHTML = '<div class="waline-static-notice">本地静态预览：评论区依赖 Cloudflare Pages Functions（/wl-v2），部署后自动启用。</div>';
+          return;
+        }
 
         let walineInit;
         const walineCdn = '{{ index (partial "helpers/vendorCdn.html" (dict "item" $js.waline "ctx" $site)) 0 }}';
@@ -686,6 +701,10 @@
 
       var text = '【站点反馈】\n来源页面：' + escapeHtml(page)
         + '\n标题：' + escapeHtml(document.title) + '\n\n' + escapeHtml(content);
+      if (isStaticPreview) {
+        setStatus('本地静态预览：反馈接口依赖部署环境的 /wl-v2，线上可用。', 'info');
+        return;
+      }
       submitBtn.disabled = true;
       setStatus('提交中…', 'info');
       try {
