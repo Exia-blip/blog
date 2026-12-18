@@ -115,6 +115,11 @@ window.throttle = (func: (...args: any[]) => void, limit: number) => {
     themeButton.addEventListener(
       "click",
       throttle(() => {
+        // 仅手动切换明暗时允许颜色过渡，首屏与换页不做渐变
+        document.documentElement.classList.add("theme-transition");
+        window.setTimeout(() => {
+          document.documentElement.classList.remove("theme-transition");
+        }, 260);
         const modes = ["auto", "false", "true"];
         const nextMode =
           modes[(modes.indexOf(localStorage.getItem("dark_mode")) + 1) % 3];
@@ -154,6 +159,56 @@ window.throttle = (func: (...args: any[]) => void, limit: number) => {
     const extractor = new materialTheme.ColorThemeExtractor({
       needTransition: false,
     });
+
+    const PALETTE_CACHE_KEY = "reimu-palette-cache-v1";
+    const FALLBACK = { light: "#be0d1b", dark: "#ffb3ac" };
+    const SCHEME_TIMEOUT = 450;
+    let activeToken = 0;
+    let currentLight = FALLBACK.light;
+    let currentDark = FALLBACK.dark;
+
+    const resetReady = () => {
+      window.__reimuThemeReady = new Promise<void>((resolve) => {
+        window.__reimuThemeResolve = resolve;
+      });
+    };
+    const resolveReady = () => {
+      window.__reimuThemeResolve?.();
+      window.__reimuThemeResolve = undefined;
+    };
+
+    const readCache = (): Record<string, { light: string; dark: string }> => {
+      try {
+        return JSON.parse(sessionStorage.getItem(PALETTE_CACHE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    };
+    const writeCache = (
+      key: string,
+      value: { light: string; dark: string },
+    ) => {
+      try {
+        const cache = readCache();
+        cache[key] = value;
+        const keys = Object.keys(cache);
+        if (keys.length > 24) {
+          delete cache[keys[0]];
+        }
+        sessionStorage.setItem(PALETTE_CACHE_KEY, JSON.stringify(cache));
+      } catch {
+        // sessionStorage 不可用（隐私模式等）时静默跳过缓存
+      }
+    };
+    const getImageKey = (img: HTMLImageElement) => {
+      try {
+        const url = new URL(img.currentSrc || img.src, location.href);
+        return url.pathname + url.search;
+      } catch {
+        return img.src;
+      }
+    };
+
     function appendStylesheet() {
       const existingStyle = _$("#reimu-generated-theme-style");
       if (existingStyle) {
@@ -195,46 +250,150 @@ window.throttle = (func: (...args: any[]) => void, limit: number) => {
       const style = document.createElement("style");
       style.id = "reimu-generated-theme-style";
       style.textContent = css;
-      document.body.appendChild(style);
+      document.head.appendChild(style);
     }
-    const applyScheme = (scheme: any) => {
+
+    const updateMetaThemeColor = () => {
+      let meta = document.querySelector<HTMLMetaElement>(
+        'meta[name="theme-color"]',
+      );
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.name = "theme-color";
+        document.head.appendChild(meta);
+      }
+      meta.content = document.documentElement.hasAttribute("data-theme")
+        ? currentDark
+        : currentLight;
+    };
+
+    const applyColors = (light: string, dark: string, animate = false) => {
+      currentLight = light;
+      currentDark = dark;
+      if (animate) {
+        document.documentElement.classList.add("theme-color-late");
+        window.setTimeout(() => {
+          document.documentElement.classList.remove("theme-color-late");
+        }, 300);
+      }
       document.documentElement.style.setProperty(
         "--md-sys-color-primary-light",
-        extractor.hexFromArgb(scheme.schemes.light.props.primary),
+        light,
       );
       document.documentElement.style.setProperty(
         "--md-sys-color-primary-dark",
-        extractor.hexFromArgb(scheme.schemes.dark.props.primary),
+        dark,
       );
-    };
-    async function generateScheme(imageFile: HTMLImageElement) {
-      const scheme = await extractor.generateThemeSchemeFromImage(imageFile);
-      applyScheme(scheme);
       appendStylesheet();
-    }
+      updateMetaThemeColor();
+    };
+
+    const extractScheme = async (img: HTMLImageElement) => {
+      const key = getImageKey(img);
+      const cached = readCache()[key];
+      if (cached?.light && cached?.dark) {
+        return cached;
+      }
+      // 取色前先缩到 64px 小图，避免直接读整张大图
+      const size = 64;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        throw new Error("canvas 2d context unavailable");
+      }
+      ctx.drawImage(img, 0, 0, size, size);
+      Object.defineProperty(canvas, "naturalWidth", { value: size });
+      Object.defineProperty(canvas, "naturalHeight", { value: size });
+      const scheme = await extractor.generateThemeSchemeFromImage(canvas);
+      const result = {
+        light: extractor.hexFromArgb(scheme.schemes.light.props.primary),
+        dark: extractor.hexFromArgb(scheme.schemes.dark.props.primary),
+      };
+      writeCache(key, result);
+      return result;
+    };
+
+    document.body.addEventListener("reimu:theme-set", updateMetaThemeColor);
 
     window.generateSchemeHandler = () => {
+      const token = ++activeToken;
+      resetReady();
+      const isCurrent = () => token === activeToken;
+
+      const finishWithFallback = (resolvedAlready: boolean) => {
+        if (!isCurrent()) return;
+        applyColors(FALLBACK.light, FALLBACK.dark, resolvedAlready);
+        resolveReady();
+      };
+
       if (window.bannerElement?.src) {
-        if (window.bannerElement.complete) {
-          generateScheme(bannerElement);
+        const img = window.bannerElement;
+        const start = () => {
+          if (!isCurrent()) return;
+          let settled = false;
+          const timer = window.setTimeout(() => {
+            if (settled || !isCurrent()) return;
+            settled = true;
+            applyColors(FALLBACK.light, FALLBACK.dark);
+            resolveReady();
+          }, SCHEME_TIMEOUT);
+
+          extractScheme(img)
+            .then((colors) => {
+              window.clearTimeout(timer);
+              if (!isCurrent()) return;
+              // 超时后结果才到：用短暂过渡接上，避免二次跳色
+              applyColors(colors.light, colors.dark, settled);
+              settled = true;
+              resolveReady();
+            })
+            .catch(() => {
+              window.clearTimeout(timer);
+              if (!isCurrent()) return;
+              if (!settled) {
+                settled = true;
+                applyColors(FALLBACK.light, FALLBACK.dark);
+                resolveReady();
+              }
+            });
+        };
+
+        if (img.complete && img.naturalWidth) {
+          start();
         } else {
-          window.bannerElement.addEventListener(
-            "load",
+          img.addEventListener("load", start, { once: true });
+          img.addEventListener(
+            "error",
             () => {
-              generateScheme(bannerElement);
+              if (!isCurrent()) return;
+              applyColors(FALLBACK.light, FALLBACK.dark);
+              resolveReady();
             },
             { once: true },
           );
         }
       } else if (window.bannerElement?.style.background) {
         const rgba = window.bannerElement.style.background.match(/\d+/g);
-        const scheme = extractor.generateThemeScheme({
-          r: parseInt(rgba[0]),
-          g: parseInt(rgba[1]),
-          b: parseInt(rgba[2]),
-        });
-        applyScheme(scheme);
-        appendStylesheet();
+        if (rgba) {
+          try {
+            const scheme = extractor.generateThemeScheme({
+              r: parseInt(rgba[0]),
+              g: parseInt(rgba[1]),
+              b: parseInt(rgba[2]),
+            });
+            applyColors(
+              extractor.hexFromArgb(scheme.schemes.light.props.primary),
+              extractor.hexFromArgb(scheme.schemes.dark.props.primary),
+            );
+          } catch {
+            applyColors(FALLBACK.light, FALLBACK.dark);
+          }
+        }
+        resolveReady();
+      } else {
+        finishWithFallback(false);
       }
     };
   }

@@ -16,11 +16,15 @@
   {{- partial "helpers/ts.html" (dict "source" "js/aos.ts" "ctx" .) -}}
   <script>
     var aosInit = () => {
+      var reduceMotion =
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       AOS.init({
-        duration: 700,
+        duration: 600,
         easing: "ease-out-cubic",
         once: true,
         offset: 50,
+        disable: reduceMotion,
       });
     };
     if (document.readyState === "loading") {

@@ -45,13 +45,13 @@
     </ul>
   </section>
 {{- else -}}
-{{- range $paginator -}}
-  <section class="archives-wrap" data-aos="{{ $ctx.Site.Params.animation.options.archive.section }}">
+{{- range $i, $group := $paginator -}}
+  <section class="archives-wrap" data-aos="{{ $ctx.Site.Params.animation.options.archive.section }}" data-aos-delay="{{ mod $i 4 | mul 50 }}">
     <div class="archive-year-wrap">
-      <span class="archive-year">{{ .Key }}</span>
+      <span class="archive-year">{{ $group.Key }}</span>
     </div>
     <ul>
-      {{- range .Pages -}}
+      {{- range $group.Pages -}}
         <li class="archive-article">
           <div class="archive-article-date">
             <span>

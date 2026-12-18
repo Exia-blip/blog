@@ -3,6 +3,12 @@
    2) 追加 site.css 与 js/stats-polish.js（均走 Hugo Pipes 指纹）。
    主题升级后需重新对比本文件。 */ -}}
 <meta charset="utf-8" />
+<script>
+  // JS 可用时才移除 no-js：CSS 里的 AOS 初始隐藏只对 html:not(.no-js) 生效，
+  // 脚本被禁用或加载失败时内容照常完整显示。
+  document.documentElement.classList.remove("no-js");
+</script>
+<meta name="theme-color" content="#be0d1b" />
 <meta
   name="viewport"
   content="width=device-width, initial-scale=1, shrink-to-fit=no"

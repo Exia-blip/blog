@@ -31,29 +31,51 @@
   </div>
   <script>
     var time = null;
+    var loaderHidden = false;
     var loaderEl = document.getElementById('loader');
     var startLoading = () => {
       time = Date.now();
+      loaderHidden = false;
+      document.body.style.overflow = '';
       loaderEl.classList.remove("loading");
-    }
-    var hideLoader = () => {
-      document.body.style.overflow = 'auto';
-      loader.classList.add('loading');
     };
-
-    var endLoading = () => {
+    var hideLoader = () => {
+      if (loaderHidden) return;
+      loaderHidden = true;
+      document.body.style.overflow = 'auto';
+      loaderEl.classList.add('loading');
+    };
+    var rawEndLoading = () => {
       if (!time) {
         hideLoader();
       } else {
-        if (Date.now() - time > 500) {
-          time = null;
-          hideLoader();
+        var remain = 500 - (Date.now() - time);
+        time = null;
+        if (remain > 0) {
+          setTimeout(hideLoader, remain);
         } else {
-          setTimeout(endLoading, 500 - (Date.now() - time));
-          time = null;
+          hideLoader();
         }
       }
-    }
+    };
+    var endLoading = () => {
+      var ready = window.__reimuThemeReady;
+      if (!ready || typeof ready.then !== 'function') {
+        rawEndLoading();
+        return;
+      }
+      var done = false;
+      var proceed = () => {
+        if (done) return;
+        done = true;
+        rawEndLoading();
+      };
+      // 取色最长等 450ms，超时直接放行，不让开屏动画卡住
+      Promise.race([
+        ready.catch(function () {}),
+        new Promise(function (resolve) { setTimeout(resolve, 450); }),
+      ]).then(proceed, proceed);
+    };
     window.addEventListener('DOMContentLoaded', endLoading);
     loaderEl.addEventListener('click', endLoading);
   </script>

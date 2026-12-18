@@ -11,6 +11,7 @@
       post-wrap left
     {{ end }}"
     data-aos="{{ $ctx.Site.Params.animation.options.home.post }}"
+    data-aos-delay="{{ mod $index 5 | mul 50 }}"
   >
     {{- if $page.Params.link -}}
       <a

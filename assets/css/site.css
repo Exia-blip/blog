@@ -539,3 +539,75 @@ html[data-theme="dark"] #comments .comment-feedback-btn:hover {
     padding: 4px 9px;
   }
 }
+
+
+/* ---- 入场动效 × 动态主题色 ------------------------------------------------
+ * 1) 卡片、归档年份、侧栏部件的错峰入场；
+ * 2) 主题色板在 preloader 放行前就位，入场动画直接用当前页主色；
+ * 3) 仅手动切明暗时允许颜色过渡，首屏 / 换页不做渐变。
+ */
+@property --md-sys-color-primary-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #be0d1b;
+}
+
+@property --md-sys-color-primary-dark {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffb3ac;
+}
+
+html.theme-transition,
+html.theme-color-late {
+  transition:
+    --md-sys-color-primary-light 0.24s ease,
+    --md-sys-color-primary-dark 0.24s ease;
+}
+
+html.theme-transition body,
+html.theme-transition #footer,
+html.theme-transition #main {
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease,
+    border-color 0.22s ease;
+}
+
+/* 侧栏部件依次入场（部件是 partialCached，不适合打模板延迟，用 nth-child） */
+.sidebar-widget > .widget-wrapper:nth-child(1) [data-aos].aos-animate {
+  transition-delay: 50ms !important;
+}
+.sidebar-widget > .widget-wrapper:nth-child(2) [data-aos].aos-animate {
+  transition-delay: 100ms !important;
+}
+.sidebar-widget > .widget-wrapper:nth-child(3) [data-aos].aos-animate {
+  transition-delay: 150ms !important;
+}
+.sidebar-widget > .widget-wrapper:nth-child(4) [data-aos].aos-animate {
+  transition-delay: 200ms !important;
+}
+.sidebar-widget > .widget-wrapper:nth-child(n + 5) [data-aos].aos-animate {
+  transition-delay: 250ms !important;
+}
+
+/* 文章页评论区比正文晚一拍出现 */
+#comments[data-aos] {
+  transition-delay: 80ms;
+}
+
+/* 减少动态效果：不播放位移/缩放，内容直接可见；颜色过渡也关掉 */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.no-js) [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  html.theme-transition,
+  html.theme-color-late,
+  html.theme-transition body,
+  html.theme-transition #footer,
+  html.theme-transition #main {
+    transition: none !important;
+  }
+}

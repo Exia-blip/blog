@@ -103,6 +103,8 @@ declare global {
   var materialTheme: any;
   var bannerElement: HTMLImageElement | undefined;
   var generateSchemeHandler: () => void;
+  var __reimuThemeReady: Promise<void> | undefined;
+  var __reimuThemeResolve: (() => void) | undefined;
   var throttle: (
     func: (...args: any[]) => void,
     limit: number,
