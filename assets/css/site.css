@@ -1,69 +1,11 @@
 /* ---------------------------------------------------------------------------
  * 本站追加样式（reimu 主题）
  *
- * 为什么不进主题的 scss：主题升级会覆盖 assets/css/，定制一律放在本项目层。
- * 这里用纯 CSS 直出（static/ 不经过 Sass），由 params.yml 的 injector.head_end 引用。
- * 内容只有三块：自托管字体、demo 卡片、markdown 表格与长串的窄屏兜底。
+ * 外观完全走主题出厂样式 + 官方 demo 同款配置（material_theme 从 banner 取色、
+ * LXGW WenKai、左栏）。本文件只保留「站点自有功能」需要的样式，不覆盖主题
+ * 任何视觉细节：demo 卡片、长串/表格窄屏兜底、本地搜索页、踩坑块、反馈按钮与
+ * 反馈弹层。
  * ------------------------------------------------------------------------- */
-
-/* ---- 自托管西文字体（woff2 在 static/fonts/）------------------------------
- * 中文不回退到 webfont，系统字体（苹方 / 雅黑 / 思源）渲染更稳，也省几 MB。
- * 字体族名要与 params.yml 的 local_font 对上：Inter / JetBrains Mono。
- */
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/inter-latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/inter-latin-500-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/inter-latin-700-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "JetBrains Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "JetBrains Mono";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
-}
 
 /* ---- demo shortcode 卡片（layouts/_shortcodes/demo.html）----------------- */
 .demo-card {
@@ -242,130 +184,9 @@
   overflow-wrap: anywhere;
 }
 
-/* ---- 窄屏修正：主题把卡片标题与 meta 强制单行，390px 下会被截成「2026-...」
- * 标题允许最多三行，meta 允许换行，信息不再被省略号吃掉。
- */
-@media (max-width: 767px) {
-  .post-title {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .post-meta {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    row-gap: 4px;
-  }
-
-  .post-meta > span {
-    margin: 0 10px 0 0 !important;
-    overflow: visible;
-    text-overflow: clip;
-  }
-}
-
-/* ---- 视觉精修（2026-12-15）----------------------------------------------
- * 配色走 params.yml 的 internal_theme（沉稳朱砂红），这里只补主题没做好的
- * 层次与对比度。全部用主题已有 CSS 变量，明暗双模式自动适配；不碰主题源码。
- * 全部限定在 html:not([data-skin="official"])：官方原版皮肤下回到主题出厂样式
- * （见 assets/css/skin-official.css 与 assets/js/skin-official.js）。
- * ----------------------------------------------------------------------- */
-
-/* banner 白字压在亮云上对比不足：加一层极淡的暖色渐罩（img 的 mask 在 -2 层，
- * 这里在 header-outer 内铺 -1 层，正好夹在图和标题之间），再收紧标题字距。 */
-html:not([data-skin="official"]) #header-outer::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(30, 18, 14, 0.16) 0%,
-    rgba(30, 18, 14, 0.06) 45%,
-    transparent 80%
-  );
-}
-
-html:not([data-skin="official"]) #logo,
-html:not([data-skin="official"]) #subtitle {
-  text-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.45),
-    0 2px 16px rgba(0, 0, 0, 0.55);
-}
-
-html:not([data-skin="official"]) #logo {
-  letter-spacing: 3px;
-}
-
-/* 导航项：出厂 opacity 0.7 在浅色底上偏淡，提到 0.85，hover 给一条朱砂下划线 */
-html:not([data-skin="official"]) .main-nav-link {
-  opacity: 0.85;
-}
-
-html:not([data-skin="official"]) .main-nav-link-wrap {
-  position: relative;
-}
-
-html:not([data-skin="official"]) .main-nav-link-wrap::after {
-  content: "";
-  position: absolute;
-  left: 15px;
-  right: 15px;
-  bottom: 12px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--red-1);
-  transform: scaleX(0);
-  transition: transform 0.25s ease;
-}
-
-html:not([data-skin="official"]) .main-nav-link-wrap:hover::after {
-  transform: scaleX(1);
-}
-
-/* 卡片层次：出厂卡片是平白块，补一层柔和阴影，hover 再抬起 */
-html:not([data-skin="official"]) .post-wrap {
-  box-shadow: var(--shadow-card);
-  transition: 0.3s;
-}
-
-html:not([data-skin="official"]) .post-wrap:hover {
-  box-shadow: var(--shadow-card-hover);
-}
-
-/* 正文排版：行高与段距放宽，长文读着不挤；标题上下留白拉开层级 */
-html:not([data-skin="official"]) .article-entry {
-  line-height: 1.85;
-}
-
-html:not([data-skin="official"]) .article-entry p {
-  line-height: 1.85;
-  margin: 1.15em 0;
-}
-
-html:not([data-skin="official"]) .article-entry h2,
-html:not([data-skin="official"]) .article-entry h3 {
-  margin-top: 1.8em;
-  margin-bottom: 0.7em;
-}
-
-html:not([data-skin="official"]) .article-entry blockquote {
-  border-left-color: var(--red-3);
-  border-radius: 0 6px 6px 0;
-}
-
-html:not([data-skin="official"]) .article-entry img {
-  border-radius: 8px;
-}
-
-/* ---- 评论反馈按钮（2026-12-15）------------------------------------------
- * 与评论系统选择器同一行（右对齐），描边胶囊，颜色跟主题朱砂红。
- * 全部用主题已有 CSS 变量，明暗双模式自动适配；不碰主题源码。
- * ----------------------------------------------------------------------- */
+/* ---- 评论反馈按钮 ---------------------------------------------------------
+ * 与评论系统选择器同一行（右对齐），描边胶囊，颜色跟主题主色变量。
+ * ------------------------------------------------------------------------- */
 #comments .comment-selector {
   align-items: center;
   gap: 8px;
@@ -409,9 +230,9 @@ html[data-theme="dark"] #comments .comment-feedback-btn:hover {
   background: var(--red-0);
 }
 
-/* ---- 站内反馈弹层（2026-12-16）------------------------------------------
+/* ---- 站内反馈弹层 ---------------------------------------------------------
  * 颜色取主题变量，明暗自动适配；移动端宽度自适应不溢出。不碰主题源码。
- * ----------------------------------------------------------------------- */
+ * ------------------------------------------------------------------------- */
 .cf-modal {
   position: fixed;
   inset: 0;
@@ -554,4 +375,3 @@ html[data-theme="dark"] #comments .comment-feedback-btn:hover {
   opacity: 0.6;
   cursor: not-allowed;
 }
-

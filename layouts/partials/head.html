@@ -6,16 +6,6 @@
   name="viewport"
   content="width=device-width, initial-scale=1, shrink-to-fit=no"
 />
-{{- /* 皮肤引导：默认官方原版（official）；?skin=zhusha 切回朱砂，json 参数在样式前定下 data-skin，避免首屏闪烁 */ -}}
-<script>
-  (function () {
-    try {
-      var q = new URLSearchParams(location.search).get("skin");
-      var s = q || localStorage.getItem("reimu-skin-v2") || "official";
-      if (s !== "zhusha") document.documentElement.setAttribute("data-skin", "official");
-    } catch (e) {}
-  })();
-</script>
 {{- partial "head/init.html" . -}}
 {{- $title := .Title -}}
 {{- if .IsHome -}}
@@ -148,15 +138,6 @@
 {{- with resources.Get "css/site.css" -}}
   {{- $siteCss := . | minify | fingerprint "sha384" -}}
   <link rel="stylesheet" href="{{ $siteCss.RelPermalink }}" integrity="{{ $siteCss.Data.Integrity }}" crossorigin="anonymous" />
-{{- end -}}
-<!-- 官方原版皮肤（official）：出厂色板 + 官方字体栈；默认朱砂皮肤不受影响 -->
-{{- with resources.Get "css/skin-official.css" -}}
-  {{- $skinCss := . | minify | fingerprint "sha384" -}}
-  <link rel="stylesheet" href="{{ $skinCss.RelPermalink }}" integrity="{{ $skinCss.Data.Integrity }}" crossorigin="anonymous" />
-{{- end -}}
-{{- with resources.Get "js/skin-official.js" -}}
-  {{- $skinJs := . | minify | fingerprint "sha384" -}}
-  <script src="{{ $skinJs.RelPermalink }}" integrity="{{ $skinJs.Data.Integrity }}" crossorigin="anonymous"></script>
 {{- end -}}
 <!-- photo-swipe -->
 {{- partial "helpers/cdnCss.html" (dict "name" "photoswipe" "ctx" . "async" true) -}}
