@@ -7,7 +7,7 @@
  * site.css 的「视觉精修」段全部限定在 html:not([data-skin="official"]) 下。
  *
  * 本文件只做三件事：
- *   1. 还原主题出厂色板（--red-* 为 #ff0000/#ff5252 系，暗色同出厂值）
+ *   1. 还原官方 demo 实际配色（material_theme 从 demo banner 提取的深红 #be0d1b 系，明暗双套）
  *   2. 还原官方 demo 的字体栈（LXGW WenKai / Mulish / Noto Serif SC，代码 Menlo）
  *   3. 自托管 Mulish 的 400/700（latin 子集，来自 @fontsource/mulish）
  * ------------------------------------------------------------------------- */
@@ -34,27 +34,43 @@
     U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* ---- 出厂色板（light）--------------------------------------------------- */
+/* ---- 官方 demo 实测色板（light）：material_theme 从 banner 提取的主色 #be0d1b
+ * 官方 demo 开启了 material_theme 动态取色（primary-light=#be0d1b），这里把
+ * 生成结果固定下来，逐项对齐 demo 的 computed 变量（含派生 shadow-shadow 系列）。
+ * ------------------------------------------------------------------------- */
 html[data-skin="official"] {
-  --red-0: #ff0000;
-  --red-1: #ff5252;
-  --red-2: #ff7c7c;
-  --red-3: #ffafaf;
-  --red-4: #ffd0d0;
-  --red-5: #ffecec;
-  --red-5-5: #fff3f3;
-  --red-6: #fff7f7;
-  --color-red-6-shadow: rgba(255, 78, 78, 0.6);
-  --color-red-3-shadow: rgba(255, 78, 78, 0.3);
+  --red-0: #be0d1b;
+  --red-1: color-mix(in srgb, #be0d1b 90%, white);
+  --red-2: color-mix(in srgb, #be0d1b 75%, white);
+  --red-3: color-mix(in srgb, #be0d1b 55%, white);
+  --red-4: color-mix(in srgb, #be0d1b 40%, white);
+  --red-5: color-mix(in srgb, #be0d1b 15%, white);
+  --red-5-5: color-mix(in srgb, #be0d1b 10%, white);
+  --red-6: color-mix(in srgb, #be0d1b 5%, white);
+  --color-border: var(--red-3);
+  --color-link: var(--red-1);
+  --color-meta-shadow: var(--red-6);
+  --color-h2-after: var(--red-1);
+  --color-red-6-shadow: var(--red-2);
+  --color-red-3-shadow: var(--red-3);
+  /* material_theme 写入的中间变量（demo 上参与其它规则） */
+  --md-sys-color-primary-light: #be0d1b;
+  --md-sys-color-primary-dark: #ffb3ac;
 }
 
-/* ---- 出厂色板（dark）：与主题 _variables.scss 的 [data-theme="dark"] 对齐 -- */
+/* ---- 官方 demo 实测色板（dark）：primary-dark=#ffb3ac 推导，同样对齐 demo -- */
 html[data-skin="official"][data-theme="dark"] {
   --red-0: var(--red-1);
-  --red-4: rgba(255, 208, 208, 0.5);
-  --red-5: rgba(255, 228, 228, 0.15);
-  --red-5-5: rgba(255, 236, 236, 0.05);
-  --red-6: rgba(255, 243, 243, 0.2);
+  --red-1: color-mix(in srgb, #ffb3ac 90%, white);
+  --red-2: color-mix(in srgb, #ffb3ac 80%, white);
+  --red-3: color-mix(in srgb, #ffb3ac 75%, white);
+  --red-4: color-mix(in srgb, #ffb3ac 30%, transparent);
+  --red-5: color-mix(in srgb, #ffb3ac 20%, transparent);
+  --red-5-5: color-mix(in srgb, #ffb3ac 10%, transparent);
+  --red-6: color-mix(in srgb, #ffb3ac 5%, transparent);
+  --color-border: var(--red-5);
+  --color-red-6-shadow: color-mix(in srgb, #ffb3ac 80%, white);
+  --color-red-3-shadow: color-mix(in srgb, #ffb3ac 75%, white);
 }
 
 /* ---- 官方 demo 字体栈 ---------------------------------------------------- */
