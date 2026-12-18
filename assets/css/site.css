@@ -498,3 +498,44 @@ html[data-theme="dark"] #comments .comment-feedback-btn:hover {
     min-width: 4em;
   }
 }
+
+/* ---- 页脚信息并成一组：版权 / 基于 / 字数阅读 / 统计 同一行居中 -----------
+ * 主题 footer.scss 给 #footer-info 的每个 div 都设了 display:flex + margin:8px 0，
+ * 于是四组信息各占一行。改成 inline-flex 让它们流式排在同一行，窄屏自动折行。
+ */
+#footer-info {
+  text-align: center;
+}
+
+#footer-info > div {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin: 6px 14px;
+}
+
+#footer-info > div:not(:last-child) {
+  padding-right: 20px;
+  border-right: 1px solid var(--red-3, rgba(190, 13, 27, 0.22));
+}
+
+/* 统计胶囊收进同一组：弱化描边与内距，别比旁边几项更抢眼 */
+#footer .footer-stats {
+  margin-top: 0;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: rgba(190, 13, 27, 0.04);
+}
+
+@media (max-width: 768px) {
+  #footer-info > div {
+    margin: 5px 8px;
+  }
+  #footer-info > div:not(:last-child) {
+    padding-right: 10px;
+  }
+  #footer .footer-stats {
+    padding: 4px 9px;
+  }
+}
