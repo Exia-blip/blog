@@ -2,6 +2,7 @@
 title: "读 RFC 9113：抓帧拆掉 enablePush 疑点"
 description: "补抓 Chrome NetLog 原始 SETTINGS 帧后，CF 回的帧里根本没有 0x02——Node 的 enablePush:true 是按规范初始值 1 填充的解析值，不是服务端显式发的 1，违规结论不成立。更大的收获：6 项解析值里只有 3 项真是服务端发的，另外 3 项都是 Node 填的默认值。附抓帧命令、NetLog 事件映射与逐字引文。"
 date: 2026-12-12T00:15:00+08:00
+cover: "/images/00247.webp"
 lastmod: 2026-12-13T00:10:00+08:00
 categories:
     - 拆解

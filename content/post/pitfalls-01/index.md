@@ -2,6 +2,7 @@
 title: "踩坑记录 #01：文章改了，线上还是旧的"
 description: "文章改了线上还是旧的？按浏览器、CDN、部署、本地产物、源文件五层排查。"
 date: 2026-12-08T22:30:00+08:00
+cover: "/images/00243.webp"
 categories:
     - 记录
 tags:

@@ -2,6 +2,7 @@
 title: "CDN 回源拆开看：一个请求穿过几层缓存"
 description: "按真实响应头拆开 CDN 链路：DNS、TLS 终止、边缘缓存查询与回源，以及每一层怎么验证。"
 date: 2026-12-05T21:30:00+08:00
+cover: "/images/00057.webp"
 lastmod: 2026-12-11T00:45:00+08:00
 categories:
     - 拆解

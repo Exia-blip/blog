@@ -2,6 +2,7 @@
 title: "放进 assets 的文件为什么没上线：Hugo 的资源边界与残留坑"
 description: "把四份 LICENSE 放进 assets/，线上全部 404；移到 static/ 才进产物。当场做对照实验：同名的探针文件放 assets 不出现在 public，放 static 就出现。再踩一个坑：删掉源文件后 hugo --gc 不会清掉 public 里的残留，必须加 --cleanDestinationDir。"
 date: 2026-12-13T00:15:00+08:00
+cover: "/images/00247.webp"
 categories:
     - 拆解
 tags:

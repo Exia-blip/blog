@@ -2,6 +2,7 @@
 title: "缓存键不是 URL：同一个地址为什么给出四种答案"
 description: "同一份 CSS，裸 URL 和 ?x=1/?x=2 是三个缓存键，identity/gzip/br 又是三种变体，ETag 还分强弱——用一次实测把缓存键、内容协商、浏览器缓存三层拆开。附一个当场翻车：几小时前还返回的 cf-cache-status 和 Age 今晚全消失了。"
 date: 2026-12-10T23:15:00+08:00
+cover: "/images/00247.webp"
 lastmod: 2026-12-10T23:15:00+08:00
 categories:
     - 拆解

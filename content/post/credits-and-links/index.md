@@ -2,6 +2,7 @@
 title: "友链与出处：这站用了谁的东西，哪些没附许可证"
 description: "把仓库里的第三方依赖逐个点名：版本、体积、许可证文件在不在。盘点时发现字体、PhotoSwipe、Mermaid 三类只放了压缩产物没附 LICENSE，当场从上游补齐。顺带记一个坑——从 waline.js 里 grep 到的 0.7.0 是 marked 的弃用提示，不是 Waline 版本。"
 date: 2026-12-12T00:20:00+08:00
+cover: "/images/00057.webp"
 categories:
     - 记录
 tags:

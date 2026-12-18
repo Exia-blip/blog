@@ -2,6 +2,7 @@
 title: "不用 WebGL，用 CSS 复现一个粒子效果"
 description: "80 个 span 加一条 CSS keyframes 实现粒子漂浮，不用 canvas 和 WebGL，附可运行 demo。"
 date: 2026-12-07T21:00:00+08:00
+cover: "/images/00243.webp"
 lastmod: 2026-12-11T00:25:00+08:00
 categories:
     - 复现

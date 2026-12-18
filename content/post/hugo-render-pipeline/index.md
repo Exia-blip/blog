@@ -2,6 +2,7 @@
 title: "拆 Hugo 渲染 pipeline：一个 Markdown 怎么变成 index.html"
 description: "从 config、content 到模板查找和资源管道，用 debug 日志拆开 Hugo 把 Markdown 变成 HTML 的全过程。"
 date: 2026-12-04T22:00:00+08:00
+cover: "/images/00243.webp"
 lastmod: 2026-12-11T00:45:00+08:00
 categories:
     - 拆解

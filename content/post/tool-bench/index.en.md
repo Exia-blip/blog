@@ -2,6 +2,7 @@
 title: "三个工具实测：glslang、Dart Sass、Hugo，谁在偷你的构建时间"
 description: "把这段时间真装过的三个二进制量一遍：glslang 16.7.0 单次编译 93ms、Dart Sass 1.108.2 单次 162ms、Hugo 0.171.2 全站构建 824ms。附版本探测的坑、Windows 下 sass.bat 的正确调用姿势，以及为什么'工具不支持'不等于'对方不支持'。"
 date: 2026-12-12T00:10:00+08:00
+cover: "/images/00057.webp"
 categories:
     - 折腾
 tags:

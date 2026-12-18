@@ -2,6 +2,7 @@
 title: "HTTP/2 在这条链路上省了什么：13 个请求，1 条连接"
 description: "用 CDP 的 connectionId / connectionReused 量出同 13 个请求在 HTTP/2 下只用 1 条连接、HTTP/1.1 下用 4 条、HTTP/1.0 下用 13 条；再从 SETTINGS 帧读出 256 路并发与 65,536 B 初始窗口，发现本站 CSS 60,856 B 离触发窗口调整只差 4,680 B。顺带记两个工具坑：curl -sI 永远回 h1.1，系统 libcurl 不支持 --http2。"
 date: 2026-12-11T00:45:00+08:00
+cover: "/images/00241.webp"
 lastmod: 2026-12-11T00:45:00+08:00
 categories:
     - 拆解

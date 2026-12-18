@@ -2,6 +2,7 @@
 title: "curl 的三个假阴性：403、gzip、CDN 传播延迟"
 description: "同一个 URL，三种问法，三个错误答案：UA 大小写决定 403、不带 Accept-Encoding 把字节数放大 3–5 倍、旧 URL 的 Age 比部署还老 85 分钟。三个都在这周真踩过，附可复现的判据。"
 date: 2026-12-10T22:10:00+08:00
+cover: "/images/00241.webp"
 categories:
     - 拆解
 tags:

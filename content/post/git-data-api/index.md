@@ -2,6 +2,7 @@
 title: "push 被代理掐断之后：用 Git Data API 把提交直接写进远端"
 description: "git push 报 CONNECT tunnel failed 502，api.github.com 却正常。实测两条路径：本地提交与 API 创建的提交 tree/parent 完全相同、author 身份和时间不同，SHA 因此不同；rebase 时 Git 直接跳过重复提交。附四步 API 流程与等价性判据。"
 date: 2026-12-13T00:05:00+08:00
+cover: "/images/00243.webp"
 categories:
     - 拆解
 tags:

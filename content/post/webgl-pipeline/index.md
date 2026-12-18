@@ -2,6 +2,7 @@
 title: "拆 WebGL 渲染管线：一个 drawArrays 怎么变成屏幕上的像素"
 description: "从 JS 调用到帧缓冲，用本机 WebGL2 探针拆开七个阶段：编译与链接、图元装配、光栅化、片元执行，以及 GPU 计时为什么不能用 performance.now()。"
 date: 2026-12-09T22:40:00+08:00
+cover: "/images/00247.webp"
 lastmod: 2026-12-11T00:25:00+08:00
 categories:
     - 拆解

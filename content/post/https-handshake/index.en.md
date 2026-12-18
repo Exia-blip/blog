@@ -2,6 +2,7 @@
 title: "一次 HTTPS 握手拆开看：TLS 1.3 到底发了几个包"
 description: "用真实连接数据拆开 TLS 1.3 握手：1-RTT 的四个时刻、证书在哪一包，以及和 TLS 1.2 的差别。"
 date: 2026-12-03T21:00:00+08:00
+cover: "/images/00243.webp"
 lastmod: 2026-12-11T00:45:00+08:00
 categories:
     - 拆解

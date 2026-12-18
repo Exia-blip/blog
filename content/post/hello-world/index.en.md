@@ -2,6 +2,7 @@
 title: "开始写吧"
 description: "第一篇文章，以及这个博客长什么样"
 date: 2026-11-24T10:00:00+08:00
+cover: "/images/00057.webp"
 categories:
     - 记录
 tags:

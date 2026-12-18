@@ -2,6 +2,7 @@
 title: "复现排序可视化：把 O(n²) 画成动画"
 description: "用固定种子数据实测冒泡、插入、快排的比较次数，配可交互动画 demo。"
 date: 2026-12-06T20:00:00+08:00
+cover: "/images/00247.webp"
 lastmod: 2026-12-10T22:28:00+08:00
 categories:
     - 复现

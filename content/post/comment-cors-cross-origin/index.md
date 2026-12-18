@@ -2,6 +2,7 @@
 title: "评论区只剩「刷新」：一次跨源 CORS 故障的完整复盘"
 description: "输入框、登录、排序都正常，列表却只剩一个「刷新」按钮，还弹出 Failed to fetch。抓包发现请求根本没到 JS 层：页面在 exia.pvf.cc，serverURL 却写死 blog-err.pages.dev。反代层主动删了 CORS 响应头，预检 204 之后所有请求被浏览器拦下。改成同源后，线上 42 页零异常。"
 date: 2026-12-14T01:00:00+08:00
+cover: "/images/00247.webp"
 categories:
     - 拆解
 tags:
