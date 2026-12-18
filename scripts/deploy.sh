@@ -40,13 +40,13 @@ warn() { printf '\033[33m[deploy]\033[0m %s\n' "$*"; }
 fail() { printf '\033[31m[deploy]\033[0m %s\n' "$*"; exit 1; }
 
 # --- 1. 工具链 -------------------------------------------------------------
-for d in "/c/Users/Exia/tools/hugo" "/c/Users/Exia/tools/sass/dart-sass" "/c/Users/Exia/tools/gh/bin"; do
+for d in "/c/Users/Exia/tools/hugo" "/c/Users/Exia/tools/dart-sass" "/c/Users/Exia/tools/gh/bin"; do
     [ -d "$d" ] && PATH="$d:$PATH"
 done
 export PATH
 
 command -v hugo >/dev/null || fail "找不到 hugo，把 hugo.exe 目录加进 PATH"
-if ! command -v sass >/dev/null && [ ! -f "/c/Users/Exia/tools/sass/dart-sass/sass.bat" ]; then
+if ! command -v sass >/dev/null && [ ! -f "/c/Users/Exia/tools/dart-sass/sass.bat" ]; then
     warn "找不到 dart-sass，主题 SCSS 编译会失败"
 fi
 info "hugo  $(hugo version | cut -d' ' -f2)"
