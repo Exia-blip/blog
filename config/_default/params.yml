@@ -118,7 +118,7 @@ footer:
   since: 2026 # 2026-current year
   powered: true
   count: true
-  busuanzi: false             # 依赖外站 busuanzi.ibruce.info，实测不可达；PV 走 Waline pageview
+  busuanzi: true              # 已本地化 /vendor/bsz.pure.mini.js，不再依赖外站 busuanzi.ibruce.info；PV 另走 Waline pageview
   icon:
     url: "../images/taichi-demo.png" # this path is relative to the css/main.css, so it needs to go up one level to reach the images folder
     rotate: true
@@ -295,7 +295,7 @@ clipboard:
 
 math:
   katex:
-    enable: false            # 全站无 math front matter，用到时再开
+    enable: true             # JS/CSS/字体已全量本地化；文章加 math: true 即渲染公式
   mathjax:
     enable: false
     options: # see https://docs.mathjax.org/en/latest/web/configuration.html
@@ -477,12 +477,14 @@ beaudar:
 #   1) Algolia Dashboard 建索引，拿到 Application ID / Search-Only API Key / indexName
 #   2) 填下面三项，把 enable 改 true；Admin API Key 只用于上传，绝不填进这里
 #   3) hugo 构建后在 public/algolia.json 生成索引，用上传脚本同步
-# 未填凭证前保持 false，否则前端会加载空配置并在控制台报错。
+# 骨架已就位：hugo.toml 输出 algolia.json、vendor 已本地化、上传脚本就绪。
+# 把下面三处占位符换成 Dashboard 真实值后，将 enable 改 true 即上线弹窗搜索。
+# 未替换前必须保持 false，否则前端会拿占位凭证请求 Algolia 并在控制台报错。
 algolia_search:
   enable: false
-  appID:            # Application ID
-  apiKey:           # Search-Only API Key（禁止填 Admin Key）
-  indexName:        # 索引名
+  appID: YOUR_ALGOLIA_APP_ID          # Application ID
+  apiKey: YOUR_SEARCH_ONLY_API_KEY    # Search-Only API Key（禁止填 Admin Key）
+  indexName: YOUR_ALGOLIA_INDEX_NAME  # 索引名
   hits:
     per_page: 10
 
@@ -560,7 +562,7 @@ firework:
 
 # show the copyright below each article
 article_copyright:
-  enable: false
+  enable: true
   content:
     author: true
     link: true
@@ -620,15 +622,16 @@ sponsor:
     #   src: "sponsor/wechat.png"
 
 # Share
+# weixin 走二维码海报（qrcode + snapdom 已本地化），其余走对应平台分享链接
 share:
+  - weibo
+  - qq
+  - weixin
   # - facebook
   # - twitter
   # - bluesky
   # - linkedin
   # - reddit
-  # - weibo
-  # - qq
-  # - weixin
 
 # show categories card on home page
 home_categories:
@@ -657,7 +660,7 @@ injector:
 
 # Experimental, may have a lot of bugs, open with caution!
 pjax:
-  enable: false
+  enable: true
 
 # Experimental
 # https://github.com/GoogleChromeLabs/quicklink
@@ -674,12 +677,13 @@ quicklink:
 
 # Experimental
 service_worker:
-  enable: false
+  enable: true
 
 # Experimental
 live2d:
-  enable: false
+  enable: true
   position: left # left or right
+  # 插件 JS/CSS/字体已本地化到 /live2d/；模型 API 仍走 live2d.fghrsh.net（实测 /api/get/ 200）
 
 # Experimental
 live2d_widgets:

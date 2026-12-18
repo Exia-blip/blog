@@ -37,16 +37,16 @@ js:
     src: local|vendor/bsz.pure.mini.js
     integrity: sha384-0M75wtSkhjIInv4coYlaJU83+OypaRCIq2SukQVQX04eGTCBXJDuWAbJet56id+S
   algolia:
-    src: webcache|algoliasearch@4.17.1/dist/algoliasearch-lite.umd.js
+    src: local|vendor/algoliasearch-lite.umd.js
     integrity: sha384-xvLS0jfKuoREs7pqkRI/OI8GcqohO5S+jQz7ZBtQXnsXmD+9jDOOY4cL6dCPzlrk
   instantsearch:
-    src: webcache|@reimujs/instantsearch.js@4.57.0-beta.1/dist/instantsearch.production.min.js
+    src: local|vendor/instantsearch.production.min.js
     integrity: sha384-aagKMe8nkqaP2DYQc8kkYOL5l+M5Q2WH/Uhr4teOh0Ybp0RZj0kUSDm45qPikMjK
   pace:
     src: local|vendor/pace.min.js
     integrity: sha384-k6YtvFUEIuEFBdrLKJ3YAUbBki333tj1CSUisai5Cswsg9wcLNaPzsTHDswp4Az8
   mermaid:
-    src: webcache|mermaid@11.16.0/dist/mermaid.min.js
+    src: local|vendor/mermaid.min.js
     integrity: sha384-T/0lMUdJpd2S1ZHtRiofG3htU3xPCrFVeAQ1UUE2TJwlEJSV5NUwn30kP28n238E
   svg_pan_zoom:
     src: webcache|svg-pan-zoom@3.6.2/dist/svg-pan-zoom.min.js
@@ -55,11 +55,14 @@ js:
     src: local|vendor/mouse-firework.umd.js
     integrity: sha384-qi9WggRt19tv8Vc7pCHW3ulMNLwrn515zaLEWZjl1px07vz8+pUoWX8n1rgq282T
   pjax:
-    src: webcache|theme-shokax-pjax@0.0.3/dist/index.umd.js
+    src: local|vendor/pjax.umd.js
     integrity: sha384-xneY1WY8hOfUzswrE4CrYq35N4BdVcxqxwHPr9zawE/jMSCxD+jAPU55x/jj3wlf
+  # cdnJs 只认 src 字段：原版只给 base/js 会生成空 src（absURL 补成站点根），必须补 src。
   live2d:
-    base: fastly_jsdelivr_gh|D-Sketon/plugin-live2d/
-    js: fastly_jsdelivr_gh|D-Sketon/plugin-live2d/js/live2d-autoload.js
+    src: local|live2d/js/live2d-autoload.js
+    base: local|live2d/
+    js: local|live2d/js/live2d-autoload.js
+    integrity: sha384-RlC+mZiH1kAN0/Pj+4UzIHxknuaaOPafDnvKRy5c0pte3uBvLVxs5CrN/KqsUnj3
   live2d_widgets:
     src: webcache|live2d-widgets@0.9.0/autoload.js
     integrity: sha384-poTN7wN/SqNhQqo3jdFeX20ikddWeFGkUkDEzsKjgH/ez8aQLn81oI0Cw6q5xNyB
@@ -70,11 +73,11 @@ js:
     src: webcache|quicklink@3.0.1/dist/quicklink.umd.js
     integrity: sha384-caMDqvgav/HWdEYQU1QRRHMLleigpL1YHAG0m371DhzfL8rRzUyOb+bEHtwlmYjD
   katex:
-    src: webcache|katex@0.16.47/dist/katex.min.js
-    integrity: sha384-CwjPRVHTvLiMBFjEoij+QZViMV5rhTOIp7CJzl24JEqpRDA1sJFHVXXLURktbYYp
+    src: local|katex/katex.min.js
+    integrity: sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8
   katex_auto_render:
-    src: webcache|katex@0.16.47/dist/contrib/auto-render.min.js
-    integrity: sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz
+    src: local|katex/contrib/auto-render.min.js
+    integrity: sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05
   mathjax:
     src: webcache|mathjax@3.2.2/es5/tex-mml-chtml.js
     integrity: sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei
@@ -89,13 +92,13 @@ js:
     src: local|vendor/Meting.min.js
     integrity:
   qrcode:
-    src: webcache|qrcode@1.5.1/build/qrcode.js
+    src: local|vendor/qrcode.min.js
     integrity: sha384-VT1EeewTCEXgndcPMQ0PzV+uVFYjxFIjmAA7s5gcMX9t4Dt5TD+OVQIn7NJWIXn7
   snapdom:
-    src: webcache|@zumer/snapdom@1.9.14/dist/snapdom.min.js
+    src: local|vendor/snapdom.min.js
     integrity: sha384-OEQ+fJp/Mvi2uzBREXybtxryJvLytWapuHu4EE6LPwTKUwATYcc55tPPcZTzVcmx
   material_theme:
-    src: webcache|material-theme@1.0.0/dist/material-theme.umd.js
+    src: local|vendor/material-theme.umd.js
     integrity: sha384-vLev0II0HKFaxkcm+/7kX5IGwVFBASkGchU311wmU/veIj2bB0UcBkQbW6yw2asK
   typed:
     src: webcache|typed.js@2.1.0/dist/typed.umd.js

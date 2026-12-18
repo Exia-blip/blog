@@ -1,9 +1,10 @@
 const VERSION = "{{ time.Now.Unix }}";
 
+// 注意：本站 CSS/JS 全走 Hugo Pipes 指纹文件名，固定路径 css/main.css / css/loader.css
+// 根本不存在；addAll 里只要有一个 404 整个 Service Worker 安装就失败。
+// 只预缓存确实存在的静态资源，样式表交给下方 fetch 策略运行时缓存。
 const preCache = [
   '{{ "images/taichi.png" | relURL }}',
-  '{{ "css/loader.css" | relURL }}',
-  '{{ "css/main.css" | relURL }}',
   '{{ "js/main.js" | relURL }}',
   "{{ .Site.Params.banner | relURL }}",
 ];
