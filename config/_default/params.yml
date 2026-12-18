@@ -472,11 +472,17 @@ beaudar:
 # Search
 ########################################
 
+# Algolia 搜索（主题原生弹窗搜索，与本站 /search/ 本地搜索页互不冲突）
+# 配置步骤（详见 scripts/upload-algolia.sh 头部注释）：
+#   1) Algolia Dashboard 建索引，拿到 Application ID / Search-Only API Key / indexName
+#   2) 填下面三项，把 enable 改 true；Admin API Key 只用于上传，绝不填进这里
+#   3) hugo 构建后在 public/algolia.json 生成索引，用上传脚本同步
+# 未填凭证前保持 false，否则前端会加载空配置并在控制台报错。
 algolia_search:
   enable: false
-  appID:
-  apiKey:
-  indexName:
+  appID:            # Application ID
+  apiKey:           # Search-Only API Key（禁止填 Admin Key）
+  indexName:        # 索引名
   hits:
     per_page: 10
 

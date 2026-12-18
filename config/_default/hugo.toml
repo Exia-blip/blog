@@ -59,9 +59,17 @@ enableGitInfo = true
     page = "/:slug/"
 
 # 输出格式
+# Algolia 索引：hugo 构建时在 public/ 生成 algolia.json（主题 layouts/_default/list.algolia.json）
+# 注意 appID/apiKey/indexName 未填时保持 algolia_search.enable=false，避免前端加载空配置。
 [outputs]
-    home = ["HTML", "RSS"]
+    home = ["Algolia", "HTML", "RSS"]
     section = ["HTML", "RSS"]
+
+[outputFormats.Algolia]
+    baseName = "algolia"
+    isPlainText = true
+    mediaType = "application/json"
+    notAlternative = true
 
 # 构建统计（Hugo 用于 purge 未引用资源）
 [build]

@@ -27,3 +27,6 @@ node_modules/
 
 # 本地临时目录
 .tmp-*/
+
+# Algolia 上传凭证（Admin Key 绝不入库）
+.env
