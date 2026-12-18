@@ -3,6 +3,7 @@ title: "友情链接"
 slug: "links"
 description: "一些值得一看的地方"
 date: 2026-12-08
+cover: "/images/00243.webp"
 menu:
     main:
         identifier: links

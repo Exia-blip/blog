@@ -3,6 +3,7 @@ title: "Links"
 slug: "links"
 description: "Places worth visiting"
 date: 2026-12-08
+cover: "/images/00243.webp"
 menu:
     main:
         identifier: links

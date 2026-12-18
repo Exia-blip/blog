@@ -4,6 +4,7 @@ slug: "search"
 layout: "search"
 description: "Full-text search"
 date: 2026-12-08
+cover: "/images/00247.webp"
 noSitemap: true
 outputs:
     - html
