@@ -7,7 +7,7 @@
  * 菜单同款图标按钮，颜色/大小跟主题 .nav-icon 一致。
  * ------------------------------------------------------------------------- */
 (function () {
-  var KEY = "reimu-skin";
+  var KEY = "reimu-skin-v2";
   var FONT_ID = "skin-official-font-css";
   var FONT_URL = "https://fontsapi.zeoseven.com/292/main/result.css";
 
