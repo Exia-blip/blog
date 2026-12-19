@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" role="img" aria-label="favicon 三轮改动：像素改色、头像裁切、手机主屏幕补 192/512 声明，以及两个缓存坑">
+  <rect width="860" height="560" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">一个 favicon 换三轮</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">像素改色 → 头像裁切 → 手机大图声明；两个缓存坑横在中间</text>
+
+  <g font-family="system-ui,sans-serif">
+    <!-- 三轮 -->
+    <rect x="30" y="98" width="250" height="120" rx="6" fill="#132b38" stroke="#58c4dc"/>
+    <rect x="30" y="98" width="4" height="120" rx="2" fill="#58c4dc"/>
+    <text x="52" y="126" fill="#58c4dc" font-size="15" font-weight="700">① 像素改色</text>
+    <text x="52" y="153" fill="#c9d1d9" font-size="12.5">h 202° → 354°，v 0.07–0.98 → 0.16–0.74</text>
+    <text x="52" y="177" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">蓝黑 → 深枣红 + 朱砂红 #be0d1b</text>
+    <text x="52" y="202" fill="#8b949e" font-size="12">commit 25d22c5</text>
+
+    <rect x="305" y="98" width="250" height="120" rx="6" fill="#3a1a1e" stroke="#f85149"/>
+    <rect x="305" y="98" width="4" height="120" rx="2" fill="#f85149"/>
+    <text x="327" y="126" fill="#f85149" font-size="15" font-weight="700">② 头像裁切</text>
+    <text x="327" y="153" fill="#c9d1d9" font-size="12.5">avatar-demo.webp 256×256</text>
+    <text x="327" y="177" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">crop (16,16,240,240) → 16/32/48/64 ICO</text>
+    <text x="327" y="202" fill="#8b949e" font-size="12">commit b65b3c6</text>
+
+    <rect x="580" y="98" width="250" height="120" rx="6" fill="#3a2a12" stroke="#f5a524"/>
+    <rect x="580" y="98" width="4" height="120" rx="2" fill="#f5a524"/>
+    <text x="602" y="126" fill="#f5a524" font-size="15" font-weight="700">③ 手机大图声明</text>
+    <text x="602" y="153" fill="#c9d1d9" font-size="12.5">文件早就在，head 没声明</text>
+    <text x="602" y="177" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">+ sizes=192x192 / 512x512</text>
+    <text x="602" y="202" fill="#8b949e" font-size="12">commit 5e1fd94</text>
+
+    <!-- 缓存坑 -->
+    <text x="30" y="264" fill="#e6edf3" font-size="17" font-weight="700">坑 1：同名 URL = 浏览器当你没换过</text>
+    <rect x="30" y="280" width="800" height="72" rx="6" fill="#161b22" stroke="#30363d"/>
+    <text x="52" y="310" fill="#c9d1d9" font-size="13">覆盖写 favicon.ico / favicon-32x32.png → 用户强刷前看到旧图</text>
+    <text x="52" y="336" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">head href: ?v=2 → ?v=3　｜　查询串失效，比换路径省事</text>
+
+    <!-- 手机端 -->
+    <text x="30" y="394" fill="#e6edf3" font-size="17" font-weight="700">坑 2：生成 ≠ 声明 ≠ 浏览器采用</text>
+    <rect x="30" y="410" width="800" height="72" rx="6" fill="#161b22" stroke="#30363d"/>
+    <text x="52" y="440" fill="#c9d1d9" font-size="13">iOS 读 apple-touch-icon (180)　｜　Android / Chrome 挑 head 里声明的最大 sizes</text>
+    <text x="52" y="466" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">缺声明 → 退回 ICO 64px → 主屏幕 60–90px 图标糊掉</text>
+
+    <!-- SW 弹窗 -->
+    <rect x="30" y="502" width="800" height="44" rx="6" fill="#132b38" stroke="#58c4dc"/>
+    <text x="52" y="529" fill="#58c4dc" font-size="12.5" font-family="ui-monospace,Menlo,monospace">「发现新版本」= 旧版 service_worker.js 的 notification-wrapper.show；新脚本静默 skipWaiting + reload，线上 grep show = 0</text>
+  </g>
+</svg>
