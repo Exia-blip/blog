@@ -143,6 +143,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon/favicon-32x32.png" | relURL }}?v=3">
 <link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon/favicon-16x16.png" | relURL }}?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ "favicon/apple-touch-icon.png" | relURL }}?v=3">
+<!-- 手机主屏幕 / 书签用大图：Chrome 会挑 sizes 最大的 PNG，缺失时会退回 64px 的 ICO -->
+<link rel="icon" type="image/png" sizes="192x192" href="{{ "favicon/favicon-192x192.png" | relURL }}?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="{{ "favicon/favicon-512x512.png" | relURL }}?v=3">
 {{- partial "helpers/scss.html" (dict "source" "css/main.scss" "temp" "main.scss" "target" "css/main.css" "ctx" .) -}}
 <!-- 本站追加样式：走 Hugo Pipes 指纹，产物名带内容哈希，才能配 /css/* 的 immutable -->
 {{- with resources.Get "css/site.css" -}}
