@@ -138,11 +138,11 @@
 {{- with .OutputFormats.Get "rss" -}}
   {{- printf `<link rel=%q type=%q href=%q title=%q>` .Rel .MediaType.Type .Permalink site.Title | safeHTML -}}
 {{- end -}}
-<!-- favicon：站点主题重着色版（朱砂红 #be0d1b，配暖纸底色），覆盖主题默认蓝调图标 -->
-<link rel="icon" href="{{ "favicon.ico" | relURL }}?v=2" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon/favicon-32x32.png" | relURL }}">
-<link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon/favicon-16x16.png" | relURL }}">
-<link rel="apple-touch-icon" sizes="180x180" href="{{ "favicon/apple-touch-icon.png" | relURL }}">
+<!-- favicon：灵梦动漫头像裁切版（对应站点头像，朱砂红底与主题一致） -->
+<link rel="icon" href="{{ "favicon.ico" | relURL }}?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon/favicon-32x32.png" | relURL }}?v=3">
+<link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon/favicon-16x16.png" | relURL }}?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ "favicon/apple-touch-icon.png" | relURL }}?v=3">
 {{- partial "helpers/scss.html" (dict "source" "css/main.scss" "temp" "main.scss" "target" "css/main.css" "ctx" .) -}}
 <!-- 本站追加样式：走 Hugo Pipes 指纹，产物名带内容哈希，才能配 /css/* 的 immutable -->
 {{- with resources.Get "css/site.css" -}}
