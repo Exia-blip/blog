@@ -699,11 +699,11 @@ pace:
 player:
   disable_on_mobile: false
   position: before_sidebar # before_sidebar | after_sidebar | after_widget
-  # 对齐官方 demo：左上角侧栏 APlayer + Meting（网易云歌单 2265921590）
-  # 与 demo 同款配置：before_sidebar / 非固定 / 随机顺序 / 列表折叠
+  # 播放器控制条已回滚，保持关闭：避免每页加载 APlayer/Meting 与 api.injahow.cn 外域请求
+  # 如需恢复，把下面两个 enable 改回 true（配置与本地资源均保留）
   aplayer:
     # https://github.com/DIYgod/APlayer
-    enable: true
+    enable: false
     options:
       audio: []
       fixed: false
@@ -718,7 +718,7 @@ player:
   meting:
     # https://github.com/metowolf/MetingJS
     # if you want to use meting, please enable aplayer first
-    enable: true
+    enable: false
     meting_api: "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r"
     options:
       id: 2265921590

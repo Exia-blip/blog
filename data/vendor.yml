@@ -26,7 +26,7 @@ js:
   waline:
     # 本地 ESM 包装（static/waline/waline.esm.js → static/waline/waline.js），不依赖 CDN
     src: local|waline/waline.esm.js
-    integrity:
+    integrity: sha384-2+hi/Jmd1KZ0XNubXKaw6lIpelp5U58G0yNAvLjQJ6dgQfTTbb8jD3EWHdckQuRV
   twikoo:
     src: webcache|twikoo@1.6.44/dist/twikoo.all.min.js
     integrity: sha384-kwWLC0HjeZZnVPqCJ1AncI8tsk+kQqF9TbAmCclcc9Z0hGkfgHRzeQZxmdmZhE0K
@@ -84,13 +84,13 @@ js:
   aplayer:
     # 自托管：npm.webcache.cn 对非浏览器 UA 403，且本站尽量零外部请求
     src: local|vendor/APlayer.min.js
-    integrity:
+    integrity: sha384-gdGYZwHnfJM54evoZhpO0s6ZF5BQiybkiyW7VXr+h5UfruuRL/aORyw+5+HZoU6e
   pangu:
     src: webcache|pangu@4.0.7/dist/browser/pangu.min.js
     integrity: sha384-HeUHqi0nVsPUm/E0ss7OfnIV/yD96JWB8ehZvUuoVax9DpNHL17jj9pdfXHzqDxm
   meting:
     src: local|vendor/Meting.min.js
-    integrity:
+    integrity: sha384-fbKru+jstKDdWI11+8ziKY8ts5Sv48OB1WWGUom0J9ZxRGKLm/hmuYNnkIYeT3lu
   qrcode:
     src: local|vendor/qrcode.min.js
     integrity: sha384-VT1EeewTCEXgndcPMQ0PzV+uVFYjxFIjmAA7s5gcMX9t4Dt5TD+OVQIn7NJWIXn7
@@ -112,7 +112,7 @@ css:
     integrity: sha384-nH0MfJ44wi1dd7w6jinlyBgljjS8EJAh2JBoRad8a3VDw2K69vfaaqm4WnR+gXtA
   waline:
     src: local|waline/waline.css
-    integrity:
+    integrity: sha384-vltfZtesCdl6NYVcFVcjEaIi5RpNvZe9t7fXvq8twVtcoy+Ub9QgnxUYJmwOhYCK
   gitalk:
     src: webcache|gitalk@1.8.0/dist/gitalk.css
     integrity: sha384-X7z7PUv2B67D8sPJyzDyGZSco1ADwmdI7ed4eCGtTKkClfyDFpPL9WgAn9XVr/Io
@@ -134,4 +134,4 @@ css:
     integrity: sha384-GMRP93c6Hkz9JVKGAuRR3nTS7M07RwPgTFenXiosjq2VbVgvdDNcz1g6Mkj8AONa
   aplayer:
     src: local|vendor/APlayer.min.css
-    integrity:
+    integrity: sha384-tLMkTWh2pfXNWGFlUS0w1TFtRG5xZ9lPWFOooj+vDDLIL+xBGQU/voDBY5XE2lVh
