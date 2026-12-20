@@ -79,7 +79,7 @@ GET /en/page/                          → 200（重定向页已生效）
 GET /en/sitemap.xml                    → 125 条，0 处 /en/page/
 GET /                   播放器残留匹配 → 0（APlayer / Meting / injahow / meting_api 全无）
 GET /en/                播放器残留匹配 → 0
-GET /                   integrity= 数量 → 2（首页实际加载的本地资源均带 SRI）
+GET /                   integrity= 数量 → 2（仅 Hugo Pipes 指纹化的 site.css / stats-polish.js；主题模板对 local| 资源不输出 SRI 属性，vendor.yml 里的 integrity 是配置层校验字段）
 ```
 
 CI 自动部署，未手动发版。
@@ -106,4 +106,5 @@ hugo --gc --minify --cleanDestinationDir
 ## 7. 遗留
 
 - Algolia 搜索仍为骨架（`algolia_search.enable: false`），待提供 Application ID / Search-Only API Key / indexName 后启用。
-- `api.injahow.cn` 与 `fontsapi.zeoseven.com` 仍在源码配置中出现：前者随播放器关闭已不再进入产物；后者是官方同款字体 CSS，按此前「对齐官方 demo」的决定保留。
+- `api.injahow.cn` 与 `fontsapi.zeoseven.com` 仍在源码配置中出现：前者随播放器恢复重新进入产物（官方 demo 同款歌单 2265921590）；后者是官方同款字体 CSS，按此前「对齐官方 demo」的决定保留。
+- **2026-12-20 晚**：老板要求「加上播放器」，`player.aplayer.enable` / `player.meting.enable` 改回 `true`。只恢复官方 demo 同款 APlayer + Meting，未加此前回滚的播放/暂停+倍速控制条。SRI 5 项填充与 sitemap 修复均保留。
