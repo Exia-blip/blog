@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" role="img" aria-label="一次全站扫描：251 页里三个真问题、四类误报、三个 Hugo 模板坑">
+  <rect width="860" height="560" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">一次全站扫描：251 页、13 个 FAIL、3 个真问题</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">误报比真问题多，是审计常态 —— 每个 FAIL 都要追到产物里核实</text>
+
+  <g font-family="system-ui,sans-serif">
+    <!-- 扫描范围 -->
+    <rect x="30" y="98" width="800" height="92" rx="6" fill="#132b38" stroke="#58c4dc"/>
+    <rect x="30" y="98" width="4" height="92" rx="2" fill="#58c4dc"/>
+    <text x="54" y="126" fill="#58c4dc" font-size="15" font-weight="700">扫描范围：1 页 → 251 页</text>
+    <text x="54" y="154" fill="#c9d1d9" font-size="13">sitemap.xml 是 index，脚本不递归；拆成 /zh/sitemap.xml + /en/sitemap.xml 各扫一遍</text>
+    <text x="54" y="180" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">zh 125 + en 126 = 251 页，真正的异常只有 1 条</text>
+
+    <!-- 三个真问题 -->
+    <rect x="30" y="204" width="800" height="152" rx="6" fill="#3a1a1e" stroke="#f85149"/>
+    <rect x="30" y="204" width="4" height="152" rx="2" fill="#f85149"/>
+    <text x="54" y="232" fill="#f85149" font-size="15" font-weight="700">真问题 3 个</text>
+    <text x="54" y="260" fill="#c9d1d9" font-size="13">① 播放器回滚只回滚了控制条 —— aplayer/meting 开关仍 true，每页加载 APlayer + 外域 injahow</text>
+    <text x="54" y="288" fill="#c9d1d9" font-size="13">② /en/page/ 被 sitemap 收录但 404 —— Hugo 分页虚拟首页，产物只有 page/1..9/ 和 index.xml</text>
+    <text x="54" y="316" fill="#c9d1d9" font-size="13">③ 5 个本地资源 integrity 空值 —— waline.esm.js / APlayer / Meting 的 JS 与 CSS</text>
+    <text x="54" y="344" fill="#a9b7c6" font-size="12.5" font-family="ui-monospace,Menlo,monospace">全部已修：开关关掉 → 自定义 sitemap 过滤 + 重定向页 → sha384 填充 25/25</text>
+
+    <!-- 误报 -->
+    <rect x="30" y="370" width="390" height="176" rx="6" fill="#161b22" stroke="#30363d"/>
+    <rect x="30" y="370" width="4" height="176" rx="2" fill="#8b949e"/>
+    <text x="54" y="398" fill="#c9d1d9" font-size="15" font-weight="700">误报 4 类（不用动）</text>
+    <text x="54" y="426" fill="#a9b7c6" font-size="12.5">代码块 FAIL=13：12 个文章节选 + 1 个模板占位</text>
+    <text x="54" y="452" fill="#a9b7c6" font-size="12.5">missingMeta=125：压缩后属性无引号</text>
+    <text x="54" y="478" fill="#a9b7c6" font-size="12.5">sitemap 只扫 1 页：index 不递归</text>
+    <text x="54" y="504" fill="#a9b7c6" font-size="12.5">子路径 robots.txt 404：属正常</text>
+    <text x="54" y="532" fill="#8b949e" font-size="12" font-family="ui-monospace,Menlo,monospace">OK=127，GLSL 全绿</text>
+
+    <!-- Hugo 坑 -->
+    <rect x="440" y="370" width="390" height="176" rx="6" fill="#3a2a12" stroke="#f5a524"/>
+    <rect x="440" y="370" width="4" height="176" rx="2" fill="#f5a524"/>
+    <text x="464" y="398" fill="#f5a524" font-size="15" font-weight="700">修 404 踩的三个 Hugo 坑</text>
+    <text x="464" y="426" fill="#c9d1d9" font-size="12.5">hasSuffix STRING SUFFIX，写反静默 false</text>
+    <text x="464" y="452" fill="#c9d1d9" font-size="12.5">&lt;?xml 要用 printf ... | safeHTML 才不转义</text>
+    <text x="464" y="478" fill="#c9d1d9" font-size="12.5">hreflang 要 .AllTranslations + .Language.Locale</text>
+    <text x="464" y="506" fill="#a9b7c6" font-size="12" font-family="ui-monospace,Menlo,monospace">新旧 sitemap 逐条 diff：仅少 /en/page/</text>
+    <text x="464" y="532" fill="#8b949e" font-size="12">其余 125 条 XML 逐字节一致</text>
+  </g>
+</svg>
