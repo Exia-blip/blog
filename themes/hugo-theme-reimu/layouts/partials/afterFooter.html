@@ -377,7 +377,10 @@
 
 {{- if $params.service_worker.enable -}}
   {{- partial "helpers/ts.html" (dict "source" "js/sw.ts" "ctx" . "inline" false "target" "sw.js") -}}
-  {{- partial "helpers/ts.html" (dict "source" "js/service_worker.ts" "ctx" .) -}}
+  {{- /* 输出到站根 sw-register.js：/js/* 被 CF 改写成 max-age=14400，
+         固定路径的注册脚本拿到旧缓存会让 SW 节流修复延迟 4 小时才生效。
+         站根走单独 no-store 规则，与 sw.js 同策略。 */ -}}
+  {{- partial "helpers/ts.html" (dict "source" "js/service_worker.ts" "ctx" . "target" "sw-register.js") -}}
 {{- else -}}
   <script>
     if ('serviceWorker' in navigator) {

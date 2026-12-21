@@ -102,6 +102,8 @@
 
 跳过的刷新不影响正确性——HTML 走 network-first，下次导航自然拿到新版本。用 `localStorage` 的 `reimu-sw-auto-reload-at` 记时间戳，隐私模式写不进去时放行刷新，避免永久卡住。
 
+**连带修的缓存坑**：注册脚本原本输出在 `/js/service_worker.js`，而 `/js/*` 被 Cloudflare 改写成 `max-age=14400`（4h），节流上线后访客仍跑旧脚本 4 小时。改为输出到站根 `sw-register.js`，并在 `_headers` 给它和 `/sw.js` 同款 `no-store`（浏览器 + 边缘都不缓存）。实测旧路径无参数请求返回 970B 旧脚本、带 `?v=2` 才是 1212B 新脚本——确认了旧缓存确实在生效。
+
 ---
 
 ## 附：本轮修复汇总
@@ -114,5 +116,7 @@
 | `i18n/zh.toml` / `en.toml` | 加 `[footer.metrics]` 中英标签 |
 | `assets/css/site.css` | `.footer-metric-label` 弱化样式 |
 | `themes/hugo-theme-reimu/assets/js/service_worker.ts` | SW 自动刷新 30 分钟节流 |
+| `themes/hugo-theme-reimu/layouts/partials/afterFooter.html` | 注册脚本输出改到站根 `sw-register.js` |
+| `static/_headers` | `/sw-register.js` 加 no-store |
 
 **构建**：Hugo RC=0，页面 201/200；产物旧文案残留 0，label 与节流均生效。未写新文章，未手动发版。
