@@ -55,3 +55,8 @@
 [pagination]
     jumpToPage = "跳到第"
     jump = "跳转"
+
+# 页脚统计口径：明确区分"内容规模"与"访问量"，避免把 87.9k 误读成访问数据
+[footer.metrics]
+    words = "全站字数"
+    reading = "累计阅读"

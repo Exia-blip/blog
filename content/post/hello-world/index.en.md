@@ -13,7 +13,7 @@ keywords:
     - 博客
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 这篇文章是为了让站点不是空壳。删掉它，然后写自己的东西。
 

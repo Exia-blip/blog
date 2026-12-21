@@ -23,7 +23,7 @@ pitfalls:
     - "`gl_VertexID` 配合位运算能生成覆盖屏幕的大三角形，不需要上传顶点数据——但这是 WebGL2 / GLSL ES 3.00 特性，WebGL1 没有，别照抄。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 上一篇复现了 raymarching，一个 fragment shader 画出一个球。这篇往下拆一层：从 JS 调用 `drawArrays` 开始，到屏幕上一个像素亮起来，中间到底发生了什么。
 

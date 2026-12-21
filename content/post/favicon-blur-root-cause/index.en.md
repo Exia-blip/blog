@@ -27,7 +27,7 @@ pitfalls:
     - "/favicon/* 在 _headers 里没有规则，落到兜底，Cloudflare 默认 Browser Cache TTL 4h 把 max-age 重写成 14400。?v=3 只让这次换图生效，下次换图还得再改版本号；要么给目录配规则，要么文件名带内容哈希。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 
 > 上一篇的结尾我写的是：『补两行声明就解决』。老板看完只回了三个字：**还是糊**。

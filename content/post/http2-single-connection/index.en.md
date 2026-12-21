@@ -19,7 +19,7 @@ keywords:
     - 初始窗口
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 [《从 URL 到像素》](/p/url-to-pixel/)把一次请求切到首字节就停了，[《HTTPS 握手》](/p/https-handshake/)拆到密钥交换。中间还漏了一层：**同一个页面上的十几个请求，是怎么被组织成一束的**。这一层决定的是连接数，不是字节数，但它直接换算成握手次数，而每次握手在这个链路上要 150 ms。
 

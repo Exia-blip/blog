@@ -24,7 +24,7 @@ pitfalls:
     - "TOML 顶层键（如 `enableGitInfo`）必须写在第一个 `[table]` 之前。放到 `[outputs]` 后面会静默失效，不报错也不生效。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 改了主题的模板，线上没变化。改了站点根的模板，也没变化。这两种「没变化」是同一个原因吗？不是。前者可能是被覆盖了，后者可能是路径放错了。
 

@@ -27,7 +27,7 @@ pitfalls:
     - "那个『发现新版本』弹窗不是站点报错，是旧版 service_worker.js 里 classList.add(\"show\") 的更新提示。当前脚本已改成静默 skipWaiting + 自动刷新，线上 grep 不到 show；看到弹窗只说明标签页还跑着部署前的旧脚本。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 
 > 老板丢来一张官方 demo 的像素图标：蓝头发、蓝高光，配我们现在这套朱砂红主题像两个站。换图标这件事看着简单，实际做了三轮，还顺手挖出两个缓存坑和一个手机端的『假完成』。

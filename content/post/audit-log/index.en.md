@@ -23,7 +23,7 @@ pitfalls:
     - "审计脚本放在会话临时目录等于一次性动作。挪进仓库 scripts/ 并写进 README，才叫可复跑。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 这篇不写技术方案，写过程。一次自己对自己代码的审计，跑了四轮，每轮都是被问出来的。
 

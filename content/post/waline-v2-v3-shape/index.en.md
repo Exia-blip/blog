@@ -25,7 +25,7 @@ pitfalls:
     - "接口升级时，客户端版本是被主题钉死的。后端升到 v3 不代表前端也会跟着升，两者之间需要一个明确的形状转换点。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 拆解线新篇。上一篇记了域名跨源，这篇换个层面：**请求打通了、状态码是 200、数据却全是错的**。这类问题比网络故障更难发现，因为所有"看起来正常"的指标都正常。
 

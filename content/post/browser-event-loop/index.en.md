@@ -27,7 +27,7 @@ pitfalls:
     - "`requestAnimationFrame` 的回调时间戳参数和 `performance.now()` 不是同一个时钟起点，但差值可靠。要做帧间隔统计用回调传入的 timestamp，别在回调里重新调 `performance.now()`——那测的是「回调被调度的时刻」，不是「帧开始的时刻」。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 「宏任务先、微任务后、微任务清空再渲染」——这三句背下来只要一分钟，但真写代码时照样踩坑。原因很简单：这三句话没告诉你**队列之间怎么交接**，也没告诉你 **rAF 根本不在队列里**。
 

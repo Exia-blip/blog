@@ -21,7 +21,7 @@ pitfalls:
     - "Pages 的部署成功只代表产物上传完，不代表边缘节点全部刷新完。别在 push 后 5 秒内就断定缓存有问题。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 「部署成功」和「访客看到新版」不是一回事。这篇记一次完整的排查：push 之后 Cloudflare Pages 显示构建通过，但手机上刷新还是旧文章。
 

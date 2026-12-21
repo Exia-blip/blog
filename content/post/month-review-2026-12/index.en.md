@@ -19,7 +19,7 @@ pitfalls:
     - "统计标签数时 `grep '^    - '` 会把 `categories`/`keywords`/`pitfalls` 全算进来，得到 238 这个假数字；按 section 精确解析才是 39。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 第五线「轻量款」的第一篇。前面四线写的是怎么把一件事做对，这篇换个人称：半个月过去，站到底长成什么样，哪些忙是白忙的。
 

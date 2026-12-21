@@ -23,7 +23,7 @@ pitfalls:
     - "位数组用 `Uint8Array` 时，第 b 位在 `b >> 3` 字节、`b & 7` 偏移。写成 `bits[b]` 直接按位索引会越界读到 undefined，判断恒为 false，假阳性率归零——看起来「完美」，其实根本没存。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 布隆过滤器的价值在于用极小的内存换「一定不存在」的确定性判断。缓存穿透防护、爬虫 URL 去重、数据库避免查不存在的 key，都是它的场景。
 

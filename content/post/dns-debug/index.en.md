@@ -19,7 +19,7 @@ pitfalls:
     - "改完记录先看 TTL，没过期前全世界都还可能拿到旧值。验证要带随机子域或用权威服务器直查。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 域名配不上 Pages 的时候，最没用的建议是「等等看」。DNS 是一条链，每一层都能单独验证，没必要猜。
 

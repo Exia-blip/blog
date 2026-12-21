@@ -26,7 +26,7 @@ pitfalls:
     - "凭证用 env 注入后，改了环境变量必须重新部署才生效——构建时读取的配置不会热更新。未配置时要静默降级返回 notified:false，而不是报错，这样『只开反馈不开通知』也能正常用。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 拆解线新篇。前三篇写请求链路的坑（跨源、接口形状、协议分发），这篇换个角度：**功能都通了，但闭环没合上**——反馈能落库，可没人会一直盯着后台。补一条即时通知链路，把「等人来看」变成「消息找人」。
 

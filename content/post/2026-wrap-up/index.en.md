@@ -18,7 +18,7 @@ pitfalls:
     - "静态站点最容易被忽略的不是构建，是验证。现在每次改完都跑一遍：curl 取 HTML、浏览器点一遍、API 查一遍。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 2026 年 12 月 8 日开站。到今天为止，这个博客从「能跑起来」变成了「每一块都能自己掌控」。
 

@@ -19,7 +19,7 @@ keywords:
     - shader 编译
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 写一段三十九行的 fragment shader，调 `compileShader`，然后 `getShaderParameter` 返回 true。整个过程 `performance.now()` 报 0 ms——不是快，是量不到。这篇要回答的是：这 0 毫秒里到底发生了什么，以及**你没看到的那部分什么时候才算做完**。
 

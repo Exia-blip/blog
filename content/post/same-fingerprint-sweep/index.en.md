@@ -26,7 +26,7 @@ pitfalls:
     - "推送时撞上 CI 自动提交别慌：git pull --rebase 后重复的 cherry-pick 会被正确跳过，修复 commit 完整保留。硬 push 会抹掉别人刚推的东西。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 上轮把「评论后台点 GitHub 登录 404」修了。按惯例要收工，但这次多想了一步：**同一个根因，会不会还蹲在别的页面/路由里？** 于是把修法抽象成三条可检索的指纹，把全站扫了一遍——又揪出 4 处。
 

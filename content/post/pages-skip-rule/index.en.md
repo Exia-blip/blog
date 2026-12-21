@@ -21,7 +21,7 @@ pitfalls:
     - "check-runs API 只返回挂在某个 SHA 上的检查；同一次 push 的非 HEAD 提交可能 `total=0`，这不代表它没被 push，只代表没有检查挂在它上面。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 拆解线新篇：一次"省配额"操作反而把内容压在线下。用 GitHub Checks API 反推出 Pages 的跳过粒度。
 

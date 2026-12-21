@@ -57,3 +57,8 @@ pitfalls = "Pitfalls"
 [pagination]
     jumpToPage = "Go to page"
     jump = "Go"
+
+# Distinguish content size from visit counters in the footer.
+[footer.metrics]
+    words = "Words"
+    reading = "Reading"

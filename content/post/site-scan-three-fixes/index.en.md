@@ -27,7 +27,7 @@ pitfalls:
     - "vendor.yml 里补的 integrity 是配置层校验，不是运行时 SRI。主题模板 helpers/cdnJs.html 只对 webcache| 外链输出 integrity 属性，local| 资源不输出——产物里带 SRI 的只有 Hugo Pipes 指纹化的 site.css 和 stats-polish.js。同源资源本来就不需要 SRI，但报告里别写成『本地资源已带 SRI』。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 
 ![全站扫描三处真问题](img/site-scan-three-fixes.svg)

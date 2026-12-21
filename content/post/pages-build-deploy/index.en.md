@@ -25,7 +25,7 @@ pitfalls:
     - "带 `[CF-Pages-Skip]` 的提交**不会创建 check-run**，API 里查不到记录。这既是跳过构建的文本证据，也是「别拿 API 里有没有记录判断部署成功」的反例。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 push 完刷新页面，还是旧的。再刷一次，有了。这中间到底发生了什么？
 

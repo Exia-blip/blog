@@ -50,9 +50,35 @@ if ("serviceWorker" in navigator && window.siteConfig.swPath) {
       console.log("Service Worker 注册失败: ", error);
     });
 
+  // 日更站每次部署都会换 VERSION 并触发 controllerchange。若每次都立即 reload，
+  // 读者正在看文章时会被连续打断。这里加两层节流：
+  //   1. 后台标签页（document.hidden）不刷新；
+  //   2. 同一浏览器 30 分钟内只自动刷新一次，其余部署静默接管。
+  // 跳过的刷新不影响正确性：HTML 走 network-first，下次导航自然拿到新版本。
+  const AUTO_RELOAD_KEY = "reimu-sw-auto-reload-at";
+  const AUTO_RELOAD_INTERVAL = 30 * 60 * 1000;
+
+  function shouldAutoReload(): boolean {
+    if (!hadController || document.hidden) return false;
+    const now = Date.now();
+    let last = 0;
+    try {
+      last = Number(localStorage.getItem(AUTO_RELOAD_KEY) || 0);
+    } catch (_) {
+      // 隐私模式下 localStorage 不可用，按未刷新过处理
+    }
+    if (now - last < AUTO_RELOAD_INTERVAL) return false;
+    try {
+      localStorage.setItem(AUTO_RELOAD_KEY, String(now));
+    } catch (_) {
+      // 写不进去也要放行这次刷新，避免永久卡住
+    }
+    return true;
+  }
+
   let refreshing = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing || !hadController) {
+    if (refreshing || !shouldAutoReload()) {
       return;
     }
     refreshing = true;

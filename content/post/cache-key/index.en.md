@@ -25,7 +25,7 @@ pitfalls:
     - "「加 `?v=1` 拿到 404」不代表源站坏了：查询串换了缓存键，强制回源，源站说这个文件不存在，404 才是真实状态。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 一个 URL，四种答案。这不是服务器抽风，是我把三个不同的东西都叫成了「缓存」。
 

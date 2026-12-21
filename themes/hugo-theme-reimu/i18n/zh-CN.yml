@@ -68,7 +68,7 @@ article_copyright:
   license_content: 本博客所有文章除特别声明外，均采用 {{ . }} 许可协议。转载请注明出处！
 
 multi_language:
-  not_found: 本文章没有找到对应的语言版本
+  not_found: 本站仅界面提供中英切换，文章正文为中文原文
 
 rss:
   author: 作者：{{ .name }}（{{ .email }}）

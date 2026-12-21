@@ -22,7 +22,7 @@ pitfalls:
     - "字体设了 `font-display: swap` 还要 `preload`，否则首屏文字会先闪一次系统字体，CLS 看似为 0 但视觉跳动肉眼可见。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 性能文章最容易写空话。这篇先给实测数字，再逐项拆来源。
 

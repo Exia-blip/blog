@@ -24,7 +24,7 @@ pitfalls:
     - "单机限流器挡不住多实例：10 个副本各自 20 QPS，集群实际能到 200。要么共享 Redis 计数，要么用一致性哈希把同一用户打到同一实例。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 限流器的面试题答案通常是「令牌桶适合突发，漏桶适合平滑，固定窗口有临界问题」。这句话没错，但没告诉你差多少。这篇用同一份流量跑三种实现，把放行曲线画出来。
 

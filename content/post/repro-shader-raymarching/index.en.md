@@ -25,7 +25,7 @@ pitfalls:
     - "刚 push 完文章页短暂 404 不是缓存污染：是 Pages 构建尚未完成、CDN 边缘节点尚未同步的叠加。Cloudflare 的 Cache Purge 只清已缓存的内容，清不掉还没部署出来的新页面；Pages 部署成功后新路径才可被边缘拉取。带随机参数绕缓存只能证明「源站已有新产物」，不能证明所有边缘都同步了——详见[《CDN 回源拆开看》](/p/cdn-origin/)。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 Shadertoy 上那些「一个球、一块地、几秒写完」的效果，背后的算法叫 raymarching。这篇从零复现一遍，看清楚它到底怎么把一个数学函数变成屏幕上的像素。
 

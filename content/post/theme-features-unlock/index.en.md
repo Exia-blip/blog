@@ -27,7 +27,7 @@ pitfalls:
     - "统计数字对不上时先确认两边是不是同一套数据源，再动代码。页面显示的不蒜子站点计数与预期差一个量级，说明取数来源不同，不是格式化逻辑的问题。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 上一轮把主题官方清单 39 项逐条核了一遍：18 项已启用、8 项支持但未启用、7 项按设计关闭、6 项部分启用。老板丢来一句「能立刻开的 8 项都开」，我改了 8 个 `false → true`，五分钟收工——然后花了两个小时把功能真正弄上线。
 

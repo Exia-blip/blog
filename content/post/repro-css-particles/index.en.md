@@ -22,7 +22,7 @@ pitfalls:
     - "prefers-reduced-motion 必须处理：开启系统「减少动态效果」时直接关掉动画、固定显示粒子，别只把速度调慢。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 粒子效果不一定要上 WebGL。80 个 `<span>` + 一条 `@keyframes` 就够，而且能直接跑在任何静态页面上。
 

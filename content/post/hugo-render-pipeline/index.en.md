@@ -21,7 +21,7 @@ pitfalls:
     - "hugo --logLevel debug 里能看到弃用告警。主题用 .Params.description 的写法在 Hugo 0.169+ 已弃用，应该改用 .Description。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 一个 `content/post/xxx/index.md` 是怎么变成 `public/p/xxx/index.html` 的？把管线拆开，以后调模板就不会靠猜。
 

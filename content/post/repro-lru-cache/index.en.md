@@ -23,7 +23,7 @@ pitfalls:
     - "命中率高不等于延迟低。LRU 的每次 get/set 都要修改链表（Map 内部是哈希表 + 双向链表），高并发下锁竞争可能比 miss 一次回源的代价还大。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 缓存容量该设多大，通常靠拍脑袋。这篇用真实分布的访问序列跑一遍，把「容量 → 命中率」的关系量化出来。
 

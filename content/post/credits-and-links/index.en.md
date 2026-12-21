@@ -20,7 +20,7 @@ pitfalls:
     - "自托管时只把压缩后的 JS/CSS 搬进仓库，没搬上游的 LICENSE——文件能用，但许可证文本缺失。这次盘点才发现 photoswipe、mermaid、字体三类都有这个问题。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 第五线「轻量款」第四篇。《友链与出处》——站上声明了 CC BY-NC-SA，那我用了谁的东西、有没有按人家的 licence 把文本带上？这篇把账摊开。发现三类依赖缺许可证，写的过程中当场补齐了。
 

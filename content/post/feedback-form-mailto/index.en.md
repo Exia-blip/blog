@@ -26,7 +26,7 @@ pitfalls:
     - "PJAX 站点切页会重跑注入脚本：按钮和弹层都要先删旧节点再插；document 上的 Esc 监听要用全局标记防重复绑定，否则切几页后一次 Esc 触发一串处理器。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 拆解线新篇。前两篇写了域名跨源、接口形状错位，那两次都是「请求发出去了但结果不对」。这次反过来：**按钮点了根本没请求发出去**，问题出在浏览器之外。
 

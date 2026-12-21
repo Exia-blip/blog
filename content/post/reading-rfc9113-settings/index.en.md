@@ -24,7 +24,7 @@ pitfalls:
     - "沙箱里 DNS 直连不通，Chrome 要显式 `--proxy-server`；Node 走代理 CONNECT 后必须设 `ALPNProtocols:['h2']`，否则握手成功但 h2 解析报 ERR_HTTP2_ERROR(-505)。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 第五线「轻量款」第三篇：读一份规范的笔记。不抄摘要，逐条拿线上实测值对规范原文——对不上的地方才是笔记的价值。
 

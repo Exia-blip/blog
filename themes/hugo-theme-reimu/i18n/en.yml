@@ -68,7 +68,7 @@ article_copyright:
   license_content: "All articles on this blog are licensed under the {{ . }} license agreement unless otherwise stated. Please indicate the source when reprinting!"
 
 multi_language:
-  not_found: This article does not have a corresponding language version
+  not_found: Interface switches between Chinese and English; article text is in Chinese.
 
 rss:
   author: "Author: {{ .name }}({{ .email }})"

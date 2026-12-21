@@ -20,7 +20,7 @@ pitfalls:
     - "页脚脚本别直接塞 `custom.html`，它输出在 `</body>` 前，视觉上贴边。结构要另开一个 partial，插到 `site-footer` 里。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 Stack v4 的默认卡片流已经很好看，但「好看」和「是自己的」是两回事。这套博客最后没有 fork 主题、没有改一行主题源码，全部靠 Hugo 的覆盖机制完成。
 

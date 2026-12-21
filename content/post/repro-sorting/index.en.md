@@ -22,7 +22,7 @@ pitfalls:
     - "快排的 pivot 用最后一个元素，对已排序数组会退化到 O(n²)，比较次数和冒泡一样。demo 用随机种子数组，正好避开这个退化情形。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 把排序过程画出来，是理解复杂度最直观的办法。这篇把三种排序做成可交互 demo，并给出可复现的实测数据。
 

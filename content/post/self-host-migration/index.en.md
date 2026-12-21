@@ -26,7 +26,7 @@ pitfalls:
     - "本地 emoji 包要覆盖主题默认值。Stack 主题默认从 unpkg 拉 weibo emoji，只把文件放本地不会生效，必须在 `emoji = [\"/waline/emojis/weibo\"]` 里显式指向本地路径，否则照样有一次外部请求。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 站刚上线时，KaTeX、Waline、字体全走 CDN。后来全搬进仓库了。这篇不夸自托管多好，只把账算清楚：搬了多少、代价是什么、哪里搬了反而麻烦。
 

@@ -21,7 +21,7 @@ keywords:
     - immutable
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 ![curl 的三个假阴性：UA 决定 403、编码决定字节数、Age 决定这块字节是不是这次的](/img/curl-false-negatives.svg)
 

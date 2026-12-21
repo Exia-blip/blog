@@ -27,7 +27,7 @@ pitfalls:
     - "`font-weight: 600` 写了 6 处，但 `@font-face` 只有 400/500/700 三个权重。缺的权重不会报错，浏览器自己挑一个凑——排版对得上，字形可能不是你想要的。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 性能数字最容易变成「我这很好」的自夸。这篇反过来做：把一站的所有开销摊开，逐项问一句「这笔钱该不该花」。
 

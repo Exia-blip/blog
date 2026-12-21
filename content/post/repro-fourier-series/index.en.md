@@ -17,7 +17,7 @@ keywords:
     - 方波
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 复现线升级的第一篇。选它是因为「数学可视化」这条线之前是空的，而吉布斯现象有一个别的题材少有的好处：结论可以完全用数字钉死，不靠图看起来像。
 

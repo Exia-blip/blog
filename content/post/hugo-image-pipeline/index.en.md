@@ -21,7 +21,7 @@ pitfalls:
     - "响应式图必须写 `sizes`，否则浏览器会按 100vw 选最大的那张，srcset 等于白做。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 Stack v4 用 Hugo 内置图片管道处理封面和正文图，构建时自动生成响应式尺寸。这套机制不用装任何插件，但有几个概念不先说清楚就会踩坑。
 

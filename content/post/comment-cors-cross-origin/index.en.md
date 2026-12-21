@@ -25,7 +25,7 @@ pitfalls:
     - "说「线上正常」必须带上域名。同一套代码在不同入口下不是同一个系统，自定义域名和 pages.dev 要分开验。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 拆解线新篇。这次故障的迷惑性在于：评论区组件渲染得完全正常，错误提示也正常，唯独数据请求死在浏览器里——而报错信息什么都说明不了。
 

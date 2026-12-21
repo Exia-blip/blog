@@ -19,7 +19,7 @@ pitfalls:
     - "把文章日期铺开能让归档页好看，但会让『站龄』这个数字失真。复盘时要分开写：仓库年龄按 git 第一条算，文章时间线按 date 算，两者不能混用。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 第五线「轻量款」最后一篇。路线图原文写的是"周年复盘：数字、访问、最意外的一篇"——站才开 4 天，没有周年，那就按真实数字写，不编访问量。
 

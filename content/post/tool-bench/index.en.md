@@ -20,7 +20,7 @@ pitfalls:
     - "Windows 上 `dart-sass` 是个目录不是可执行文件，直接调会报 `Is a directory`；得走同级的 `sass.bat`，而且要用 `cmd.exe /c` 包一层。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 第五线「轻量款」第二篇。工具测评是最容易写成软文的一类，所以这篇只写实测：版本、体积、单次耗时、踩过的坑，全部当场跑。
 

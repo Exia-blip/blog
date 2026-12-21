@@ -26,7 +26,7 @@ pitfalls:
     - "Waline 的 Worker 走的是 Workers 免费额度（10 万请求/天），跟 Pages 的 500 次构建是两套独立配额。评论量涨上来时，先撞的可能是这条，而不是 Pages 那边。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 免费额度最坑的地方不是小，是**你不知道自己用掉多少**。Cloudflare 的用量页给的是当月构建次数，不给「按当前节奏还能撑几天」。
 

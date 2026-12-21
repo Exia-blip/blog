@@ -540,6 +540,13 @@ html[data-theme="dark"] #comments .comment-feedback-btn:hover {
   }
 }
 
+/* 统计口径标注：字数/阅读时长属"内容规模"，与 PV/UV"访问量"分开表述 */
+#footer .footer-metric-label {
+  font-size: 0.85em;
+  opacity: 0.72;
+  margin-right: 1px;
+}
+
 
 /* ---- 入场动效 × 动态主题色 ------------------------------------------------
  * 1) 卡片、归档年份、侧栏部件的错峰入场；

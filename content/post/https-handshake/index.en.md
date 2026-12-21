@@ -21,7 +21,7 @@ pitfalls:
     - "0-RTT 不是免费加速：early data 没有前向保密且可重放，只有幂等请求才该走这条路。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 地址栏那把锁之前到底发生了什么？这篇把一次真实连接拆到包这一层。
 

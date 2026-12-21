@@ -19,7 +19,7 @@ keywords:
     - 构建耗时分解
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 之前为了省 Cloudflare Pages 的 500 次/月构建配额，试过一条路：让构建变快，最好只重建改过的那一页。结论先说死——**Hugo 的「增量」只发生在资源管道，页面渲染每次都是全量**。下面是我在本站（132 页、425 个产物文件）上量出来的账。
 

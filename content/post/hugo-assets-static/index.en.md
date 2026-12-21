@@ -20,7 +20,7 @@ pitfalls:
     - "判断某类文件要不要放 static，看它在模板里有没有被 `resources.Get` 引用：引用了走 Hugo Pipes 处理并输出，没引用就原样躺着，不进产物。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 拆解线新篇：一个 404 引出的资源边界问题。不查文档，直接做对照实验——同一个文件分别放两个目录，看产物里有没有。
 

@@ -21,7 +21,7 @@ pitfalls:
     - "CSS 样式改了没生效，可能不是缓存而是 Hugo 的资源缓存没清：删掉 resources/_gen 再重建。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 这是「踩坑记录」栏目第一期。问题很普通：文章改完、push 完，打开线上还是旧内容。
 

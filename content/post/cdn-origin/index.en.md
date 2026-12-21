@@ -22,7 +22,7 @@ pitfalls:
     - "判断部署生效要选对指标：taxonomy 页即使没有 _index.md 也会自动生成，用它判断会假阳性；RSS pubDate 这种随内容变化的字段才可靠。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 从点开链接到看到页面，一个请求穿过哪些层？这篇按真实响应头拆。
 

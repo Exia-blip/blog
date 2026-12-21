@@ -21,7 +21,7 @@ pitfalls:
     - "API 创建的提交默认用 token 所属账号的邮箱和当前时间戳，和本地 noreply 邮箱不同，所以 SHA 必然不同；想要同 SHA 必须逐字节复刻 author/committer 行。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 > 拆解线新篇：一次 push 失败之后的完整绕行。不换网络、不装工具，用 GitHub 自己的 API 把 blob、tree、commit、ref 逐个写上去。
 

@@ -23,7 +23,7 @@ pitfalls:
     - "Lighthouse 的 FCP 是移动端 4× CPU 节流下的数字，和 curl 的真实网络耗时不是同一个坐标系，不能相加也不能相减。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 点一下链接到看见字，中间发生了什么？这篇把这条链路按真实耗时切段，每一段给命令，也标出哪几段我的测量方法有问题。
 

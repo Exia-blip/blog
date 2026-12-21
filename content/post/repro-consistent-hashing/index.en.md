@@ -22,7 +22,7 @@ pitfalls:
     - "别用 `Object.keys` 的顺序当环顺序。数字键在 JS 对象里会按升序枚举，看起来对，但换成字符串键就失效。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 一致性哈希解决的问题很具体：缓存集群从 10 台扩到 11 台时，不要把所有 key 重新分布一遍。Karger 等人在 1997 年的论文 *Consistent Hashing and Random Trees* 里给出了方案。这篇把它复现成一个能跑的 JS demo。
 

@@ -23,7 +23,7 @@ pitfalls:
     - "本地能跑线上白屏 —— `baseURL` 写死成了 localhost。也别用 `$CF_PAGES_URL` 覆盖，那会让 canonical 指向当次预览子域。"
 ---
 
-> This article is not yet translated. The original Chinese content is shown below.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 ## 为什么是这个组合
 
