@@ -220,3 +220,9 @@ algolia_search:
 ## 一句话
 
 `enable: true` 不是上线，只是「准备加载」。真正的验收标准是**产物里那条 URL 能被浏览器取回 200**——从配置看到 vendor 表，再看到生成 HTML，最后看到网络面板，少看一层都可能留下一个静默失败的功能。
+
+- 上一篇：[修完一个 404 不算完：按三条指纹全站复扫，又揪出 4 处同源遗漏](/p/same-fingerprint-sweep/)
+- 下一篇：[一个 favicon 换三轮：像素改色、头像裁切、手机主屏幕为什么还是糊的](/p/favicon-avatar-mobile-icons/)
+- 上一篇回顾：[反馈进后台没人看：给站内表单接一条即时通知链路](/p/feedback-notify/) · [友链与出处：这站用了谁的东西，哪些没附许可证](/p/credits-and-links/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

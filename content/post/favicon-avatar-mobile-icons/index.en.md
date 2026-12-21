@@ -120,3 +120,9 @@ service_worker:
 | 构建 | `hugo --gc --minify --cleanDestinationDir` | RC=0 |
 
 三轮改动分别对应三个 commit：`25d22c5` 像素改色版、`b65b3c6` 头像裁切版、`5e1fd94` 手机大图声明。CI 自动部署，没有手动发版。
+
+- 上一篇：[开关全打开不等于功能上线：10 条 403 依赖、一个空 src、一个必失败的 SW 预缓存](/p/theme-features-unlock/)
+- 下一篇：[跟进：192/512 声明补上了，图标为什么还是糊——问题不在缓存，在源图只有 224px](/p/favicon-blur-root-cause/)
+- 上一篇回顾：[修完一个 404 不算完：按三条指纹全站复扫，又揪出 4 处同源遗漏](/p/same-fingerprint-sweep/) · [友链与出处：这站用了谁的东西，哪些没附许可证](/p/credits-and-links/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

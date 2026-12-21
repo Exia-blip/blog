@@ -149,3 +149,9 @@ Cache-Control: public, max-age=14400, must-revalidate
 | 换图能立刻生效 | ⚠️ 靠 `?v=3` 手工维护 | 临时方案 |
 
 这篇不改任何线上代码——先把"为什么糊"讲清楚，比再糊一层版本号有用。真要修，优先级是：**换高分辨率源图 → 做 maskable 安全区版 → 16px 换简笔图形 → 缓存上指纹**。
+
+- 上一篇：[一个 favicon 换三轮：像素改色、头像裁切、手机主屏幕为什么还是糊的](/p/favicon-avatar-mobile-icons/)
+- 下一篇：[一次全站扫描揪出三个真问题：251 页、13 个 FAIL 和 4 类误报](/p/site-scan-three-fixes/)
+- 上一篇回顾：[开关全打开不等于功能上线：10 条 403 依赖、一个空 src、一个必失败的 SW 预缓存](/p/theme-features-unlock/) · [友链与出处：这站用了谁的东西，哪些没附许可证](/p/credits-and-links/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)
