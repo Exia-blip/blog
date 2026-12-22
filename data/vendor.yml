@@ -62,7 +62,7 @@ js:
     src: local|live2d/js/live2d-autoload.js
     base: local|live2d/
     js: local|live2d/js/live2d-autoload.js
-    integrity: sha384-RlC+mZiH1kAN0/Pj+4UzIHxknuaaOPafDnvKRy5c0pte3uBvLVxs5CrN/KqsUnj3
+    integrity: sha384-PDCKwm45I3b9qusJvGHIS7W4WvqSjJ95ODZPBTa58INXvGvOy1gzaGhQFg+2q8zB
   live2d_widgets:
     src: webcache|live2d-widgets@0.9.0/autoload.js
     integrity: sha384-poTN7wN/SqNhQqo3jdFeX20ikddWeFGkUkDEzsKjgH/ez8aQLn81oI0Cw6q5xNyB

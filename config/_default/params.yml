@@ -724,7 +724,10 @@ player:
     # https://github.com/metowolf/MetingJS
     # if you want to use meting, please enable aplayer first
     enable: true
-    meting_api: "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r"
+    # 歌单接口本地化：static/music/playlist.json（152 首，含本地封面 /music/pic/*.webp、
+    # 本地歌词 /music/lrc/*.txt；音频 url 走网易云外链，仅点播放时请求）。
+    # 不再依赖 api.injahow.cn，页面加载期零外部歌单/封面请求。
+    meting_api: "/music/playlist.json"
     options:
       id: 2265921590
       server: netease

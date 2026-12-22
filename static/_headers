@@ -72,3 +72,13 @@
 
 /avatar/*
     Cache-Control: public, max-age=604800
+
+# 本地化歌单：封面/歌词与封面池同档 7 天；playlist.json 1 小时
+/music/pic/*
+    Cache-Control: public, max-age=604800
+
+/music/lrc/*
+    Cache-Control: public, max-age=604800
+
+/music/playlist.json
+    Cache-Control: public, max-age=3600
