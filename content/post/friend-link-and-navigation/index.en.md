@@ -26,7 +26,7 @@ pitfalls:
     - "连成网不是靠继续加文章解决的。最近 4 篇的文末导航块都是 0 条，而旧的 credits-and-links 有上一篇 / 下一篇 / 上一篇回顾 / 起点共 4 条。文章数量堆到 51 篇，跳转入口断了，读者只能靠站内搜索回到主线——这次补回导航，比再加一篇更有用。"
 ---
 
-> Interface switches between Chinese and English; article text is in Chinese.
+> This site offers a bilingual interface; article text is in Chinese (original).
 
 ![加一条友链：两个文件、两套模型、一条断掉的导航](/img/friend-link-and-navigation.svg)
 

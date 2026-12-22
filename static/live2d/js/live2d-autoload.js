@@ -19,7 +19,7 @@ function Live2d() {
     #path;
     #config;
     defaultConfig = {
-      apiPath: "https://live2d.fghrsh.net/api/",
+      apiPath: "/live2d/api/",
       isTools: true,
       tools: ["hitokoto", "switch-model", "switch-texture", "photo", "info", "quit"],
       updateTime: "2022.12.09",
@@ -102,13 +102,8 @@ function Live2d() {
       const model = new Model(this.#config);
       // 加载右侧小工具
       if (this.#config["isTools"] === true) {
-        if (typeof Iconify !== "undefined") {
-          tools._registerTools(model, this.#config);
-        } else {
-          util.loadExternalResource(this.#path + "lib/iconify/3.0.1/iconify.min.js", "js").then(() => {
-            tools._registerTools(model, this.#config);
-          });
-        }
+        // 图标已内联为 SVG（原先走 Iconify 云端 API，已去掉外域请求）
+        tools._registerTools(model, this.#config);
       }
       // 初始化模组
       this.#initModel(model);
@@ -204,7 +199,7 @@ function Live2d() {
       if (modelId === null || !!this.#config["isForceUseDefaultConfig"]) {
         // 加载指定模型的指定材质
         modelId = this.#config["modelId"] || 1; // 模型 ID
-        modelTexturesId = this.#config["modelTexturesId"] || 53; // 材质 ID
+        modelTexturesId = this.#config["modelTexturesId"] || 1; // 材质 ID（本地仅托管一套贴图）
       }
       
       if (this.#config["consoleShowStatu"]) {
@@ -722,6 +717,21 @@ function Live2d() {
    * @private 私有方法
    */
   tools._registerTools = function (model, config) {
+    // Phosphor 图标内联 SVG（原为 Iconify 外域 API 拉取）
+    const iconSvg = {
+      "ph-arrows-counter-clockwise-fill":
+        '<path fill="currentColor" d="M88 104H40a8 8 0 0 1-8-8V48a8 8 0 0 1 13.66-5.66L64 60.7a95.42 95.42 0 0 1 66-26.76h.53a95.36 95.36 0 0 1 67.07 27.33a8 8 0 0 1-11.18 11.44a79.52 79.52 0 0 0-55.89-22.77h-.45A79.48 79.48 0 0 0 75.35 72l18.31 18.34A8 8 0 0 1 88 104m128 48h-48a8 8 0 0 0-5.66 13.66L180.65 184a79.48 79.48 0 0 1-54.72 22.09h-.45a79.52 79.52 0 0 1-55.89-22.77a8 8 0 1 0-11.18 11.44a95.36 95.36 0 0 0 67.07 27.33h.52a95.42 95.42 0 0 0 66-26.76l18.36 18.36A8 8 0 0 0 224 208v-48a8 8 0 0 0-8-8"/>',
+      "ph-camera-fill":
+        '<path fill="currentColor" d="M208 56h-27.72l-13.63-20.44A8 8 0 0 0 160 32H96a8 8 0 0 0-6.65 3.56L75.71 56H48a24 24 0 0 0-24 24v112a24 24 0 0 0 24 24h160a24 24 0 0 0 24-24V80a24 24 0 0 0-24-24m-44 76a36 36 0 1 1-36-36a36 36 0 0 1 36 36"/>',
+      "ph-chat-circle-fill":
+        '<path fill="currentColor" d="M232 128a104 104 0 0 1-152.88 91.82l-34.05 11.35a16 16 0 0 1-20.24-20.24l11.35-34.05A104 104 0 1 1 232 128"/>',
+      "ph-dress-fill":
+        '<path fill="currentColor" d="M66.26 80.23a15.26 15.26 0 0 1-1.65-12.17a15.5 15.5 0 0 1 2-4.76L88 32.7V8a8 8 0 0 1 8.53-8A8.17 8.17 0 0 1 104 8.27v24.15l5.25 6.58a23.91 23.91 0 0 0 19.13 9a24.67 24.67 0 0 0 18.71-9.43l4.91-6.15V8a8 8 0 0 1 8.53-8A8.17 8.17 0 0 1 168 8.27V32.7l21.42 30.6a15.5 15.5 0 0 1 2 4.76a15.26 15.26 0 0 1-1.65 12.17a2 2 0 0 0-.11.18l-13.86 21.74a4 4 0 0 1-3.4 1.85H83.6a4 4 0 0 1-3.37-1.85L66.37 80.41a2 2 0 0 0-.11-.18m148.5 129.56a2.5 2.5 0 0 0-.15-.34l-40.92-87.15a4 4 0 0 0-3.63-2.3H85.94a4 4 0 0 0-3.63 2.3l-40.92 87.15a2.5 2.5 0 0 0-.15.34A16.2 16.2 0 0 0 41.6 223a16 16 0 0 0 14.4 9h144a16 16 0 0 0 14.39-9a16.2 16.2 0 0 0 .37-13.21"/>',
+      "ph-info-fill":
+        '<path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m-4 48a12 12 0 1 1-12 12a12 12 0 0 1 12-12m12 112a16 16 0 0 1-16-16v-40a8 8 0 0 1 0-16a16 16 0 0 1 16 16v40a8 8 0 0 1 0 16"/>',
+      "ph-x-bold":
+        '<path fill="currentColor" d="M208.49 191.51a12 12 0 0 1-17 17L128 145l-63.51 63.49a12 12 0 0 1-17-17L111 128L47.51 64.49a12 12 0 0 1 17-17L128 111l63.51-63.52a12 12 0 0 1 17 17L145 128Z"/>',
+    };
     if (!Array.isArray(config.tools)) {
       config.tools = Object.keys(tools);
     }
@@ -741,7 +751,7 @@ function Live2d() {
           .getElementById("live2d-tool")
           .insertAdjacentHTML(
             "beforeend",
-            `<span id="live2d-tool-${tool}"><i class="iconify" data-icon="${icon}" data-width="20" data-height="20"></i></span>`
+            `<span id="live2d-tool-${tool}"><svg width="20" height="20" viewBox="0 0 256 256" aria-hidden="true">${iconSvg[icon] || ""}</svg></span>`
           );
         document.getElementById(`live2d-tool-${tool}`).addEventListener("click", callback);
       }

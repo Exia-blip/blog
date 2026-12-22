@@ -684,7 +684,7 @@ service_worker:
 live2d:
   enable: true
   position: left # left or right
-  # 插件 JS/CSS/字体已本地化到 /live2d/；模型 API 仍走 live2d.fghrsh.net（实测 /api/get/ 200）
+  # 插件 JS/CSS/字体/模型/图标全部本地化到 /live2d/（模型走静态 /live2d/api/，加载期零外域）
 
 # Experimental
 live2d_widgets:
