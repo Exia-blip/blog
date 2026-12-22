@@ -56,8 +56,7 @@
       }
     };
   </script>
-  {{- partial "helpers/cdnJs.html" (dict "name" "algolia" "ctx" . "defer" true) -}}
-  {{- partial "helpers/cdnJs.html" (dict "name" "instantsearch" "ctx" . "defer" true) -}}
+  {{- /* 本地索引模式：不再加载 algolia / instantsearch 两个 SDK，algolia_search.ts 直接读 /algolia.json */ -}}
   {{- partial "helpers/ts.html" (dict "source" "js/algolia_search.ts" "ctx" .) -}}
 {{- end -}}
 

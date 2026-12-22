@@ -1,0 +1,8 @@
+/* LXGW WenKai 子集字体（全站实际用字：1266 汉字 + ASCII，自托管替代 ZeoSeven 分片） */
+@font-face {
+  font-family: "LXGW WenKai";
+  src: url("/fonts/lxgw-wenkai.bf740149.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}

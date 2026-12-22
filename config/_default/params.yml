@@ -214,7 +214,10 @@ icon_font: 4552607_ex15nbittbh
 custom_font:
   enable: true
   article:
-    - css: https://fontsapi.zeoseven.com/292/main/result.css # 与官方 demo 同款：霞鹜文楷
+    # LXGW WenKai 自托管子集（全站用字 1266 汉字 + ASCII，286KiB），
+    # 替代 ZeoSeven 第三方按需分片（首屏 4 片约 444KiB，且依赖外域）。
+    # 文件名带内容哈希，配合 static/_headers 的 /fonts/* immutable。
+    - css: /fonts/lxgw-wenkai.bf740149.css
       name: LXGW WenKai
   code:
 
@@ -472,19 +475,17 @@ beaudar:
 # Search
 ########################################
 
-# Algolia 搜索（主题原生弹窗搜索，与本站 /search/ 本地搜索页互不冲突）
-# 配置步骤（详见 scripts/upload-algolia.sh 头部注释）：
-#   1) Algolia Dashboard 建索引，拿到 Application ID / Search-Only API Key / indexName
-#   2) 填下面三项，把 enable 改 true；Admin API Key 只用于上传，绝不填进这里
-#   3) hugo 构建后在 public/algolia.json 生成索引，用上传脚本同步
-# 骨架已就位：hugo.toml 输出 algolia.json、vendor 已本地化、上传脚本就绪。
-# 把下面三处占位符换成 Dashboard 真实值后，将 enable 改 true 即上线弹窗搜索。
-# 未替换前必须保持 false，否则前端会拿占位凭证请求 Algolia 并在控制台报错。
+# 搜索弹窗（本地索引模式，与本站 /search/ 本地搜索页并存）
+# 主题原版走 Algolia 云端；本站没有 Algolia 账号，直接改用构建期生成的
+# public/algolia.json（中文）与 public/en/algolia.json（英文）做前端过滤：
+# 零外部请求、零凭证，换语言时自动读取对应语言的索引。
+# 若日后要切回 Algolia 云端：把下面三项换成 Dashboard 真实值，并还原
+# themes/hugo-theme-reimu/assets/js/algolia_search.ts 为原版（见 git 历史）。
 algolia_search:
-  enable: false
-  appID: YOUR_ALGOLIA_APP_ID          # Application ID
-  apiKey: YOUR_SEARCH_ONLY_API_KEY    # Search-Only API Key（禁止填 Admin Key）
-  indexName: YOUR_ALGOLIA_INDEX_NAME  # 索引名
+  enable: true
+  appID: ""                           # 本地模式不需要；切回 Algolia 时填 Application ID
+  apiKey: ""                          # Search-Only API Key（禁止填 Admin Key）
+  indexName: ""                       # 索引名
   hits:
     per_page: 10
 
