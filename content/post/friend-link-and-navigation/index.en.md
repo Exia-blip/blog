@@ -28,7 +28,7 @@ pitfalls:
 
 > Interface switches between Chinese and English; article text is in Chinese.
 
-![加一条友链：两个文件、两套模型、一条断掉的导航](img/friend-link-and-navigation.svg)
+![加一条友链：两个文件、两套模型、一条断掉的导航](/img/friend-link-and-navigation.svg)
 
 老板给了一个地址 `https://exia.de5.net/`，要求加进网站友链。改动落地是 2 行 Markdown，但真动手之前有几个坑要先排掉：这套主题里其实躺着两套友链模型，英文页是独立文件，两个文件还是 CRLF。顺手查文末导航时又发现一个更值得收尾的问题，一并记在这里。
 

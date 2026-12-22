@@ -27,7 +27,7 @@ pitfalls:
     - "vendor.yml 里补的 integrity 是配置层校验，不是运行时 SRI。主题模板 helpers/cdnJs.html 只对 webcache| 外链输出 integrity 属性，local| 资源不输出——产物里带 SRI 的只有 Hugo Pipes 指纹化的 site.css 和 stats-polish.js。同源资源本来就不需要 SRI，但报告里别写成『本地资源已带 SRI』。"
 ---
 
-![全站扫描三处真问题](img/site-scan-three-fixes.svg)
+![全站扫描三处真问题](/img/site-scan-three-fixes.svg)
 
 老板让「扫描看看还有什么问题」。审计脚本第一轮报出来的数字很吓人：只扫到 1 页、13 个代码块 FAIL、125 页缺 meta、两个 robots.txt 404。逐个追下去，真问题只有 3 个，其余全是误报。这篇把怎么分辨、怎么修、修的时候又踩了什么坑写清楚。
 
