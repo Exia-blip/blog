@@ -3,7 +3,7 @@ title: "About"
 slug: "about"
 description: "About this site and its author"
 date: 2026-12-08
-cover: "/images/00057.webp"
+cover: "/images/00057.63eaa41f.webp"
 aliases:
     - /about
 menu:

@@ -2,7 +2,7 @@
 title: "2026 年度折腾总结"
 description: "开站两个月，把一套博客从空壳折腾到自托管统计、评论和 GDPR 的全过程。"
 date: 2026-12-02T09:50:00+08:00
-cover: "/images/00057.webp"
+cover: "/images/00057.63eaa41f.webp"
 categories:
     - 记录
 tags:

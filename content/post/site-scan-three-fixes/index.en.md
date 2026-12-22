@@ -2,7 +2,7 @@
 title: "一次全站扫描揪出三个真问题：251 页、13 个 FAIL 和 4 类误报"
 description: "审计脚本一开始只报到 1 页、13 个 FAIL，看着像一堆故障。拆开 sitemap index 重扫 251 页、把每个 FAIL 追到产物里核实后，真问题只剩 3 个：播放器回滚只回滚了控制条、/en/page/ 这个没有产物的分页虚拟首页被写进 sitemap、5 个本地资源 integrity 是空的。其余全是误报——压缩后的 HTML 没有引号、文章里的代码节选用了顶层 return、模板占位被替换成裸标识符。修 404 时还踩了三个 Hugo 模板坑：hasSuffix 参数顺序、<?xml 被转义、hreflang 用了 Lang 而不是 Locale。最后老板一句『加上播放器』，又把开关改了回去。"
 date: 2026-12-21T00:00:00+08:00
-cover: "/images/00243.webp"
+cover: "/images/00243.b3a10692.webp"
 categories:
     - 拆解
 tags:

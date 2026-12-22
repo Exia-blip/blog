@@ -2,7 +2,7 @@
 title: "HEAD 带 skip，整次 push 被吞：Pages 跳过规则实测"
 description: "把 `[CF-Pages-Skip]` 加在 CHANGELOG 提交上，结果同一次 push 里的内容提交连 check-run 都没有，线上 sitemap 卡在 86 不动。用 check-runs API 实测六个提交：skip 的作用是 push 级而非 commit 级；GitHub Actions 的 build 只挂 HEAD；补一个空提交才触发 Pages。附省配额的正确提交顺序。"
 date: 2026-12-13T00:10:00+08:00
-cover: "/images/00057.webp"
+cover: "/images/00057.63eaa41f.webp"
 categories:
     - 拆解
 tags:

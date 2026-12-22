@@ -2,7 +2,7 @@
 title: "这个博客的性能账本：一篇文章页 244 KB，一半花在用不到的东西上"
 description: "把散在 lighthouse、自托管、额度、缓存几篇文章里的数字收成一张总表：首页 130 KB / 文章页 243.7 KB / 产物 390 文件 6.40 MB / RSS 486 KB / 构建 850 ms。逐项审完，发现两处真浪费和一处我自己写错的结论。"
 date: 2026-12-10T20:40:00+08:00
-cover: "/images/00241.webp"
+cover: "/images/00241.0a3fa808.webp"
 lastmod: 2026-12-13T00:50:00+08:00
 categories:
     - 记录

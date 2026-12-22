@@ -2,7 +2,7 @@
 title: "复现布隆过滤器：把假阳性率调到理论线附近"
 description: "2000 个元素、每元素 10 位，k 从 1 试到 7。实测假阳性率 k=5 时 0.975%，理论 0.943%；k=7 反而没更好。附可运行 demo 与 m/n、k 的取舍表。"
 date: 2026-12-08T16:40:00+08:00
-cover: "/images/00057.webp"
+cover: "/images/00057.63eaa41f.webp"
 categories:
     - 复现
 tags:

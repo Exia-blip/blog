@@ -3,7 +3,7 @@ title: "关于"
 slug: "about"
 description: "关于本站与作者"
 date: 2026-12-08
-cover: "/images/00057.webp"
+cover: "/images/00057.63eaa41f.webp"
 aliases:
     - /about
 menu:

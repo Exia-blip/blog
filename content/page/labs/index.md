@@ -3,7 +3,7 @@ title: "实验室"
 slug: "labs"
 description: "可运行的前端实验合集：排序可视化、CSS 粒子、Raymarching 着色器、傅里叶级数、WebGL 管线探针、事件循环观测台、限流器、布隆过滤器、LRU 缓存。"
 date: 2026-12-09
-cover: "/images/00241.webp"
+cover: "/images/00241.0a3fa808.webp"
 menu:
     main:
         identifier: labs

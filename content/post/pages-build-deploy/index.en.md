@@ -2,7 +2,7 @@
 title: "拆 Cloudflare Pages 的构建：一次 push 到线上可见，中间隔了什么"
 description: "用 GitHub check-runs 的 16 条真实记录量出 push 到构建开始稳定 21–30 秒，再拆开浅克隆、Hugo 构建、上传、边缘传播四段。顺带拆穿一个更隐蔽的坑：Cloudflare Pages 的 check-run 把 start 和 completed 记成同一秒，API 里根本量不到构建耗时。"
 date: 2026-12-10T23:05:00+08:00
-cover: "/images/00247.webp"
+cover: "/images/00247.82ea3f60.webp"
 lastmod: 2026-12-11T00:45:00+08:00
 categories:
     - 拆解

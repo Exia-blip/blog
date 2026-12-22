@@ -2,7 +2,7 @@
 title: "把 1.26MB 依赖塞进自己仓库：KaTeX + Waline 自托管复盘"
 description: "从纯 CDN 引用改成全部本地化，产物文件数从 175 涨到 355，其中 180 个是第三方库。记下真实的体积账、五个踩坑，以及为什么给这些资源设 30 天缓存却不给 immutable。"
 date: 2026-12-08T14:20:00+08:00
-cover: "/images/00241.webp"
+cover: "/images/00241.0a3fa808.webp"
 categories:
     - 记录
 tags:

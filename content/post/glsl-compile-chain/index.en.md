@@ -2,7 +2,7 @@
 title: "拆 fragment shader 的编译链：941 字符的 GLSL 到 GPU 手里成了什么"
 description: "用 WEBGL_debug_shaders 抓出 ANGLE 翻译后的真实文本：941 B 的 GLSL 变成 5,175 B 的 HLSL，其中 2,805 B 才是真正送进 D3DCompiler 的那一版。附常量折叠、死代码消除、循环不展开的实证，以及为什么 compileShader 只花 0.25 ms、gl.finish() 永远返回 0。"
 date: 2026-12-10T22:20:00+08:00
-cover: "/images/00247.webp"
+cover: "/images/00247.82ea3f60.webp"
 lastmod: 2026-12-10T22:20:00+08:00
 categories:
     - 拆解

@@ -2,7 +2,7 @@
 title: "复现傅里叶级数：把方波拆成正弦波，吉布斯过冲量在哪里"
 description: "N 从 1 试到 501，实测过冲峰高收敛到 17.898%、峰位严格锁在 x/π=1/(2N)、谷位锁在 1/N。附可交互 demo 与两个把测量脚本自己坑了的错误。"
 date: 2026-12-12T00:05:00+08:00
-cover: "/images/00247.webp"
+cover: "/images/00247.82ea3f60.webp"
 categories:
     - 复现
 tags:

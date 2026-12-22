@@ -2,7 +2,7 @@
 # randomCover 每次构建前 shuffle，同屏不会重样；全部是站内文件，零外部请求。
 # 每篇文章已在 front matter 写 cover（四张轮换），此池作为缺省兜底。
 
-- /images/00057.webp
-- /images/00241.webp
-- /images/00243.webp
-- /images/00247.webp
+- /images/00057.63eaa41f.webp
+- /images/00241.0a3fa808.webp
+- /images/00243.b3a10692.webp
+- /images/00247.82ea3f60.webp

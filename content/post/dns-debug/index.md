@@ -2,7 +2,7 @@
 title: "一次 DNS 解析失败的完整排查"
 description: "从 dig 到 curl --resolve，逐层定位解析失败到底发生在哪一环。"
 date: 2026-11-30T21:00:00+08:00
-cover: "/images/00243.webp"
+cover: "/images/00243.b3a10692.webp"
 lastmod: 2026-12-10T01:12:00+08:00
 categories:
     - 拆解

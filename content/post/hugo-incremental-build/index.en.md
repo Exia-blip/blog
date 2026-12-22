@@ -2,7 +2,7 @@
 title: "改一个字母，重写 211 个文件：Hugo 的增量构建到底增量在哪"
 description: "425 个产物文件，改一句正文后 211 个被重写，真正变字节的只有 10 个；什么都不改重跑一次，照样 211 个重写。用 mtime、字节数和 --logLevel info 的分段耗时，拆开 Hugo 0.171 的「增量」到底省了什么、又不省什么。"
 date: 2026-12-11T00:41:00+08:00
-cover: "/images/00241.webp"
+cover: "/images/00241.0a3fa808.webp"
 lastmod: 2026-12-11T00:41:00+08:00
 categories:
     - 拆解

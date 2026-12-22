@@ -2,7 +2,7 @@
 title: "复现 LRU 缓存：容量翻 10 倍，命中率能涨多少"
 description: "用 Zipf 分布模拟真实访问（少数 key 被反复读），实测容量 10 / 50 / 100 / 200 / 500 时的命中率：20.97% → 84.26%。附 O(1) 的 Map 实现与淘汰顺序的三个坑。"
 date: 2026-12-08T20:10:00+08:00
-cover: "/images/00057.webp"
+cover: "/images/00057.63eaa41f.webp"
 categories:
     - 复现
 tags:

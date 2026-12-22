@@ -62,7 +62,7 @@ subtitle:
     smartBackspace: false       # 智能退格，只删除不同的部分
   text: "记录、拆解、复现。"        # 当 typing.enable = false 时使用
 
-banner: "images/banner-demo.avif"
+banner: "images/banner-demo.7f4c57df.avif"
 # You can also write it in the form of the following url
 # banner: "https://example.com"
 
@@ -74,7 +74,7 @@ banner_srcset:
       media: "(max-width: 479px)"
     - src: "images/banner-800w.webp"
       media: "(max-width: 799px)"
-    - src: "images/banner-demo.avif"
+    - src: "images/banner-demo.7f4c57df.avif"
       media: "(min-width: 800px)"
 
 avatar: "avatar-demo.webp"   # 主题拼成 /avatar/{值}，文件在 static/avatar/

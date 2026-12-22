@@ -2,7 +2,7 @@
 title: "HTTP 200 也可能全错：Waline v2 客户端撞上 v3 接口的形状错位"
 description: "评论列表空白，阅读量显示 [object Object]，控制台报 Spread syntax requires ...iterable。接口明明返回 200。原因在同一套后端挂了两套路由：/api 包一层 errno，根挂载吐裸 payload；客户端只认后者。四个请求实测，把形状差异钉死。"
 date: 2026-12-15T00:00:00+08:00
-cover: "/images/00243.webp"
+cover: "/images/00243.b3a10692.webp"
 categories:
     - 拆解
 tags:

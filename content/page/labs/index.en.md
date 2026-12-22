@@ -3,7 +3,7 @@ title: "Labs"
 slug: "labs"
 description: "Runnable front-end experiments"
 date: 2026-12-09
-cover: "/images/00241.webp"
+cover: "/images/00241.0a3fa808.webp"
 menu:
     main:
         identifier: labs

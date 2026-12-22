@@ -2,7 +2,7 @@
 title: "拆 Hugo 的模板查找顺序：为什么站点根的同名文件会赢"
 description: "搭一个最小站点做三组受控实验：删掉站点根模板看它怎么回退到主题、同名的 partial 谁覆盖谁、partialCached 不带 variant 怎么让第一页污染全站。再用本站 22 个覆盖文件和 templateMetrics 的调用次数对上号。"
 date: 2026-12-10T23:25:00+08:00
-cover: "/images/00057.webp"
+cover: "/images/00057.63eaa41f.webp"
 lastmod: 2026-12-10T23:25:00+08:00
 categories:
     - 拆解

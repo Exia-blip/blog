@@ -2,7 +2,7 @@
 title: "复现 Raymarching SDF 着色器：一个 fragment shader 画出一个球"
 description: "从 SDF 距离函数到光线步进，再到中心差分法线和软阴影，用一段 WebGL2 fragment shader 从零复现经典 raymarching 场景。"
 date: 2026-12-09T21:00:00+08:00
-cover: "/images/00243.webp"
+cover: "/images/00243.b3a10692.webp"
 lastmod: 2026-12-12T00:05:00+08:00
 categories:
     - 复现

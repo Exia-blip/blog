@@ -2,7 +2,7 @@
 title: "加一条友链，为什么改了两个文件：两套数据模型、双语同步和断掉的文末导航"
 description: "老板给了一个 URL，让加到友链。落地只有 2 行 Markdown，但动手前要确认当前生效的是 content/page/links 的普通列表，不是主题自带的 friendsLink shortcode 与 data/friends.yml；英文页要同步，全站定位是仅界面双语、正文中文原文，所以描述不翻译；两个文件都是 CRLF，插入时别留混合行尾。构建后还要在两页产物里 grep 目标域名才算验完。更值得收尾的是顺手查出来的另一件事：最近 4 篇文章的文末导航全部断成 0 条，而旧文有 4 条。这篇把一行改动和整张网接回去。"
 date: 2026-12-22T00:00:00+08:00
-cover: "/images/00243.webp"
+cover: "/images/00243.b3a10692.webp"
 categories:
     - 拆解
 tags:

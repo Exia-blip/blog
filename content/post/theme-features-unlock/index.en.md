@@ -2,7 +2,7 @@
 title: "开关全打开不等于功能上线：10 条 403 依赖、一个空 src、一个必失败的 SW 预缓存"
 description: "按官方清单核完 39 项功能，老板一句『能开的 8 项都开』。改 8 个 true 只花五分钟，时间全花在后面：10 条 vendor 映射仍指向实测 403 的 CDN，已开启的 material_theme 一直在从那里加载；Live2D 的 src 被拼成站点根；Service Worker 的预缓存清单里躺着两个指纹化后根本不存在的 CSS。从配置一路验到产物，把四道关卡逐层拆开。"
 date: 2026-12-19T00:15:00+08:00
-cover: "/images/00247.webp"
+cover: "/images/00247.82ea3f60.webp"
 categories:
     - 拆解
 tags:
@@ -174,7 +174,7 @@ const preCache = [
 ```text
 /images/taichi.png          OK
 /js/main.js                 OK
-/images/banner-demo.avif    OK
+/images/banner-demo.7f4c57df.avif    OK
 ```
 
 ## Algolia：骨架先搭好，凭证到位再开
