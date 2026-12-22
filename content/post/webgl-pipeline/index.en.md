@@ -246,3 +246,8 @@ WebGL 的性能问题几乎从来不在"代码写得长不长"，而在"每个�
 ---
 
 > 这一跳在整条链路里的位置，见[《从 URL 到像素：一次请求在我这条链路上发生了什么》](/p/url-to-pixel/)。
+
+- 上一篇：[复现 Raymarching SDF 着色器：一个 fragment shader 画出一个球](/p/repro-shader-raymarching/)
+- 下一篇：[一次代码块审计跑了四轮：我漏掉的比抓到的多](/p/audit-log/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

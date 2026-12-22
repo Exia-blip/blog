@@ -81,3 +81,8 @@ hugo --logLevel debug --gc --minify
 ---
 
 > 这一跳在整条链路里的位置，见[《从 URL 到像素：一次请求在我这条链路上发生了什么》](/p/url-to-pixel/)。
+
+- 上一篇：[一次 HTTPS 握手拆开看：TLS 1.3 到底发了几个包](/p/https-handshake/)
+- 下一篇：[CDN 回源拆开看：一个请求穿过几层缓存](/p/cdn-origin/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

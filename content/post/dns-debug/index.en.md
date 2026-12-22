@@ -118,3 +118,8 @@ echo | openssl s_client \
 ---
 
 > 这一跳在整条链路里的位置，见[《从 URL 到像素：一次请求在我这条链路上发生了什么》](/p/url-to-pixel/)。
+
+- 上一篇：[Cloudflare Pages 缓存策略踩坑：更新了文章却看不到](/p/cf-pages-cache-pitfall/)
+- 下一篇：[复现一致性哈希：从原理到可运行 demo](/p/repro-consistent-hashing/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

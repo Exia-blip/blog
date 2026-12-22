@@ -138,3 +138,8 @@ const UPSTREAM = (process.env.WALINE_UPSTREAM || "https://exia-waline.meitu.work
 ## 一句话
 
 修一个 bug 的正确收尾方式，不是「它不报了」，而是**拿它的根因当指纹，把全站再扫一遍**——这一轮又扫出 4 处。
+
+- 上一篇：[反馈进后台没人看：给站内表单接一条即时通知链路](/p/feedback-notify/)
+- 下一篇：[开关全打开不等于功能上线：10 条 403 依赖、一个空 src、一个必失败的 SW 预缓存](/p/theme-features-unlock/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

@@ -63,3 +63,8 @@ git submodule update --remote --merge themes/hugo-theme-stack
 ```
 
 然后本地 `hugo server` 看一眼，没问题再 push。
+
+- 上一篇：[开始写吧](/p/hello-world/)
+- 下一篇：[Stack 主题改造：把默认卡片流改成我想要的样](/p/stack-theme-custom/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

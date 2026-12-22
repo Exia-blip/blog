@@ -62,3 +62,8 @@ pitfalls:
 - 性能实测常态化，每次大改前后各跑一次 Lighthouse
 
 先写到这里。明年见。
+
+- 上一篇：[复现一致性哈希：从原理到可运行 demo](/p/repro-consistent-hashing/)
+- 下一篇：[一次 HTTPS 握手拆开看：TLS 1.3 到底发了几个包](/p/https-handshake/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

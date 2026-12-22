@@ -109,3 +109,8 @@ content/post/my-post/
 ## 什么时候关掉
 
 图片多到构建超过一分钟就该权衡了。把 `content.enabled` 和 `thumbnail.enabled` 都设为 `false`，Hugo 直接用原图，构建速度立刻回来。对于以代码为主的技术博客，这往往是正确的取舍。
+
+- 上一篇：[Stack 主题改造：把默认卡片流改成我想要的样](/p/stack-theme-custom/)
+- 下一篇：[给博客做性能优化：移动端 Lighthouse 99 分是怎么来的](/p/lighthouse-mobile/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

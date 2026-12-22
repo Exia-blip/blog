@@ -101,3 +101,8 @@ done | sort | head -1   # 2026-11-24T10:00:00+08:00
 - 规范账：[读 RFC 9113：CF 回的 SETTINGS 有一条违反规范](/p/reading-rfc9113-settings/)
 - 出处账：[友链与出处：这站抄了谁的东西](/p/credits-and-links/)
 - 枢纽：[从 URL 到像素](/p/url-to-pixel/) · 总账：[性能账本](/p/perf-ledger/)
+
+- 上一篇：[HTTP/2 在这条链路上省了什么：13 个请求，1 条连接](/p/http2-single-connection/)
+- 下一篇：[复现傅里叶级数：把方波拆成正弦波，吉布斯过冲量在哪里](/p/repro-fourier-series/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/)
+- 友链：[友情链接](/links/)

@@ -113,3 +113,8 @@ window.addEventListener('onCookieConsentChange', function (e) {
 ## 什么时候不该这么改
 
 如果你的站点只是想写文章，主题默认配置已经够用。覆盖模板的代价是每次主题升级都要做一次 diff——这套站点目前维护 11 个覆盖文件，属于「可控但不再无脑」的状态。真要省心，就只在 `params.toml` 里调参数，别碰模板。
+
+- 上一篇：[Hugo + Stack + Cloudflare Pages 部署笔记](/p/hugo-stack-cf-pages/)
+- 下一篇：[Hugo 图片处理实战：WebP + srcset + 懒加载](/p/hugo-image-pipeline/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

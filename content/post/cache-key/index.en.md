@@ -220,3 +220,8 @@ curl -sS --noproxy '*' -D - -o /dev/null "$H/" \
 - 部署时序：[拆 Cloudflare Pages 的构建](/p/pages-build-deploy/)
 - 字节账：[这个博客的性能账本](/p/perf-ledger/)
 - 整条链路：[从 URL 到像素](/p/url-to-pixel/)
+
+- 上一篇：[拆 Cloudflare Pages 的构建：一次 push 到线上可见，中间隔了什么](/p/pages-build-deploy/)
+- 下一篇：[拆 Hugo 的模板查找顺序：为什么站点根的同名文件会赢](/p/hugo-template-lookup/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

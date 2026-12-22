@@ -301,3 +301,8 @@ console.log(s.size, '个不同值');   // 54
 ---
 
 同一条线的其他几篇：[拆 WebGL 渲染管线](/p/webgl-pipeline/) · [复现 Raymarching SDF](/p/repro-shader-raymarching/) · [拆解浏览器事件循环](/p/browser-event-loop/) · [CSS 粒子](/p/repro-css-particles/) · [排序可视化](/p/repro-sorting/)
+
+- 上一篇：[curl 的三个假阴性：403、gzip、CDN 传播延迟](/p/curl-false-negatives/)
+- 下一篇：[拆 Cloudflare Pages 的构建：一次 push 到线上可见，中间隔了什么](/p/pages-build-deploy/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

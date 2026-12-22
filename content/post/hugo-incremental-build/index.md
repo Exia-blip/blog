@@ -192,3 +192,8 @@ sass --no-source-map assets/scss/custom.scss /tmp/o.css
 - 下游：[拆 Cloudflare Pages 的构建](/p/pages-build-deploy/) · [Pages 额度实测](/p/cf-pages-quota/)
 - 同类账本：[这个博客的性能账本](/p/perf-ledger/) · [缓存键不是 URL](/p/cache-key/)
 - 全局位置：[从 URL 到像素](/p/url-to-pixel/)
+
+- 上一篇：[拆 Hugo 的模板查找顺序：为什么站点根的同名文件会赢](/p/hugo-template-lookup/)
+- 下一篇：[HTTP/2 在这条链路上省了什么：13 个请求，1 条连接](/p/http2-single-connection/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

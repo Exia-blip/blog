@@ -711,7 +711,10 @@ player:
       autoplay:
       loop:
       order: random
-      preload:
+      # APlayer 默认 preload: "auto"，MetingJS 会把此属性透传给 APlayer，
+      # 导致首屏预下载当前曲目约 10.2MB MP3（占首页传输量 84%）。
+      # 设为 none 后仅点播放时才拉音频，播放器 UI 与歌单完全保留。
+      preload: none
       volume:
       mutex:
       listFolded: true

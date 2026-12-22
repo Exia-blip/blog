@@ -91,3 +91,8 @@ curl -sI --noproxy '*' \
 ---
 
 > 这一跳在整条链路里的位置，见[《从 URL 到像素：一次请求在我这条链路上发生了什么》](/p/url-to-pixel/)。
+
+- 上一篇：[拆 Hugo 渲染 pipeline：一个 Markdown 怎么变成 index.html](/p/hugo-render-pipeline/)
+- 下一篇：[复现排序可视化：把 O(n²) 画成动画](/p/repro-sorting/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

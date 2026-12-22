@@ -87,3 +87,8 @@ Wireshark 里用 `tls.handshake.type == 1` 看 ClientHello，`tls.record.version
 > 这一跳在整条链路里的位置，见[《从 URL 到像素：一次请求在我这条链路上发生了什么》](/p/url-to-pixel/)。
 >
 > 握手付一次就够，前提是后面所有请求复用这条连接。同一个页面 13 个请求在 HTTP/2 下只用 1 条连接、HTTP/1.1 下要 4 条，差的正是握手次数——见[《HTTP/2 在这条链路上省了什么》](/p/http2-single-connection/)。
+
+- 上一篇：[2026 年度折腾总结](/p/2026-wrap-up/)
+- 下一篇：[拆 Hugo 渲染 pipeline：一个 Markdown 怎么变成 index.html](/p/hugo-render-pipeline/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

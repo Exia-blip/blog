@@ -91,3 +91,8 @@ npx --yes lighthouse@12 <URL> \
 ---
 
 > 分数和字节是两套坐标。同一篇文章页实测 99 分、243.7 KB，其中 80% 不是内容——逐项账在[《这个博客的性能账本》](/p/perf-ledger/)里。
+
+- 上一篇：[Hugo 图片处理实战：WebP + srcset + 懒加载](/p/hugo-image-pipeline/)
+- 下一篇：[Cloudflare Pages 缓存策略踩坑：更新了文章却看不到](/p/cf-pages-cache-pitfall/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

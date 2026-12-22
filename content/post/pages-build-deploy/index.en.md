@@ -236,3 +236,8 @@ curl -sS --noproxy '*' https://blog-err.pages.dev/sitemap.xml \
 - 构建产物怎么来的：[拆 Hugo 渲染 pipeline](/p/hugo-render-pipeline/) · [模板查找顺序](/p/hugo-template-lookup/) · [增量构建账本](/p/hugo-incremental-build/)
 - 配额账：[Pages 免费额度实测](/p/cf-pages-quota/)
 - 观测判据：[curl 的三个假阴性](/p/curl-false-negatives/)
+
+- 上一篇：[拆 fragment shader 的编译链：941 字符的 GLSL 到 GPU 手里成了什么](/p/glsl-compile-chain/)
+- 下一篇：[缓存键不是 URL：同一个地址为什么给出四种答案](/p/cache-key/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

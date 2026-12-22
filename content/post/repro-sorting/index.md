@@ -99,3 +99,8 @@ async function quickSort(a, lo, hi, ctx) {
 n=100 时快排比冒泡少一个数量级的比较次数，这就是 O(n log n) 和 O(n²) 的体感差距。demo 把每次比较和交换都画出来，复杂度不再是一个抽象符号。
 
 动画本身受另一件事约束：每一帧能画多少步，取决于帧预算，和[拆解浏览器事件循环](/p/browser-event-loop/)里 rAF 的节拍是同一把尺子。把同样的画面换成着色器版本，度量方式就变成[编译链](/p/glsl-compile-chain/)里那套了。
+
+- 上一篇：[CDN 回源拆开看：一个请求穿过几层缓存](/p/cdn-origin/)
+- 下一篇：[不用 WebGL，用 CSS 复现一个粒子效果](/p/repro-css-particles/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

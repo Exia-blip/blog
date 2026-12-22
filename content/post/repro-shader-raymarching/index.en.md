@@ -143,3 +143,7 @@ float softShadow(vec3 ro, vec3 rd) {
 
 也是一屏看懂的路子，但完全在 CPU 上算的是[傅里叶级数逼近方波](/p/repro-fourier-series/)：同一条「看曲线量数字」的思路，把 fragment shader 换成 sin 求和，过冲峰高量到 17.898%——那篇里两个把测量脚本自己坑了的错误，比结论更值得看。
 
+- 上一篇：[拆解浏览器事件循环：同一段代码，rAF 为什么排在两个 setTimeout 之后](/p/browser-event-loop/)
+- 下一篇：[拆 WebGL 渲染管线：一个 drawArrays 怎么变成屏幕上的像素](/p/webgl-pipeline/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

@@ -199,3 +199,8 @@ curl -s -D - -o /dev/null "$URL" \
 - 缓存分层：[Cloudflare Pages 缓存策略踩坑](/p/cf-pages-cache-pitfall/) · [CDN 回源](/p/cdn-origin/)
 - 字节账本：[这个博客的性能账本](/p/perf-ledger/)
 - 判据这件事本身：[一次代码块审计跑了四轮](/p/audit-log/)
+
+- 上一篇：[这个博客的性能账本：一篇文章页 244 KB，一半花在用不到的东西上](/p/perf-ledger/)
+- 下一篇：[拆 fragment shader 的编译链：941 字符的 GLSL 到 GPU 手里成了什么](/p/glsl-compile-chain/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

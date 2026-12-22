@@ -161,3 +161,8 @@ function fixedWindow({ limit, windowMs }) {
 ## 实测环境
 
 Node v22.23.4，纯内存实现，单线程。数字只反映算法行为差异，不代表生产吞吐——真实环境的瓶颈在网络和锁竞争，不在这个循环里。
+
+- 上一篇：[踩坑记录 #01：文章改了，线上还是旧的](/p/pitfalls-01/)
+- 下一篇：[拆解浏览器事件循环：同一段代码，rAF 为什么排在两个 setTimeout 之后](/p/browser-event-loop/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

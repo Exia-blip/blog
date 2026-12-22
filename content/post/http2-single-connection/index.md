@@ -190,3 +190,8 @@ c.on("remoteSettings",s=>{console.log(s);c.close()});'
 - 缓存线：[CDN 回源](/p/cdn-origin/) · [缓存键不是 URL](/p/cache-key/)
 - 部署线：[拆 Cloudflare Pages 的构建](/p/pages-build-deploy/) · [Hugo 增量构建账本](/p/hugo-incremental-build/)
 - 性能侧：[移动端 Lighthouse 99 分](/p/lighthouse-mobile/) · [性能账本](/p/perf-ledger/)
+
+- 上一篇：[改一个字母，重写 211 个文件：Hugo 的增量构建到底增量在哪](/p/hugo-incremental-build/)
+- 下一篇：[月度折腾小结：78 次提交里，真正改变站点的只有 6 次](/p/month-review-2026-12/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

@@ -239,3 +239,8 @@ hugo config | grep -iE '^enablegitinfo|^baseurl'
 - 缓存键：[同一个 URL，为什么给出四种答案](/p/cache-key/)
 - 门控的字节收益：[这个博客的性能账本](/p/perf-ledger/)
 - 整条链路：[从 URL 到像素](/p/url-to-pixel/)
+
+- 上一篇：[缓存键不是 URL：同一个地址为什么给出四种答案](/p/cache-key/)
+- 下一篇：[改一个字母，重写 211 个文件：Hugo 的增量构建到底增量在哪](/p/hugo-incremental-build/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

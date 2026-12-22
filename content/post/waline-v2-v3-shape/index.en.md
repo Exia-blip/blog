@@ -168,3 +168,8 @@ return proxyWaline(context, {
 4. 渲染代码拿到这个形状会怎么表现？
 
 第四步往往能直接解释那些看起来像样式问题的症状——比如一个孤零零的 `[object Object]`。
+
+- 上一篇：[评论区只剩「刷新」：一次跨源 CORS 故障的完整复盘](/p/comment-cors-cross-origin/)
+- 下一篇：[反馈按钮点不开：从一个 mailto 链接到站内表单的落地](/p/feedback-form-mailto/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

@@ -143,3 +143,8 @@ class BloomFilter {
 ## 实测环境
 
 Node v22.23.4，纯内存，n=2000，20000 次假阳性探测。k=1..7 各跑一轮。数字是单次采样，不是多次平均——同一 k 重跑会在 ±0.05% 内浮动。
+
+- 上一篇：[把 1.26MB 依赖塞进自己仓库：KaTeX + Waline 自托管复盘](/p/self-host-migration/)
+- 下一篇：[复现 LRU 缓存：容量翻 10 倍，命中率能涨多少](/p/repro-lru-cache/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

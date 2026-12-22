@@ -147,3 +147,8 @@ API 写上去的提交 author 身份跟本地不一致。如果仓库开了 comm
 - 相关：[拆 Cloudflare Pages 的构建](/p/pages-build-deploy/) · [Cloudflare Pages 缓存策略踩坑](/p/cf-pages-cache-pitfall/)
 - 数据来源：[读 RFC 9113：抓帧拆掉 enablePush 疑点](/p/reading-rfc9113-settings/) · [从 URL 到像素](/p/url-to-pixel/)
 - 工具：[三个工具实测](/p/tool-bench/) · [缓存键不是 URL](/p/cache-key/)
+
+- 上一篇：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/)
+- 下一篇：[HEAD 带 skip，整次 push 被吞：Pages 跳过规则实测](/p/pages-skip-rule/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

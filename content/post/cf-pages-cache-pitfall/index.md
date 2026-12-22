@@ -92,3 +92,8 @@ baseURL = "https://blog-err.pages.dev/"
 4. 以上都正常但用户还看到旧的 → 检查是否有 Service Worker 缓存了 HTML
 
 按这个顺序走，不用盲清缓存。实践里九成问题停在第 1 步——所谓「缓存问题」其实是 push 到了别的分支。
+
+- 上一篇：[给博客做性能优化：移动端 Lighthouse 99 分是怎么来的](/p/lighthouse-mobile/)
+- 下一篇：[一次 DNS 解析失败的完整排查](/p/dns-debug/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

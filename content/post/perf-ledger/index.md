@@ -407,3 +407,8 @@ node scripts/check-quota.mjs .
 这个站现在的状态是：**分数很好看（首页 100 / 文章页 99），账本不好看（一半字节是模板固定成本）**。两者不矛盾——Lighthouse 移动端模拟的是 4× CPU 降速 + Slow 4G，244 KB 在那种带宽下不算事，分数自然高。
 
 但账本才是长期的东西。分数骗得过，字节骗不过。
+
+- 上一篇：[从 URL 到像素：一次请求在我这条链路上发生了什么](/p/url-to-pixel/)
+- 下一篇：[curl 的三个假阴性：403、gzip、CDN 传播延迟](/p/curl-false-negatives/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)

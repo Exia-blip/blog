@@ -80,3 +80,7 @@ def hello(name: str) -> None:
 ```
 
 就这样。开写。
+
+- 下一篇：[Hugo + Stack + Cloudflare Pages 部署笔记](/p/hugo-stack-cf-pages/)
+- 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 友链：[友情链接](/links/)
