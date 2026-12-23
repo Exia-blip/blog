@@ -108,6 +108,7 @@ Cloudflare Pages 接的是 `main` 分支，push 即触发部署，不手动发�
 这次把上面 4 篇的导航块补齐，本篇也自带导航：
 
 - 上一篇：[一次全站扫描揪出三个真问题：251 页、13 个 FAIL 和 4 类误报](/p/site-scan-three-fixes/)
+- 下一篇：[把最后一首外部请求拆掉：152 首歌单搬进站内，外加混合内容与 CF 回 404 两个坑](/p/meting-playlist-localize/)
 - 上一篇回顾：[开关全打开不等于功能上线](/p/theme-features-unlock/) · [友链与出处：这站用了谁的东西，哪些没附许可证](/p/credits-and-links/)
 - 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
 - 友链：[友情链接](/links/)
