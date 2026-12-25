@@ -180,7 +180,7 @@ export async function onRequest(context) {
     "",
     content || "(空内容)",
     "",
-    `— 来自 exia.pvf.cc 站点反馈`,
+    `— 来自 ${new URL(context.request.url).hostname} 站点反馈`,
   ].join("\n");
 
   const outbound = buildOutbound(channel, key, target, title, body);

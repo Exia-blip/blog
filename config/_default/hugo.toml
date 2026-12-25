@@ -11,7 +11,11 @@
 # TOML 坑：顶层键必须写在第一个 [table] 之前，否则会被归进上一个表，
 # 静默失效（enableGitInfo 就踩过：写在 [outputs] 后面等于写在 [outputs] 里）。
 # ---------------------------------------------------------------------------
-baseURL = "https://exia.pvf.cc/"
+# 主域 exia.pvf.cc 在 freedns 上已 NXDOMAIN（权威 DNS Status=3，A/AAAA/CNAME/NS 全空），
+# 页面里的绝对链接、og:url、canonical 与旧域 301 一旦指向它就会跳到死域，
+# 表现为首页旧缓存页面里点文章「没反应」。先切到同一 Pages 项目下已绑定且可用的
+# exia.loc.cc；待 freedns 恢复 exia.pvf.cc 解析后改回本值并重建即可。
+baseURL = "https://exia.loc.cc/"
 title = "Exia 的博客"
 
 theme = "hugo-theme-reimu"

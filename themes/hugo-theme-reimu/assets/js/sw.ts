@@ -53,11 +53,22 @@ async function respondRequest(request: Request, options?: RequestInit) {
   return cacheRequest(request, options);
 }
 
-// 页面导航（HTML）：必须网络优先，否则发新文章 / 改样式后访客普通刷新
-// 会一直停在旧版本，只能强刷或等 SW 换版本才能看到更新。
-async function networkFirst(request: Request) {
+// 页面导航（HTML）与固定名脚本：必须网络优先，且绕过浏览器 HTTP 缓存。
+// 踩坑：CF Browser Cache TTL 会在边缘留下旧缓存（实测 /js/main.js 仍 HIT
+// max-age=14400、Age 299，而带查询参数的请求是 no-store BYPASS），
+// 仅把 SW 从 staleWhileRevalidate 改 networkFirst 不够 —— fetch(request)
+// 仍会命中浏览器 HTTP 缓存里的旧 JS。传 cacheBust（?swv=VERSION）时
+// 每次部署 URL 都变，连 CF 边缘旧缓存也一并绕开；响应仍以原始 URL 存入
+// SW cache，断网可回落。
+async function networkFirst(request: Request, cacheBust?: string) {
   try {
-    const response = await fetch(request);
+    const response = cacheBust
+      ? await fetch(`${request.url.split("?")[0]}${cacheBust}`, {
+          cache: "no-store",
+          credentials: request.credentials,
+          integrity: request.integrity || undefined,
+        })
+      : await fetch(request, { cache: "no-store" });
     if (response && response.ok) {
       const cache = await caches.open(VERSION);
       cache.put(request, response.clone());
@@ -118,9 +129,10 @@ self.addEventListener("fetch", (event) => {
   // 固定名脚本（/js/main.js、/js/pjax_main.js 等）没有内容哈希，
   // CF Browser Cache TTL 会把 /js/* 的 max-age 改写成 14400s；若走 S-W-R，
   // 旧访客本次访问拿到旧 JS、后台才更新，新旧 HTML/JS 错位会让文章点击无反应，
-  // 而且 Ctrl+F5 也绕不过 SW 拦截。固定名脚本改 network-first：每次取最新，断网才回落缓存。
+  // 而且 Ctrl+F5 也绕不过 SW 拦截。固定名脚本改 network-first + 版本探针，
+  // 同时绕开浏览器 HTTP 缓存与 CF 边缘旧缓存，断网才回落 SW 缓存。
   if (url.pathname.startsWith("/js/")) {
-    event.respondWith(networkFirst(event.request));
+    event.respondWith(networkFirst(event.request, `?swv=${VERSION}`));
     return;
   }
   event.respondWith(staleWhileRevalidate(event.request));
