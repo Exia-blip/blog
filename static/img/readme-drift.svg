@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" role="img" aria-label="把 975 行 README 压到 107 行：仓库文档的过期账怎么清">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" role="img" aria-label="把 975 行 README 压到 127 行：仓库文档的过期账怎么清">
   <rect width="860" height="560" fill="#0d1117"/>
-  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">把 975 行 README 压到 107 行：仓库文档的过期账</text>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">把 975 行 README 压到 127 行：仓库文档的过期账</text>
   <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">不抄配置值，只指唯一事实来源；旧版归档保留排障知识</text>
 
   <g font-family="system-ui,sans-serif">
@@ -18,7 +18,7 @@
     <!-- 改后 -->
     <rect x="440" y="98" width="390" height="204" rx="6" fill="#12261c" stroke="#3fb950"/>
     <rect x="440" y="98" width="4" height="204" rx="2" fill="#3fb950"/>
-    <text x="464" y="126" fill="#3fb950" font-size="15" font-weight="700">改后：107 行，指向唯一事实来源</text>
+    <text x="464" y="126" fill="#3fb950" font-size="15" font-weight="700">改后：127 行，指向唯一事实来源</text>
     <text x="464" y="154" fill="#c9d1d9" font-size="12.5" font-family="ui-monospace,Menlo,monospace">hugo.toml → baseURL / 输出 / frontmatter</text>
     <text x="464" y="176" fill="#c9d1d9" font-size="12.5" font-family="ui-monospace,Menlo,monospace">params.yml → 功能开关；vendor.yml → SRI</text>
     <text x="464" y="202" fill="#c9d1d9" font-size="12.5" font-family="ui-monospace,Menlo,monospace">_headers → 缓存分档；functions/ → 路由</text>

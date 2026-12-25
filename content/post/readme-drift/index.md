@@ -1,6 +1,6 @@
 ---
-title: "把 975 行 README 压到 107 行：一份仓库文档是怎么和站点脱节的"
-description: "文章里承认过的问题逐条闭环以后，轮到仓库门面了。旧 README 975 行、63.6 KB，前半的配置路径、搜索方案、统计开关、站点规模全和线上对不上，后半是 Stack v4 时期的排障存档。这一轮把旧版原样归档为 README.legacy.md，重写一份 107 行的现状版：不抄配置值，只指唯一事实来源；把主题目录内 3 处改写和 Pages Functions 路由表全列进清单；最后用 Hugo 构建、内链检查、SRI 三条基线验证，commit 72b91c3 已推送。"
+title: "把 975 行 README 压到 127 行：一份仓库文档是怎么和站点脱节的"
+description: "文章里承认过的问题逐条闭环以后，轮到仓库门面了。旧 README 975 行、63.6 KB，前半的配置路径、搜索方案、统计开关、站点规模全和线上对不上，后半是 Stack v4 时期的排障存档。这一轮把旧版原样归档为 README.legacy.md，重写一份 127 行的现状版：不抄配置值，只指唯一事实来源；把主题目录内 3 处改写和 Pages Functions 路由表全列进清单；最后用 Hugo 构建、内链检查、SRI 三条基线验证，commit 72b91c3 已推送。"
 date: 2026-12-25T23:00:00+08:00
 cover: "/images/00241.0a3fa808.webp"
 categories:
@@ -26,11 +26,11 @@ pitfalls:
     - "hugo --gc --minify 不会清掉 public/ 里已经生成的旧指纹 CSS，改过样式或模板必须加 --cleanDestinationDir。CI 的 build.yml 与本地构建命令要分开记：CI 用 vars.SITE_BASEURL 覆盖 baseURL，而线上 canonical/og:url 只认 config/_default/hugo.toml 的 baseURL，别在 CF 构建命令里多加 --baseURL $CF_PAGES_URL。"
 ---
 
-![把 975 行 README 压到 107 行：仓库文档的过期账](/img/readme-drift.svg)
+![把 975 行 README 压到 127 行：仓库文档的过期账](/img/readme-drift.svg)
 
 前面几轮一直在收「文章里承认过的问题 → 站上当前状态」，对照表闭环到六类之后，仓库里还有一处没动：根目录的 `README.md`。它有 975 行、63.6 KB，是一份从 Stack v4 时代一路改到 reimu 时代的混合文档——前半是门面，后半是排障存档。问题在于前半已经和线上对不上了，而且错的不是一两个数字，是配置路径、功能开关和站点规模这些会让接手的人直接走错路的东西。
 
-这一轮不动文章内容、不动主题，只清仓库门面：旧版原样归档为 `README.legacy.md`，重写一份 107 行的现状版，commit `72b91c3` 已推到 `main`。
+这一轮不动文章内容、不动主题，只清仓库门面：旧版原样归档为 `README.legacy.md`，重写一份 127 行的现状版，commit `72b91c3` 已推到 `main`。
 
 ## 1. 过期账逐条对
 
@@ -108,6 +108,7 @@ python ../check-sri.py
 
 本篇的站内跳转：
 
+- 下一篇：[上线前后逐项对账：README 975→127 行，站点 522→532 页](/p/readme-before-after/)
 - 上一篇：[把最后一首外部请求拆掉：152 首歌单搬进站内，外加混合内容与 CF 回 404 两个坑](/p/meting-playlist-localize/)
 - 上一篇回顾：[加一条友链，为什么改了两个文件：两套数据模型、双语同步和断掉的文末导航](/p/friend-link-and-navigation/) · [一次全站扫描揪出三个真问题：251 页、13 个 FAIL 和 4 类误报](/p/site-scan-three-fixes/)
 - 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
@@ -115,4 +116,4 @@ python ../check-sri.py
 
 ## 6. 一句话
 
-站点代码每天在动，README 却常常停在最后一次「想起来更新」的那天。把它从一份复述配置的快照改成一张指向唯一事实来源的索引，再给历史文档划一条归档边界，975 行就能压到 107 行，而且下次改配置不会再欠新账。
+站点代码每天在动，README 却常常停在最后一次「想起来更新」的那天。把它从一份复述配置的快照改成一张指向唯一事实来源的索引，再给历史文档划一条归档边界，975 行就能压到 127 行，而且下次改配置不会再欠新账。
