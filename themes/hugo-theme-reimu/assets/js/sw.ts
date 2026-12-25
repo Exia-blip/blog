@@ -115,6 +115,14 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirst(event.request));
     return;
   }
+  // 固定名脚本（/js/main.js、/js/pjax_main.js 等）没有内容哈希，
+  // CF Browser Cache TTL 会把 /js/* 的 max-age 改写成 14400s；若走 S-W-R，
+  // 旧访客本次访问拿到旧 JS、后台才更新，新旧 HTML/JS 错位会让文章点击无反应，
+  // 而且 Ctrl+F5 也绕不过 SW 拦截。固定名脚本改 network-first：每次取最新，断网才回落缓存。
+  if (url.pathname.startsWith("/js/")) {
+    event.respondWith(networkFirst(event.request));
+    return;
+  }
   event.respondWith(staleWhileRevalidate(event.request));
 });
 

@@ -60,10 +60,12 @@
 
 # 主题用 helpers/ts.html 把 TypeScript 编到固定名（aos.js / main.js /
 # pjax_main.js / insert_highlight.js / tabs.js），全部**不带哈希**。
-# 原来打算给 /ts/* 上 immutable，那是 Stack 的目录；reimu 是 /js/，
-# 而且这些文件名永不变，给 immutable 会让升级后的脚本一年不更新。
+# 踩坑：CF Browser Cache TTL 默认 4h 会把这里原本的 max-age=600 改写成 14400，
+# 叠加 SW 的 stale-while-revalidate 后旧访客会拿旧 Pjax/main JS 配新 HTML，
+# 表现为首页文章点击无反应、Ctrl+F5 也无效。固定名脚本必须 no-store。
 /js/*
-    Cache-Control: public, max-age=600
+    Cache-Control: no-store
+    CDN-Cache-Control: no-store
 
 # 自托管第三方库（SRI 逐条校验，见 data/vendor.yml）：文件名不带内容哈希，
 # 升级后 URL 不变。30 天是「升级延迟」与「回源次数」的折中。

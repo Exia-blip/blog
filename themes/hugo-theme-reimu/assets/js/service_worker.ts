@@ -50,13 +50,11 @@ if ("serviceWorker" in navigator && window.siteConfig.swPath) {
       console.log("Service Worker 注册失败: ", error);
     });
 
-  // 日更站每次部署都会换 VERSION 并触发 controllerchange。若每次都立即 reload，
-  // 读者正在看文章时会被连续打断。这里加两层节流：
-  //   1. 后台标签页（document.hidden）不刷新；
-  //   2. 同一浏览器 30 分钟内只自动刷新一次，其余部署静默接管。
-  // 跳过的刷新不影响正确性：HTML 走 network-first，下次导航自然拿到新版本。
+  // 日更站每次部署都会换 VERSION 并触发 controllerchange。后台标签页不刷新，
+  // 前台 1 分钟内至多自动刷新一次：既避免连续打断阅读，又不会让旧 SW 长时间
+  // 卡住页面（30 分钟节流会让旧 HTML/JS 错位持续太久，表现为点击无反应）。
   const AUTO_RELOAD_KEY = "reimu-sw-auto-reload-at";
-  const AUTO_RELOAD_INTERVAL = 30 * 60 * 1000;
+  const AUTO_RELOAD_INTERVAL = 60 * 1000;
 
   function shouldAutoReload(): boolean {
     if (!hadController || document.hidden) return false;
