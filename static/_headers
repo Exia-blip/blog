@@ -4,6 +4,24 @@
     Referrer-Policy: strict-origin-when-cross-origin
     Permissions-Policy: geolocation=(), microphone=(), camera=()
 
+# 首页入口 HTML：CF Browser Cache TTL 默认 4h，若不给 no-store，
+# 浏览器 HTTP 缓存 / SW navigation network-first 的 fetch 会直接命中旧首页，
+# 表现为新文章已 push 上线而首页列表仍是旧的。与 /sw.js 同策略，
+# 浏览器与边缘都不缓存首页，保证发版后刷新即见新文章。
+# 注：只写精确路径，不给 /* 加 Cache-Control，避免拼接覆盖 /css/* 等指纹目录的 immutable。
+/
+    Cache-Control: no-store
+    CDN-Cache-Control: no-store
+/index.html
+    Cache-Control: no-store
+    CDN-Cache-Control: no-store
+/en/
+    Cache-Control: no-store
+    CDN-Cache-Control: no-store
+/en/index.html
+    Cache-Control: no-store
+    CDN-Cache-Control: no-store
+
 # ---------------------------------------------------------------------------
 # 规则按「文件名里有没有内容哈希」分档，这是唯一的分界线：
 #   有哈希 → 内容一变 URL 就变 → immutable 安全
