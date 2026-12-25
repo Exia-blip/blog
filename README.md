@@ -4,7 +4,7 @@ Hugo + [hugo-theme-reimu](https://github.com/D-Sketon/hugo-theme-reimu) 静态�
 
 | | |
 | --- | --- |
-| 线上主域 | <https://exia.pvf.cc/> |
+| 线上主域 | <[https://logr.loc.cc/](https://exia.loc.cc/)> |
 | 源码 | <https://github.com/Exia-blip/blog> |
 | 部署 | push 到 `main` → Cloudflare Pages Git 集成自动构建 |
 | 旧域 | `blog-err.pages.dev` 由 `functions/_middleware.js` 301 到主域（保留 path/query） |
