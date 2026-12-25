@@ -153,6 +153,7 @@ return new Response("unavailable", { status: 502 });
 
 本篇的站内跳转：
 
+- 下一篇：[把 975 行 README 压到 107 行：一份仓库文档是怎么和站点脱节的](/p/readme-drift/)
 - 上一篇：[加一条友链，为什么改了两个文件：两套数据模型、双语同步和断掉的文末导航](/p/friend-link-and-navigation/)
 - 上一篇回顾：[一次全站扫描揪出三个真问题：251 页、13 个 FAIL 和 4 类误报](/p/site-scan-three-fixes/) · [开关全打开不等于功能上线：10 条 403 依赖、一个空 src、一个必失败的 SW 预缓存](/p/theme-features-unlock/)
 - 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
