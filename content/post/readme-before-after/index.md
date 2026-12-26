@@ -129,6 +129,7 @@ en/tags/维护/page/1/index.html
 
 本篇的站内跳转：
 
+- 下一篇：[从 NXDOMAIN 到 280 页全绿：主域掉线、旧缓存错位与一次全站体检](/p/domain-cache-recovery/)
 - 上一篇：[把 975 行 README 压到 127 行：一份仓库文档是怎么和站点脱节的](/p/readme-drift/)
 - 上一篇回顾：[把最后一首外部请求拆掉：152 首歌单搬进站内，外加混合内容与 CF 回 404 两个坑](/p/meting-playlist-localize/) · [加一条友链，为什么改了两个文件：两套数据模型、双语同步和断掉的文末导航](/p/friend-link-and-navigation/)
 - 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
