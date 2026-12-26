@@ -4,13 +4,13 @@ Hugo + [hugo-theme-reimu](https://github.com/D-Sketon/hugo-theme-reimu) 静态�
 
 | | |
 | --- | --- |
-| 线上主域 | <[https://logr.loc.cc/](https://exia.loc.cc/)> |
+| 线上主域 | <https://exia.loc.cc/>（同项目绑定 <https://logr.loc.cc/> 亦可访问；`exia.pvf.cc` 在 freedns 上已 NXDOMAIN，恢复解析后改回 `hugo.toml` 的 `baseURL` 与 `_middleware.js` 的 `CANONICAL_HOST`） |
 | 源码 | <https://github.com/Exia-blip/blog> |
 | 部署 | push 到 `main` → Cloudflare Pages Git 集成自动构建 |
-| 旧域 | `blog-err.pages.dev` 由 `functions/_middleware.js` 301 到主域（保留 path/query） |
+| 旧域 | `blog-err.pages.dev`、`exia.pvf.cc` 由 `functions/_middleware.js` 301 到主域（保留 path/query） |
 | 主题 | `hugo-theme-reimu` v0.16.1（MIT，来源提交 `3be8426`），**vendored** 在 `themes/hugo-theme-reimu/` |
 | 工具链 | Hugo extended `0.171.2` · Dart Sass `1.108.2` · Node.js（本地预览）· Python 3（检查脚本） |
-| 内容 | 53 篇中文文章 + 53 篇英文配对页；522 个产物页面、52,134 条站内引用、断链 0 |
+| 内容 | 55 篇中文文章 + 55 篇英文配对页；542 个产物页面、54,954 条站内引用、断链 0 |
 
 > 主题以普通目录 vendored 进仓库而非 submodule：Cloudflare Pages 构建不保证 submodule 权限。升级时整目录替换，再逐个 diff 下方「站点层覆盖」清单；`static/resources/` 必须删掉（主题自带 13 MB 未引用的第三方库）。
 
@@ -92,13 +92,13 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | 评论 | Waline v2 客户端 + 表情全本地化，同域反代 `/wl-v2/*`（站内客户端，裸 payload）与 `/wl-api/*`（管理后台 v3），`/ui/` 为管理面板；数据存自建 D1 |
 | 反馈通知 | `functions/feedback-notify/index.js`：反馈落库后前端 fire-and-forget POST，服务端用 CF 环境变量密钥推第三方，前端零接触 |
 | 访问统计 | `footer.busuanzi: true` 用本地 `/vendor/bsz.pure.mini.js`；阅读量走 Waline `/article`（`waline.pageview: true`） |
-| 缓存 & SW | `static/_headers` 按「文件名有无内容哈希」分档；`/sw.js`、`/sw-register.js` 设 `no-store` + `CDN-Cache-Control: no-store` 绕开 CF 4h 缓存；SW 为 navigation network-first + `skipWaiting()` / `clients.claim()` |
+| 缓存 & SW | `static/_headers` 按「文件名有无内容哈希」分档；`/`、`/sw.js`、`/sw-register.js`、`/js/*` 设 `no-store` + `CDN-Cache-Control: no-store` 绕开 CF 4h 缓存；SW 为 navigation `/js/*` network-first（`?swv=VERSION` 探针 + `cache:"no-store"`）+ `skipWaiting()` / `clients.claim()` |
 
 ### Cloudflare Pages Functions
 
 | 路径 | 文件 | 说明 |
 | --- | --- | --- |
-| 全局 | `_middleware.js` | `blog-err.pages.dev` → `https://exia.pvf.cc` 301；预览域放行 |
+| 全局 | `_middleware.js` | `blog-err.pages.dev` / `exia.pvf.cc` → `https://exia.loc.cc` 301；预览域放行 |
 | `/music/url` | `music/url.js` | 网易音频 Location 升级 https + Meting fallback |
 | `/wl-v2/*` | `wl-v2/[[path]].js` | Waline v2 同域反代（站内客户端） |
 | `/wl-api/*`、`/api/*` | `wl-api/[[path]].js`、`api/[[path]].js` | 管理后台 v3 与 OAuth 兼容路由 |
@@ -109,9 +109,9 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 
 ## 构建与验证
 
-- **CI**：`.github/workflows/build.yml` 在 push / PR 时用 Hugo `0.171.2` + Dart Sass `1.108.2` 跑 `hugo --gc --minify --baseURL "${{ vars.SITE_BASEURL || 'https://exia.pvf.cc/' }}"` 并上传 `public` artifact。
+- **CI**：`.github/workflows/build.yml` 在 push / PR 时用 Hugo `0.171.2` + Dart Sass `1.108.2` 跑 `hugo --gc --minify --baseURL "${{ vars.SITE_BASEURL || 'https://exia.loc.cc/' }}"` 并上传 `public` artifact。
 - **生产部署**：Cloudflare Pages Git 集成，push `main` 自动构建。不要给 CF 构建命令加 `--baseURL $CF_PAGES_URL`，canonical / og:url 只认 `config/_default/hugo.toml` 的 `baseURL`。
-- **发布前自检**：`hugo --gc --minify --cleanDestinationDir && python check-internal-links.py`；当前基线为 522 页 / 52,134 条引用 / 断链 0。
+- **发布前自检**：`hugo --gc --minify --cleanDestinationDir && python check-internal-links.py`；当前基线为 542 页 / 54,954 条引用 / 断链 0。
 - **SRI**：`data/vendor.yml` 中 `local|` 条目的 `integrity` 与 `static/` 文件逐条 sha384 一致（工作区根 `check-sri.py` 可复跑，当前 25/25）。
 
 ## 文档索引

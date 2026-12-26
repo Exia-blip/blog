@@ -33,7 +33,7 @@ jobs:
           echo "$PWD/dart-sass" >> "$GITHUB_PATH"
 
       - name: Build
-        run: hugo --gc --minify --baseURL "${{ vars.SITE_BASEURL || 'https://exia.pvf.cc/' }}"
+        run: hugo --gc --minify --baseURL "${{ vars.SITE_BASEURL || 'https://exia.loc.cc/' }}"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
