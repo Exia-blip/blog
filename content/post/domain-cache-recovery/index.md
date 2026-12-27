@@ -92,6 +92,7 @@ pitfalls:
 
 本篇的站内跳转：
 
+- 下一篇：[把 8 个坑写成手册：排障知识怎么从一次性复盘变成可复用资产](/p/pitfalls-playbook/)
 - 上一篇：[上线前后逐项对账：README 975→127 行，站点 522→532 页](/p/readme-before-after/)
 - 上一篇回顾：[把 975 行 README 压到 127 行：一份仓库文档是怎么和站点脱节的](/p/readme-drift/) · [把最后一首外部请求拆掉：152 首歌单搬进站内，外加混合内容与 CF 回 404 两个坑](/p/meting-playlist-localize/)
 - 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)

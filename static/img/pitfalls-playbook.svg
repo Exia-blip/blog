@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" role="img" aria-label="把 8 个坑写成手册：从一次性复盘到可复用排障资产">
+  <rect width="860" height="560" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">把 8 个坑写成手册</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">复盘文章 → 排障手册 → 一页汇报：让知识在下次故障时被用上</text>
+
+  <g font-family="system-ui,sans-serif">
+    <!-- 三层载体 -->
+    <rect x="30" y="98" width="256" height="200" rx="6" fill="#161b22" stroke="#58a6ff"/>
+    <rect x="30" y="98" width="256" height="4" rx="2" fill="#58a6ff"/>
+    <text x="50" y="130" fill="#58a6ff" font-size="15" font-weight="700">1 · 复盘文章</text>
+    <text x="50" y="158" fill="#c9d1d9" font-size="12.5">/p/domain-cache-recovery/</text>
+    <text x="50" y="184" fill="#8b949e" font-size="12">叙事 + 实测证据 + 8 条 pitfalls</text>
+    <text x="50" y="210" fill="#8b949e" font-size="12">回答「当时发生了什么」</text>
+    <text x="50" y="250" fill="#6e7681" font-size="11.5">载体：内容层 / 对外可检索</text>
+    <text x="50" y="274" fill="#6e7681" font-size="11.5">风险：翻不到可复制的命令</text>
+
+    <rect x="302" y="98" width="256" height="200" rx="6" fill="#12261c" stroke="#3fb950"/>
+    <rect x="302" y="98" width="256" height="4" rx="2" fill="#3fb950"/>
+    <text x="322" y="130" fill="#3fb950" font-size="15" font-weight="700">2 · 排障手册</text>
+    <text x="322" y="158" fill="#c9d1d9" font-size="12.5">PITFALLS-PLAYBOOK.md</text>
+    <text x="322" y="184" fill="#8b949e" font-size="12">速查表 + 判定命令 + 防复发</text>
+    <text x="322" y="210" fill="#8b949e" font-size="12">回答「下次怎么 3 分钟定位」</text>
+    <text x="322" y="250" fill="#6e7681" font-size="11.5">载体：仓库层 / 随代码版本化</text>
+    <text x="322" y="274" fill="#6e7681" font-size="11.5">设计：$HOST 占位符 + 判据</text>
+
+    <rect x="574" y="98" width="256" height="200" rx="6" fill="#3a2a14" stroke="#d29922"/>
+    <rect x="574" y="98" width="256" height="4" rx="2" fill="#d29922"/>
+    <text x="594" y="130" fill="#d29922" font-size="15" font-weight="700">3 · 一页汇报</text>
+    <text x="594" y="158" fill="#c9d1d9" font-size="12.5">release-report-2026-12-27.html</text>
+    <text x="594" y="184" fill="#8b949e" font-size="12">4 指标 + 5 提交链路 + 基线</text>
+    <text x="594" y="210" fill="#8b949e" font-size="12">回答「这次到底改了什么」</text>
+    <text x="594" y="250" fill="#6e7681" font-size="11.5">载体：交付层 / 打印友好</text>
+    <text x="594" y="274" fill="#6e7681" font-size="11.5">全部数字取自实测而非目测</text>
+
+    <!-- 条目结构 -->
+    <rect x="30" y="322" width="800" height="108" rx="6" fill="#161b22" stroke="#30363d"/>
+    <text x="50" y="350" fill="#e6edf3" font-size="15" font-weight="700">每条坑的统一 5 段结构</text>
+    <g font-size="12.5" fill="#c9d1d9">
+      <text x="50" y="380">触发现象</text><text x="180" y="380" fill="#6e7681">→</text>
+      <text x="212" y="380">根因</text><text x="292" y="380" fill="#6e7681">→</text>
+      <text x="324" y="380">可复制判定命令</text><text x="492" y="380" fill="#6e7681">→</text>
+      <text x="524" y="380">修复动作</text><text x="640" y="380" fill="#6e7681">→</text>
+      <text x="672" y="380">防复发检查</text>
+    </g>
+    <text x="50" y="410" fill="#8b949e" font-size="12">附录：权威 DNS → 缓存头 → SW 版本戳 → 本地构建 → 真实点击命中链，五步排障顺序</text>
+
+    <!-- 底栏 -->
+    <rect x="30" y="448" width="800" height="82" rx="6" fill="#12261c" stroke="#3fb950"/>
+    <text x="50" y="478" fill="#3fb950" font-size="14" font-weight="700">唯一入口：README 文档索引</text>
+    <text x="50" y="506" fill="#c9d1d9" font-size="12.5">8 节 ↔ 文章 pitfalls 8 条逐条核对 ｜ Hugo RC=0 ｜ 544 页 / 55,148 引用 / 断链 0 ｜ SRI 25/25</text>
+  </g>
+</svg>
