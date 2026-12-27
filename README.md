@@ -124,4 +124,5 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | `AUDIT-SUMMARY.md` | 早期站点审计结论 |
 | `LASTMOD-DIAGNOSIS.md` | `lastmod` 浅克隆漂移取证与修复 |
 | `INTERLINK-CHANGES.md` | 站内互链改造记录 |
+| `PITFALLS-PLAYBOOK.md` | 8 条真实排障坑位速查手册（DNS / 双层缓存 / 点击命中链 / 审计盲区 / Hugo 日期等，含判定命令与防复发检查） |
 | `README.legacy.md` | Stack v4.0.4 时期的完整维护文档（历史存档，命令/路径已不适用，仅作排障知识参考） |
