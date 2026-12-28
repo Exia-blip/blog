@@ -41,13 +41,9 @@
 </title>
 <meta name="description" content="{{ .Params.description | default .Site.Params.description | safeHTML }}"/>
 {{- $keywords := default .Site.Params.keywords .Params.keywords -}}
-{{- with $keywords }}
-  {{- if reflect.IsSlice . }}
-    <meta name="keywords" content="{{ delimit . ", " }}" />
-  {{- else }}
-    <meta name="keywords" content="{{ . }}" />
-  {{- end }}
-{{- end }}
+{{- /* 始终输出（无关键词时为空串），保证全站每个页面恰好 1 个 keywords，
+       Pjax 才能把它列进 selectors 而不会因数量 0/1 不定抛错。 */ -}}
+<meta name="keywords" content="{{ if reflect.IsSlice $keywords }}{{ delimit $keywords ", " }}{{ else }}{{ $keywords }}{{ end }}" />
 {{- $site := .Site -}}
 {{- partialCached "head/analytics.html" . -}}
 {{- partialCached "head/config.html" . -}}

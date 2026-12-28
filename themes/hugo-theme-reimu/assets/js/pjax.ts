@@ -121,8 +121,10 @@ window.Pjax &&
       // 只替换 title 会让 Pjax 后的 description / OG / canonical 仍是上一页的值，
       // 必须刷新一次才正确（分享卡片、SEO 与浏览器标签信息全错位）。
       // 这些元素每个模板页数量恒为 1，Pjax 的数量校验才不会抛错；
-      // keywords / article:* 在非文章页不存在，数量不定，故不列入。
+      // keywords 由 head.html 无条件输出（空串也输出），数量恒 1，故可列入。
+      // article:* 仅在文章页存在，数量不定，仍不列入。
       'head meta[name="description"]',
+      'head meta[name="keywords"]',
       'head meta[property="og:title"]',
       'head meta[property="og:description"]',
       'head meta[property="og:url"]',
