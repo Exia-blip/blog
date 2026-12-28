@@ -1,6 +1,6 @@
 ---
 title: "把 8 个坑写成手册：排障知识怎么从一次性复盘变成可复用资产"
-description: "复盘文章记下了 NXDOMAIN、双层旧缓存、点击命中链等 8 个真实坑，但下次故障来时，叙事长文不是最好用的工具。把 pitfalls 字段拆成 PITFALLS-PLAYBOOK.md 速查手册，再配一页发布汇报，三层载体各管一件事：文章留证据、手册给命令、汇报看链路。8 节与 8 条 pitfalls 逐条核对，README 文档索引做唯一入口，543 页站点基线全绿。"
+description: "复盘文章记下了 NXDOMAIN、双层旧缓存、点击命中链等 8 个真实坑，但下次故障来时，叙事长文不是最好用的工具。把 pitfalls 字段拆成 PITFALLS-PLAYBOOK.md 速查手册，再配一页发布汇报，三层载体各管一件事：文章留证据、手册给命令、汇报看链路。8 节与 8 条 pitfalls 逐条核对，README 文档索引做唯一入口，544 页站点基线全绿。"
 date: 2026-12-28T00:05:00+08:00
 cover: "/images/00243.b3a10692.webp"
 categories:
