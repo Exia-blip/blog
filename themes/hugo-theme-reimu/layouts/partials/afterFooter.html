@@ -371,7 +371,9 @@
 {{- end -}}
 
 {{- if $params.footer.busuanzi -}}
-  {{- partial "helpers/cdnJs.html" (dict "name" "busuanzi" "ctx" . "async" true) -}}
+  {{- /* ?v=2 破 CF 边缘残留的旧 /vendor/bsz.pure.mini.js（曾 HIT / Age≈7 天），
+         让 JSONP 502 自动重试补丁在不清缓存的前提下立即生效。 */ -}}
+  {{- partial "helpers/cdnJs.html" (dict "name" "busuanzi" "ctx" . "async" true "src" "/vendor/bsz.pure.mini.js?v=2") -}}
 {{- end -}}
 
 {{- if $params.service_worker.enable -}}

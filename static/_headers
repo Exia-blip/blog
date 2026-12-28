@@ -67,10 +67,10 @@
     Cache-Control: no-store
     CDN-Cache-Control: no-store
 
-# 自托管第三方库（SRI 逐条校验，见 data/vendor.yml）：文件名不带内容哈希，
-# 升级后 URL 不变。实测 /vendor/* 给 30 天缓存会让 CF 边缘卡住旧脚本
-# （bsz.pure.mini.js 补丁上线后线上仍 HIT / Age≈7 天），与 /js/* 同策略改 no-store，
-# 避免 SRI 声明的完整性哈希与边缘旧文件错位导致脚本被浏览器拒绝执行。
+# 自托管第三方库（文件名不带内容哈希，升级后 URL 不变；local| 不输出 SRI）。
+# 实测 /vendor/* 给 30 天缓存会让 CF 边缘卡住旧脚本
+# （bsz.pure.mini.js 补丁上线后线上仍 HIT / Age≈7 天，且新 _headers 不覆盖已缓存对象），
+# 与 /js/* 同策略改 no-store，避免补丁脚本迟迟不生效。
 /vendor/*
     Cache-Control: no-store
     CDN-Cache-Control: no-store
