@@ -35,7 +35,7 @@ js:
     integrity: sha384-kspnZUWBoSWwoJHa0hBCXYbHGbhvU/lcEH5O8eVbSDhbPwsiVUTp/aGX/z/5EuMA
   busuanzi:
     src: local|vendor/bsz.pure.mini.js
-    integrity: sha384-0M75wtSkhjIInv4coYlaJU83+OypaRCIq2SukQVQX04eGTCBXJDuWAbJet56id+S
+    integrity: sha384-K9qfDACkYkQchsKVjIy1afvhKH6fyt+X1DmRiw2mBxcEWnf/UvjyS7SdJ+w/Asmn
   algolia:
     src: local|vendor/algoliasearch-lite.umd.js
     integrity: sha384-xvLS0jfKuoREs7pqkRI/OI8GcqohO5S+jQz7ZBtQXnsXmD+9jDOOY4cL6dCPzlrk
