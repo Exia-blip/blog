@@ -134,6 +134,8 @@
     <meta property="g+:profile_link" content="{{ $openGraphOptions.google_plus }}" />
   {{- end -}}
 {{- end -}}
+<!-- canonical：站点同时绑定 exia.loc.cc 与 logr.loc.cc，明确主域避免多域重复收录 -->
+<link rel="canonical" href="{{ .Permalink }}" />
 <!-- rss -->
 {{- with .OutputFormats.Get "rss" -}}
   {{- printf `<link rel=%q type=%q href=%q title=%q>` .Rel .MediaType.Type .Permalink site.Title | safeHTML -}}

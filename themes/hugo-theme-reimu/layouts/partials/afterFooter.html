@@ -371,9 +371,9 @@
 {{- end -}}
 
 {{- if $params.footer.busuanzi -}}
-  {{- /* ?v=3 破 CF 边缘残留的旧 /vendor/bsz.pure.mini.js（曾 HIT / Age≈7 天），
-         让 JSONP 502 自动重试补丁在不清缓存的前提下立即生效。 */ -}}
-  {{- partial "helpers/cdnJs.html" (dict "name" "busuanzi" "ctx" . "async" true "src" "/vendor/bsz.pure.mini.js?v=3") -}}
+  {{- /* ?v=4 破 CF 边缘残留的旧 /vendor/bsz.pure.mini.js（曾 HIT / Age≈7 天），
+         让 JSONP 502 重试 + localStorage 兜底补丁在不清缓存的前提下立即生效。 */ -}}
+  {{- partial "helpers/cdnJs.html" (dict "name" "busuanzi" "ctx" . "async" true "src" "/vendor/bsz.pure.mini.js?v=4") -}}
 {{- end -}}
 
 {{- if $params.service_worker.enable -}}
