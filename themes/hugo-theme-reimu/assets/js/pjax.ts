@@ -43,12 +43,6 @@ function loadScripts(scripts: HTMLScriptElement[], index: number) {
 }
 if (window.Pjax) {
   Pjax.prototype.getElements = function () {
-    // 新版本 SW 已接管但当前页仍跑旧 JS 实例时，Pjax 会把新 HTML 交给旧 JS，
-    // 重新引入「点击无反应」那类错位。此时返回空列表，让所有链接走原生整页
-    // 导航，由新 SW + 新 JS 接管下一页。
-    if ((window as unknown as { __swUpdated?: boolean }).__swUpdated) {
-      return [];
-    }
     const i18nLanguages = window.siteConfig.i18n_languages;
     const baseUrl = window.siteConfig.base;
     let basePathname = new URL(baseUrl).pathname;
@@ -238,3 +232,32 @@ window.addEventListener("pjax:send", () => {
 if (window.startLoading) window.addEventListener("pjax:send", startLoading!);
 if (window.endLoading) window.addEventListener("pjax:complete", endLoading!);
 if (window.aosInit) window.addEventListener("pjax:success", aosInit!);
+
+// 新版本 SW 接管后（service_worker.ts 置 __swUpdated）不再自动 reload，
+// 但当前页面仍跑旧 JS 实例；若让它继续 Pjax 会把新 HTML 交给旧 JS。
+// 在 document 捕获阶段拦住点击，退化为原生整页导航，由新 SW + 新 JS 接管。
+document.addEventListener(
+  "click",
+  (e) => {
+    if (!(window as unknown as { __swUpdated?: boolean }).__swUpdated) return;
+    const target = e.target as Element | null;
+    const a = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+    const raw = a.getAttribute("href") || "";
+    if (!raw || /^(mailto:|tel:|javascript:|data:|vbscript:|#)/i.test(raw)) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+    // 同页锚点仍交给原生平滑滚动
+    if (
+      url.pathname === location.pathname &&
+      url.search === location.search &&
+      url.hash
+    ) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    location.href = a.href;
+  },
+  true,
+);
