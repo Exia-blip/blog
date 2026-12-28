@@ -43,6 +43,12 @@ function loadScripts(scripts: HTMLScriptElement[], index: number) {
 }
 if (window.Pjax) {
   Pjax.prototype.getElements = function () {
+    // 新版本 SW 已接管但当前页仍跑旧 JS 实例时，Pjax 会把新 HTML 交给旧 JS，
+    // 重新引入「点击无反应」那类错位。此时返回空列表，让所有链接走原生整页
+    // 导航，由新 SW + 新 JS 接管下一页。
+    if ((window as unknown as { __swUpdated?: boolean }).__swUpdated) {
+      return [];
+    }
     const i18nLanguages = window.siteConfig.i18n_languages;
     const baseUrl = window.siteConfig.base;
     let basePathname = new URL(baseUrl).pathname;
@@ -118,6 +124,18 @@ window.Pjax &&
       "#header>img",
       "#header>picture",
       "head title",
+      // 只替换 title 会让 Pjax 后的 description / OG / canonical 仍是上一页的值，
+      // 必须刷新一次才正确（分享卡片、SEO 与浏览器标签信息全错位）。
+      // 这些元素每个模板页数量恒为 1，Pjax 的数量校验才不会抛错；
+      // keywords / article:* 在非文章页不存在，数量不定，故不列入。
+      'head meta[name="description"]',
+      'head meta[property="og:title"]',
+      'head meta[property="og:description"]',
+      'head meta[property="og:url"]',
+      'head meta[property="og:image"]',
+      'head meta[property="og:type"]',
+      'head meta[name="twitter:card"]',
+      'head link[rel="canonical"]',
       "#header-title",
       "#subtitle-wrap",
       "#main",

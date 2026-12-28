@@ -21,10 +21,10 @@ keywords:
     - 旧缓存副本
 pitfalls:
     - "权威 DNS 判定必须看 Status 码而不是单次 curl。本机出网代理对 exia.pvf.cc 的 CONNECT 直接回 502，容易误判成「代理问题」；用 Cloudflare DoH 与 Google DoH 同时查 A/AAAA/CNAME/NS/SOA，两者都是 Status=3（NXDOMAIN），而父域 pvf.cc 有 A 13.250.16.35、NS 为 ns1.freedns.my，才确定是 freedns 上的子域记录没了。"
-    - "SW 从 staleWhileRevalidate 改成 network-first 只解决了一半。实测线上 /js/main.js 仍是 cf-cache-status: HIT / Age 299 / Cache-Control: public, max-age=14400，而 /js/pjax_main.js 与 /js/main.js?v=<ts> 都是 no-store BYPASS；networkFirst 里的 fetch(request) 仍会命中浏览器 HTTP 缓存里的旧 JS。最终在 /js/* 分支传 ?swv=${VERSION} 加 cache:\"no-store\"，一次绕开浏览器与 CF 边缘两层旧缓存，响应仍以原始 URL 存进 SW cache 供断网回落。"
+    - "SW 从 staleWhileRevalidate 改成 network-first 只解决了一半。实测线上 /js/main.js 仍是 cf-cache-status: HIT / Age 299 / Cache-Control: public, max-age=14400，而 /js/pjax_main.js 与 `/js/main.js?v=<ts>` 都是 no-store BYPASS；networkFirst 里的 fetch(request) 仍会命中浏览器 HTTP 缓存里的旧 JS。最终在 /js/* 分支传 ?swv=${VERSION} 加 cache:\"no-store\"，一次绕开浏览器与 CF 边缘两层旧缓存，响应仍以原始 URL 存进 SW cache 供断网回落。"
     - "真浏览器点击回归里，后四篇一开始全部「点不动」。不是站点故障：测试脚本用 getBoundingClientRect() 拿视口坐标却没先 scrollIntoView，后四篇的 y 超过 1000 px 视口，document.elementFromPoint 返回 null，鼠标自然点不到。加 a.scrollIntoView({block:'center'}) 后 6/6 全部跳转成功。判定点击失效先看命中链，别先改业务代码。"
     - "批量 curl 校验文章页若不带 -L，55 篇会全部报 308：CF Pages 对无尾斜杠的 /p/slug 会 308 到 /p/slug/。这是规范 URL 跳转，不是断链；curl -sSL 后 55/55 返回 200。"
-    - "站点体检脚本有两个静默盲区：sitemap.xml 是 sitemapindex，不展开子文件就只扫到 1 页；Hugo --minify 会把 <meta name=\"description\"> 压成 <meta name=description>，只匹配带引号属性的正则会误报 280 条 missingMeta。两处都修掉后，280 页全 200、missingMeta 0。"
+    - "站点体检脚本有两个静默盲区：sitemap.xml 是 sitemapindex，不展开子文件就只扫到 1 页；Hugo --minify 会把 `<meta name=\"description\">` 压成 `<meta name=description>`，只匹配带引号属性的正则会误报 280 条 missingMeta。两处都修掉后，280 页全 200、missingMeta 0。"
     - "imgBroken 计数不能直接当坏图：lazysizes 的懒加载占位是 src=\"\" + data-src=\"/images/...\"，页面未滚动时 naturalWidth=0、complete=true，会被算成坏图。要按 data-src 与网络 4xx 二次核对，实际 0 资源 404。"
     - "本地修文档前远端多了老板手改的 1d491ea（README 主域行），直接 push 会被拒。stash → git rebase origin/main → stash pop → 解 README 冲突 → commit，既保住手改内容又把新基线合进去。"
     - "本篇初稿的 date 写成 00:40，比构建时刻晚了 3 分钟，Hugo 默认跳过未来日期内容：产物里没有文章页，但上一篇补的「下一篇」链接已经生成，断链检查立刻报出 1 条 /p/domain-cache-recovery/。把 date 调到当前时刻之前再构建，索引 55→56、sitemap 140→141、断链归零。"

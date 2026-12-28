@@ -21,7 +21,7 @@ keywords:
     - 文档漂移
 pitfalls:
     - "busuanzi 的 JSONP 重试上限 2 次在对方双 IP 后端间歇 502 时仍会被打穿：真浏览器在 /search/ 抓到 3/3 全 502 后旧脚本执行 bszTag.hides()，页脚计数直接消失。判定命令：CDP 用 Network.setBlockedURLs 屏蔽 *busuanzi.ibruce.info* 后 reload，若 #busuanzi_container_site_pv 的 display 变为 none 即缺本地兜底。修复要把重试提到 4 次并写 localStorage[\"bsz:last\"] 回显上次成功值，同时升 afterFooter.html 的 ?v= 破缓存、重算 data/vendor.yml 的 sha384。"
-    - "同一个 Cloudflare Pages 项目绑定多个域（exia.loc.cc 与 logr.loc.cc 均 200）时，只写 og:url 不写 <link rel=\"canonical\"> 会让搜索引擎把两个域当成两套独立页面收录。发布前用 curl -s https://$HOST/ | grep -o '<link rel=canonical[^>]*>' 核对主域，英文页同样要查。"
+    - "同一个 Cloudflare Pages 项目绑定多个域（exia.loc.cc 与 logr.loc.cc 均 200）时，只写 og:url 不写 `<link rel=\"canonical\">` 会让搜索引擎把两个域当成两套独立页面收录。发布前用 curl -s https://$HOST/ | `grep -o '<link rel=canonical[^>]*>'` 核对主域，英文页同样要查。"
     - "README 的站点层覆盖表是升级主题时的唯一对照清单，路径写错会导致下次升级漏覆盖。本轮逐条 test -e 核对时发现 Live2D 脚本写成主题目录内，实际在 static/live2d/js/live2d-autoload.js。改这类文件时记得同步 data/vendor.yml 的 SRI 与 README 的版本说明。"
 ---
 

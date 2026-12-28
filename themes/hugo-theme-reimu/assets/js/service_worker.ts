@@ -50,36 +50,14 @@ if ("serviceWorker" in navigator && window.siteConfig.swPath) {
       console.log("Service Worker 注册失败: ", error);
     });
 
-  // 日更站每次部署都会换 VERSION 并触发 controllerchange。后台标签页不刷新，
-  // 前台 1 分钟内至多自动刷新一次：既避免连续打断阅读，又不会让旧 SW 长时间
-  // 卡住页面（30 分钟节流会让旧 HTML/JS 错位持续太久，表现为点击无反应）。
-  const AUTO_RELOAD_KEY = "reimu-sw-auto-reload-at";
-  const AUTO_RELOAD_INTERVAL = 60 * 1000;
-
-  function shouldAutoReload(): boolean {
-    if (!hadController || document.hidden) return false;
-    const now = Date.now();
-    let last = 0;
-    try {
-      last = Number(localStorage.getItem(AUTO_RELOAD_KEY) || 0);
-    } catch (_) {
-      // 隐私模式下 localStorage 不可用，按未刷新过处理
-    }
-    if (now - last < AUTO_RELOAD_INTERVAL) return false;
-    try {
-      localStorage.setItem(AUTO_RELOAD_KEY, String(now));
-    } catch (_) {
-      // 写不进去也要放行这次刷新，避免永久卡住
-    }
-    return true;
-  }
-
-  let refreshing = false;
+  // 新 SW 接管后不再自动 reload：VERSION 每次部署都会变，
+  // 自动刷新会让「每次发版后打开页面都自己刷一次」，打断阅读。
+  // 新 SW 的 navigation 与 /js/* 都是 network-first + 带版本探针，
+  // 旧 SW 不会返回旧内容；当前页已加载的旧 JS 实例只在 Pjax 点击时
+  // 可能处理新 HTML，所以这里只打标记，由 pjax.ts 退化为整页导航。
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing || !shouldAutoReload()) {
-      return;
+    if (hadController) {
+      (window as unknown as { __swUpdated?: boolean }).__swUpdated = true;
     }
-    refreshing = true;
-    window.location.reload();
   });
 }

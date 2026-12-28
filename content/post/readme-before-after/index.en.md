@@ -21,7 +21,7 @@ keywords:
 pitfalls:
     - "文档里的数字必须来自命令输出。上一篇写「127 行」之前先写成了「107 行」，那是目测值；git show 72b91c3:README.md | wc -l -c 实测 127 行 / 9,932 字节。已把上一篇中英两版和配图 SVG 里的 5 处/3 处「107 行」原地改为 127 行，避免两篇文章互相打架。"
     - "用 git archive 导出历史快照做构建对比时，临时目录没有 .git，而 config/_default/hugo.toml 开了 enableGitInfo = true，构建会在 /archives 报 failed to load Git data。加 HUGO_ENABLEGITINFO=false 即可；本站 frontmatter.lastmod = [\"lastmod\", \"date\"] 本就不依赖 git 时间，产物口径与线上一致。"
-    - "public/sitemap.xml 是 sitemapindex，真正条目在 public/zh/sitemap.xml 与 public/en/sitemap.xml；而且它们是单行压缩 XML，grep -c '<loc>' 只会返回 1，必须 grep -o '<loc>' | wc -l 才得到 136 / 139。计数脚本写错会得出完全假的结论。"
+    - "public/sitemap.xml 是 sitemapindex，真正条目在 public/zh/sitemap.xml 与 public/en/sitemap.xml；而且它们是单行压缩 XML，`grep -c '<loc>'` 只会返回 1，必须 `grep -o '<loc>' | wc -l` 才得到 136 / 139。计数脚本写错会得出完全假的结论。"
     - "HTML 页数 522 → 532（+10）不等于新增 10 篇文章。逐路径 comm 对比后是 2 个新文章页（中/英）+ 8 个新 tag 分页：中英各新增「文档」「维护」两个 tag，每个 tag 生成首页和 /page/1/ 两页。做前后对比要列出增删路径，不要只看总数。"
     - "grep 命中数不能直接当「过期程度」：旧 README 命中 params.toml / menu.toml / Algolia / busuanzi / 36 张 / 43 篇 / 251 页 等关键词 16 行，新版命中 6 行；但新版的 6 行是在说明「已从什么改成什么」，不是残留的过期配置。计数只用来定位待读行，判定必须看上下文。"
 ---

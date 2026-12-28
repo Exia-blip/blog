@@ -19,7 +19,7 @@ keywords:
     - 内嵌浏览器
 pitfalls:
     - "mailto: 不是网页内的导航，它把请求交给操作系统注册的邮件客户端。没有注册处理器、或在预览面板/内嵌浏览器/WebView 里，点击不会有任何反应——这类『点不开』不是 JS 错误，控制台常常一片干净。"
-    - "判断按钮是否真坏，要看它是 <a> 还是 <button>、href 是什么协议。href=mailto: 的『无反应』和 button 的『未绑定事件』是两种完全不同的故障，排查路径不一样。"
+    - "判断按钮是否真坏，要看它是 `<a>` 还是 `<button>`、href 是什么协议。href=mailto: 的『无反应』和 button 的『未绑定事件』是两种完全不同的故障，排查路径不一样。"
     - "站内表单不需要新后端：站点已经有 Waline 评论接口，POST /comment 带上 nick/mail/comment/url 就能写入。把反馈的 url 固定成一个不存在的路径（如 /feedback），反馈就在后台聚合成一个独立『页面』，不污染任何文章。"
     - "提交接口必须同源。本站的 /wl-v2 是 Pages Functions 反代，浏览器只跟本站说话，CF 边缘出网回源，既绕开 workers.dev 的国内 DNS 污染，也避开 CORS。"
     - "后端返回的评论内容是 Markdown。用户填的反馈要先把 & < > 转义再拼进正文，否则读者输入的内容会被当成 HTML/Markdown 执行。"
