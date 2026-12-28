@@ -91,7 +91,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | Live2D | 模型 / 动作 / WebP 贴图 / 静态 API（`/live2d/api/`）/ 工具栏图标全在 `static/live2d/`，默认 Pio 模型 |
 | 评论 | Waline v2 客户端 + 表情全本地化，同域反代 `/wl-v2/*`（站内客户端，裸 payload）与 `/wl-api/*`（管理后台 v3），`/ui/` 为管理面板；数据存自建 D1 |
 | 反馈通知 | `functions/feedback-notify/index.js`：反馈落库后前端 fire-and-forget POST，服务端用 CF 环境变量密钥推第三方，前端零接触 |
-| 访问统计 | `footer.busuanzi: true` 用本地 `/vendor/bsz.pure.mini.js`；阅读量走 Waline `/article`（`waline.pageview: true`） |
+| 访问统计 | `footer.busuanzi: true` 用本地 `/vendor/bsz.pure.mini.js`（JSONP 失败自动重试 2 次，缓解 `busuanzi.ibruce.info` 双 IP 后端偶发 502）；文章阅读量走 Waline `/article`（`waline.pageview: true`） |
 | 缓存 & SW | `static/_headers` 按「文件名有无内容哈希」分档；`/`、`/sw.js`、`/sw-register.js`、`/js/*` 设 `no-store` + `CDN-Cache-Control: no-store` 绕开 CF 4h 缓存；SW 为 navigation `/js/*` network-first（`?swv=VERSION` 探针 + `cache:"no-store"`）+ `skipWaiting()` / `clients.claim()` |
 
 ### Cloudflare Pages Functions

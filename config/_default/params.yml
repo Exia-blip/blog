@@ -118,7 +118,7 @@ footer:
   since: 2026 # 2026-current year
   powered: true
   count: true
-  busuanzi: true              # 已本地化 /vendor/bsz.pure.mini.js，不再依赖外站 busuanzi.ibruce.info；PV 另走 Waline pageview
+  busuanzi: true              # 脚本本地化 /vendor/bsz.pure.mini.js（含 JSONP 502 自动重试）；计数数据仍走 busuanzi.ibruce.info；PV 另走 Waline pageview
   icon:
     url: "../images/taichi-demo.png" # this path is relative to the css/main.css, so it needs to go up one level to reach the images folder
     rotate: true
