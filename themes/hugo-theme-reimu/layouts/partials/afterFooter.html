@@ -83,9 +83,41 @@
 
 {{- if $params.live2d.enable -}}
 <script>
-  var setupLive2d = () => {
-    live2d.init('{{ index (partial "helpers/vendorCdn.html" (dict "item" $js.live2d.base "ctx" $site)) 0 }}', {themeTipsPath: ""});
-  }
+  // 看板娘延迟加载：首屏空闲或首次交互后再初始化。库 + 模型 + 贴图约 200KiB，
+  // 原来 onload 立刻 init，和首屏图片/字体抢带宽（移动端本就 screen<768 不加载）。
+  (function () {
+    var api = '{{ index (partial "helpers/vendorCdn.html" (dict "item" $js.live2d.base "ctx" $site)) 0 }}';
+    var ready = false, wanted = false, done = false;
+    function start() {
+      if (done || !ready || screen.width < 768) return;
+      done = true;
+      live2d.init(api, {themeTipsPath: ""});
+    }
+    window.setupLive2d = function () {
+      ready = true;
+      if (wanted) start();
+    };
+    function want() {
+      wanted = true;
+      if (ready) start();
+    }
+    ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (evt) {
+      window.addEventListener(evt, want, { once: true, passive: true });
+    });
+    function idle() {
+      if ("requestIdleCallback" in window) {
+        requestIdleCallback(want, { timeout: 1500 });
+      } else {
+        setTimeout(want, 800);
+      }
+    }
+    if (document.readyState === "complete") {
+      setTimeout(idle, 800);
+    } else {
+      window.addEventListener("load", function () { setTimeout(idle, 800); }, { once: true });
+    }
+    setTimeout(want, 4000);
+  })();
 </script> {{- partial "helpers/cdnJs.html" (dict "name" "live2d" "item" $js.live2d.js "ctx" . "async" true "onload" "setupLive2d()") -}}
 {{- else if $params.live2d_widgets.enable -}}
   {{- partial "helpers/cdnJs.html" (dict "name" "live2d_widgets" "ctx" . "defer" true) -}}

@@ -71,6 +71,14 @@
     </div>
     <div class="post-info">
       <div class="post-meta">
+        {{- with $page.GetTerms "categories" -}}
+          {{- $c := index . 0 -}}
+          <a class="post-chip post-chip-cat" href="{{ $c.RelPermalink }}" title="{{ $c.LinkTitle }}">{{ $c.LinkTitle }}</a>
+        {{- end -}}
+        {{- with $page.GetTerms "tags" -}}
+          {{- $t := index . 0 -}}
+          <a class="post-chip post-chip-tag" href="{{ $t.RelPermalink }}" title="{{ $t.LinkTitle }}">#{{ $t.LinkTitle }}</a>
+        {{- end -}}
         <span
           ><span class="icon-calendar"></span
           >{{ $page.Date.Format $ctx.Site.Params.dateFormat }}</span
@@ -85,7 +93,7 @@
           ><span class="icon-pencil"></span
           >{{ i18n "post.count" $page.WordCount }}</span
         >
-        <span
+        <span class="post-meta-time"
           ><span class="icon-clock"></span
           >{{ i18n "post.time" $page.ReadingTime }}</span
         >

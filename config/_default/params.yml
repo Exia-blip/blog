@@ -42,6 +42,7 @@ timeFormat: "2006-01-02 15:04:05"
 author: Exia
 email: huaxia2012@gmail.com
 description: "记录、拆解、复现。"
+tagline: "Hugo · Reimu · Cloudflare Pages"
 # subtitle: "少女祈祷中..."
 subtitle:
   typing:

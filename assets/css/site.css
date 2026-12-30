@@ -631,3 +631,205 @@ html.theme-transition #main {
   overflow: hidden;
   word-break: break-word;
 }
+
+/* ===========================================================================
+ * 美化批次 1 & 2（2026-12-30）：阅读体验 + 首页卡片 + 侧栏简介
+ * 只做排版层微调，配色与骨架仍走主题变量，明暗自动适配。
+ * ========================================================================= */
+
+/* ---- 1. 阅读体验：约 42em 行宽、17px 正文、1.85 行高 ---------------- */
+.article-inner {
+  max-width: 50rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.article-entry {
+  font-size: 1.0625rem;
+  line-height: 1.85;
+}
+
+.article-entry p {
+  margin: 1.15em 0;
+  line-height: 1.85;
+}
+
+.article-entry li {
+  line-height: 1.85;
+}
+
+@media (max-width: 767px) {
+  .article-entry {
+    font-size: 1rem;
+  }
+}
+
+/* 引用块：只动普通引用，不影响 alert 警示块 */
+.article-entry blockquote:not(.alert-blockquote) {
+  padding: 0.85em 1.15em;
+  border-left-width: 4px;
+  border-radius: 8px;
+}
+
+.article-entry blockquote:not(.alert-blockquote) p {
+  margin: 0.45em 0;
+}
+
+.article-entry blockquote:not(.alert-blockquote) p:first-child {
+  margin-top: 0;
+}
+
+.article-entry blockquote:not(.alert-blockquote) p:last-child {
+  margin-bottom: 0;
+}
+
+/* 标题锚点：常态不显示，悬停标题或键盘聚焦时出现 */
+.article-entry a.header-anchor {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.article-entry h1:hover > .header-anchor,
+.article-entry h2:hover > .header-anchor,
+.article-entry h3:hover > .header-anchor,
+.article-entry h4:hover > .header-anchor,
+.article-entry h5:hover > .header-anchor,
+.article-entry h6:hover > .header-anchor,
+.article-entry h1:focus-within > .header-anchor,
+.article-entry h2:focus-within > .header-anchor,
+.article-entry h3:focus-within > .header-anchor,
+.article-entry h4:focus-within > .header-anchor,
+.article-entry h5:focus-within > .header-anchor,
+.article-entry h6:focus-within > .header-anchor {
+  opacity: 0.5;
+}
+
+.article-entry a.header-anchor:hover,
+.article-entry a.header-anchor:focus-visible {
+  opacity: 0.9 !important;
+}
+
+/* 图注：手写 <figure> 时统一居中、弱化 */
+.article-entry figure {
+  margin: 1.6em 0;
+}
+
+.article-entry figcaption {
+  margin-top: 0.6em;
+  font-size: 0.85em;
+  line-height: 1.65;
+  color: var(--grey-7, #888);
+  text-align: center;
+}
+
+/* 代码块横向滚动条：窄一点、用主题红边色 */
+.article-entry pre::-webkit-scrollbar {
+  height: 8px;
+}
+
+.article-entry pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.article-entry pre::-webkit-scrollbar-thumb {
+  background: var(--red-4, #f5dbdd);
+  border-radius: 8px;
+}
+
+/* ---- 2. 首页卡片：主分类 / 主标签胶囊 + 阅读时长强调 ---------------- */
+.post-meta {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.post-chip {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  margin: 0 8px 0 0;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: 999px;
+  text-decoration: none !important;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* 最后一个胶囊把右侧元信息顶到行尾，保持原来的右对齐 */
+.post-chip:last-of-type {
+  margin-right: auto;
+}
+
+.post-chip-cat {
+  font-weight: bold;
+  color: var(--red-0, #be0d1b);
+  background: var(--red-5, #ffecec);
+  border: 1px solid var(--red-4, #f5dbdd);
+}
+
+.post-chip-tag {
+  color: var(--grey-7, #888);
+  border: 1px solid var(--color-border, #eee);
+}
+
+.post-chip:hover {
+  color: var(--red-0, #be0d1b);
+  background: var(--red-5, #ffecec);
+  border-color: var(--red-3, #db7982);
+}
+
+.post-meta .post-meta-time {
+  font-weight: bold;
+  color: var(--red-1, #c52532);
+}
+
+/* ---- 2. 侧栏简介：定位胶囊 + 社交图标悬停 --------------------------- */
+.sidebar-author-tagline {
+  margin: 8px 20px 0;
+  padding: 2px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--red-1, #c52532);
+  background: var(--red-5, #ffecec);
+  border: 1px solid var(--red-4, #f5dbdd);
+  border-radius: 999px;
+}
+
+.sidebar-social .sidebar-social-icon {
+  border-radius: 8px;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.sidebar-social .sidebar-social-icon:hover {
+  transform: translateY(-2px) scale(1.1);
+  color: var(--red-0, #be0d1b) !important;
+  background: var(--red-5, #ffecec);
+}
+
+/* 移动端卡片元信息收成一行：隐藏字数（保留日期与阅读时长），缩小间距 */
+@media (max-width: 767px) {
+  .post-meta > span:has(.icon-pencil) {
+    display: none;
+  }
+
+  .post-meta > span {
+    margin: 0 6px;
+  }
+
+  .post-chip {
+    height: 22px;
+    padding: 0 8px;
+    margin-right: 6px;
+  }
+}

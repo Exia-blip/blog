@@ -61,9 +61,10 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 
 | 文件 | 作用 |
 | --- | --- |
-| `layouts/partials/head.html` | iconfont `preload` 改本地 `/fonts/iconfont.woff2`，注入站内补丁样式 |
+| `layouts/partials/head.html` | iconfont `preload` 改本地 `/fonts/iconfont.woff2`，注入站内补丁样式；输出 canonical、无条件 `meta robots`（search/404 `noindex`） |
+| `layouts/partials/helpers/vendorFont.html` | **字体延迟加载**：`custom_font` 的 CSS 不再 `<link rel=preload>`，改为首屏 `load` 后空闲（或首次交互）再注入，293KiB LXGW WenKai 不抢首屏带宽 |
 | `layouts/partials/article.html` | 正文后插入 `partial "pitfalls.html"`（渲染 front matter 的 `pitfalls`） |
-| `layouts/partials/post.html`、`post/date.html` | `Lastmod ≠ Date` 时才输出更新时间 |
+| `layouts/partials/post.html`、`post/date.html` | `Lastmod ≠ Date` 时才输出更新时间；卡片补主分类/主标签胶囊与阅读时长强调 |
 | `layouts/partials/post/comment.html` | `localhost` 下 `serverURL` 走同源 `/wl-v2`，避免本地预览 CORS |
 | `layouts/partials/pitfalls.html` | 站内自建：文末踩坑列表 |
 | `layouts/post/list.html`、`layouts/page/search.html` | `/post/` 列表页、本地索引搜索页 |
@@ -71,7 +72,8 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | `layouts/_shortcodes/demo.html` | `{{< demo name="..." >}}` 把 `static/demo/*.html` 包成卡片 |
 | `assets/css/iconfont.scss`、`assets/css/site.css` | 本地图标字体、站内补丁样式 |
 | `themes/hugo-theme-reimu/assets/js/algolia_search.ts` | **主题目录内改写**：读 `/algolia.json` / `/en/algolia.json` 做前端过滤，零凭证零外域 |
-| `themes/hugo-theme-reimu/layouts/partials/afterFooter.html` | 去掉 algolia/instantsearch SDK（本地索引搜索）、SW 已关闭（`service_worker.enable: false`，内联注销脚本 + 清空 Cache Storage）、保留 AOS 初始化 |
+| `themes/hugo-theme-reimu/layouts/partials/afterFooter.html` | 去掉 algolia/instantsearch SDK（本地索引搜索）、SW 已关闭（`service_worker.enable: false`，内联注销脚本 + 清空 Cache Storage）、保留 AOS 初始化；**Live2D 延迟加载**：`load` 后空闲或首次交互才 `live2d.init()`（桌面端约 200KiB 库+模型） |
+| `themes/hugo-theme-reimu/layouts/partials/sidebar/commonBar.html` | 侧栏简介新增 `params.tagline` 一行定位展示 |
 | `static/live2d/js/live2d-autoload.js` | `apiPath` 指向 `/live2d/api/`，工具栏图标内联 SVG |
 
 > 改过主题目录内文件后，须同步更新 `data/vendor.yml` 对应条目的 sha384，否则 SRI 会拦。
@@ -80,7 +82,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 
 **主题官方功能**：`params.yml` 开启 APlayer/Meting、Live2D、AOS、动态主题色（Material You）、Pjax、Pace、鼠标烟花、代码复制、数学公式 KaTeX、分享、Mermaid、返回顶部、文章版权、页面更新提示等；风格对齐官方 demo，不保留自定义视觉层。
 
-**第三方依赖全部本地化**：`data/vendor.yml` 中 27 条 `local|` 指向 `static/vendor/`、`static/live2d/`、`static/katex/`、`static/waline/`，其中 25 条带 sha384 校验；加载期外域请求仅 Cloudflare Insights 与本地化后的 busuanzi（无 `npm.webcache.cn` / `fastly.jsdelivr.net` / `api.injahow.cn` / `p3.music.126.net`）。
+**第三方依赖全部本地化**：`data/vendor.yml` 中 25 条 `local|` 指向 `static/vendor/`、`static/live2d/`、`static/katex/`、`static/waline/`，其中 23 条带 sha384 校验（已删 `instantsearch`、`algoliasearch-lite` 两个死条目）；加载期外域请求仅 Cloudflare Insights 与本地化后的 busuanzi（无 `npm.webcache.cn` / `fastly.jsdelivr.net` / `api.injahow.cn` / `p3.music.126.net`）。
 
 | 模块 | 实现 |
 | --- | --- |
@@ -88,7 +90,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | 音乐播放器 | APlayer + Meting 对齐官方 demo，歌单 2265921590；`preload: none` 避免首屏预下载 10.2 MB 音频 |
 | 歌单本地化 | `static/music/playlist.json`（152 首、24.8 KB）、`pic/*.webp`（132 张、约 980 KB）、`lrc/*.txt`（152 份）；`meting_api: "/music/playlist.json"` |
 | 音频解析 | `functions/music/url.js` → `/music/url?id=<songId>`：取网易外链 302 的 Location 并升级 `http://` → `https://` 解决混合内容；CF 边缘直连被回 404 时 fallback 到 Meting 解析 |
-| Live2D | 模型 / 动作 / WebP 贴图 / 静态 API（`/live2d/api/`）/ 工具栏图标全在 `static/live2d/`，默认 Pio 模型 |
+| Live2D | 模型 / 动作 / WebP 贴图 / 静态 API（`/live2d/api/`）/ 工具栏图标全在 `static/live2d/`，默认 Pio 模型；**延迟加载**：首屏 `load` 后空闲或首次交互才初始化（移动端本就 `screen<768` 不加载） |
 | 评论 | Waline v2 客户端 + 表情全本地化，同域反代 `/wl-v2/*`（站内客户端，裸 payload）与 `/wl-api/*`（管理后台 v3），`/ui/` 为管理面板；数据存自建 D1 |
 | 反馈通知 | `functions/feedback-notify/index.js`：反馈落库后前端 fire-and-forget POST，服务端用 CF 环境变量密钥推第三方，前端零接触 |
 | 访问统计 | `footer.busuanzi: true` 用本地 `/vendor/bsz.pure.mini.js?v=4`（JSONP 失败自动重试 4 次，全部失败时回显 `localStorage` 上次成功值，缓解 `busuanzi.ibruce.info` 双 IP 后端偶发 502 导致页脚空白）；文章阅读量走 Waline `/article`（`waline.pageview: true`） |

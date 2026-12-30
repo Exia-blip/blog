@@ -1,0 +1,47 @@
+{{- /* 站点层覆盖（基准 v0.16.1）：字体 CSS 从「preload 立即加载」改为「首屏空闲 / 首次交互后注入」。
+   原来 <link rel=preload as=style> 让 293KiB 的 LXGW WenKai 子集在首屏渲染前就抢带宽。
+   改后首屏用 local_font 回退栈即时渲染，空闲（或用户先交互）再注入 stylesheet，
+   字体文件命中 immutable 缓存后后续页面零额外开销。 */ -}}
+{{- $defer := slice -}}
+{{- range .Site.Params.custom_font.article -}}
+  {{- $defer = $defer | append .css -}}
+{{- end -}}
+{{- range .Site.Params.custom_font.code -}}
+  {{- $defer = $defer | append .css -}}
+{{- end -}}
+{{- with $defer -}}
+<script>
+  (function () {
+    var hrefs = {{ . | jsonify | safeJS }};
+    var loaded = false;
+    function load() {
+      if (loaded) return;
+      loaded = true;
+      for (var i = 0; i < hrefs.length; i++) {
+        var link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = hrefs[i];
+        document.head.appendChild(link);
+      }
+    }
+    // 用户一旦有交互就提前加载，避免读到一半才换字体
+    ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (evt) {
+      window.addEventListener(evt, load, { once: true, passive: true });
+    });
+    // 否则等首屏 load 完成后再空闲注入（留 600ms 缓冲，最迟 3.5s 兜底）
+    function idle() {
+      if ("requestIdleCallback" in window) {
+        requestIdleCallback(load, { timeout: 1200 });
+      } else {
+        setTimeout(load, 600);
+      }
+    }
+    if (document.readyState === "complete") {
+      setTimeout(idle, 600);
+    } else {
+      window.addEventListener("load", function () { setTimeout(idle, 600); }, { once: true });
+    }
+    setTimeout(load, 3500);
+  })();
+</script>
+{{- end -}}

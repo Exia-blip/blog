@@ -30,3 +30,4 @@ node_modules/
 
 # Algolia 上传凭证（Admin Key 绝不入库）
 .env
+preview/
