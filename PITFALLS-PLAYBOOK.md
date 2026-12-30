@@ -60,10 +60,10 @@ curl -sSI "https://$HOST/js/main.js?v=$(date +%s)" | grep -iE 'cache-control|cf-
 **修复**：
 1. `static/_headers` 对 `/js/*` 设 `Cache-Control: no-store` + `CDN-Cache-Control: no-store`（精确到 `/js/*`，避免给 `/*` 加缓存压住 `/css/*` 的 `immutable`）。
 2. `sw.ts` 的 `networkFirst` 用 `fetch(request, { cache: "no-store" })`。
-3. `/js/*` 分支加 `?swv=${VERSION}` 版本探针——`VERSION` 取部署时间戳，每次发版 URL 都变，CF 边缘缓存 key 必然 miss；响应仍以原始无参数 `request` 为 key 存入 SW cache 供断网回落。
-4. `service_worker.ts` 自动刷新节流从 30 分钟压到 1 分钟。
+3. `/js/*` 分支加 `?swv=${VERSION}` 探针，与可能残留的旧无参缓存 key 隔离；响应仍以原始无参数 `request` 为 key 存入 SW cache 供断网回落。`VERSION` 已从「部署时间戳」改为手动固定值（`2026-12-30.1`）——时间戳会让 `sw.js` 每次构建都变，逼迫所有访客每次发版都装新 SW（`skipWaiting` / `clients.claim` / 删旧缓存 / `controllerchange`，旧版还会直接 `location.reload`）。`/js/*` 已实测 `no-store` 恒 BYPASS，新鲜度不靠这个版本号。
+4. `service_worker.ts` 删除 `controllerchange` 自动 `location.reload()`，只置 `__swUpdated` 标记让 Pjax 点击退化为整页导航。
 
-**防复发**：发版后复查 `/js/main.js` 与 `sw.js` 版本戳；任何无哈希固定名脚本都不得依赖 CF 默认 TTL。
+**防复发**：发版后复查 `/js/main.js` 缓存头应为 `no-store` / `cf-cache-status: BYPASS`；`sw.js` 里的 `VERSION` 不得使用构建时间戳，只有 SW 逻辑或 `preCache` 列表变化时才手工 +1。
 
 ---
 

@@ -1,4 +1,10 @@
-const VERSION = "{{ time.Now.Unix }}";
+// 手动版本号：只有 SW 自身逻辑或 preCache 列表变化时才 +1。
+// 不要再用 time.Now.Unix 之类的构建时间戳：sw.js 每次构建字节都变，浏览器每次
+// 发版都判定「有新 SW」→ skipWaiting + clients.claim + 删旧缓存 + controllerchange，
+// 访客刚打开页面就会撞上 SW 换代（旧版还会直接 location.reload 自动刷新）。
+// 页面与 /js/* 都是 network-first + no-store，内容新鲜度不依赖这个版本号：
+// 即使 SW 不换代，部署后首次导航也能拿到新 HTML 与新 JS。
+const VERSION = "2026-12-30.1";
 
 // 注意：本站 CSS/JS 全走 Hugo Pipes 指纹文件名，固定路径 css/main.css / css/loader.css
 // 根本不存在；addAll 里只要有一个 404 整个 Service Worker 安装就失败。
@@ -55,11 +61,10 @@ async function respondRequest(request: Request, options?: RequestInit) {
 
 // 页面导航（HTML）与固定名脚本：必须网络优先，且绕过浏览器 HTTP 缓存。
 // 踩坑：CF Browser Cache TTL 会在边缘留下旧缓存（实测 /js/main.js 仍 HIT
-// max-age=14400、Age 299，而带查询参数的请求是 no-store BYPASS），
-// 仅把 SW 从 staleWhileRevalidate 改 networkFirst 不够 —— fetch(request)
-// 仍会命中浏览器 HTTP 缓存里的旧 JS。传 cacheBust（?swv=VERSION）时
-// 每次部署 URL 都变，连 CF 边缘旧缓存也一并绕开；响应仍以原始 URL 存入
-// SW cache，断网可回落。
+// max-age=14400、Age 299，而带查询参数的请求是 no-store BYPASS）。
+// 现在 /js/* 在 static/_headers 里已是 no-store + CDN-Cache-Control: no-store，
+// CF 实测恒 BYPASS；再叠加 cache:"no-store" 与 ?swv=VERSION 查询参数，
+// 与可能残留的旧无参缓存 key 隔离（VERSION 已固定，不再每构建变化）。
 async function networkFirst(request: Request, cacheBust?: string) {
   try {
     const response = cacheBust
