@@ -161,14 +161,30 @@
   {{- $siteJs := . | minify | fingerprint "sha384" -}}
   <script src="{{ $siteJs.RelPermalink }}" integrity="{{ $siteJs.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end -}}
-<!-- photo-swipe -->
-{{- partial "helpers/cdnCss.html" (dict "name" "photoswipe" "ctx" . "async" true) -}}
-<!-- katex -->
-{{- partial "helpers/cdnCss.html" (dict "name" "katex" "ctx" . "async" true) -}}
-<!-- waline -->
-{{- if and .Site.Params.waline.enable .Site.Params.waline.serverURL -}}
+<!-- 可选 CSS 按需加载：首页 / 列表页 / 搜索页不加载用不到的样式
+     photoswipe 只在有 .article-entry 的单页用；katex 只在 math: true 的文章用；
+     waline 只在会渲染评论容器的单页用。Pjax 换页由 pjax.ts 按新 DOM 补注入。 -->
+{{- $vendorCss := hugo.Data.vendor.css -}}
+{{- if and .IsPage (ne .Layout "search") -}}
+  <!-- photo-swipe -->
+  {{- partial "helpers/cdnCss.html" (dict "name" "photoswipe" "ctx" . "async" true) -}}
+{{- end -}}
+{{- if and .Params.math .Site.Params.math.katex.enable -}}
+  <!-- katex -->
+  {{- partial "helpers/cdnCss.html" (dict "name" "katex" "ctx" . "async" true) -}}
+{{- end -}}
+{{- if and .IsPage (ne .Layout "search") (not (eq .Params.comments false)) .Site.Params.waline.enable .Site.Params.waline.serverURL -}}
+  <!-- waline -->
   {{- partial "helpers/cdnCss.html" (dict "name" "waline" "ctx" .) -}}
 {{- end -}}
+<script>
+  // Pjax 换页时 head 里的样式表不会跟着替换，pjax.ts 按新页 DOM 特征从这里取地址补注入
+  window.__reimuOptionalCss = {
+    photoswipe: {{ index (partial "helpers/vendorCdn.html" (dict "item" $vendorCss.photoswipe "ctx" .Site)) 0 | jsonify | safeJS }},
+    katex: {{ index (partial "helpers/vendorCdn.html" (dict "item" $vendorCss.katex "ctx" .Site)) 0 | jsonify | safeJS }},
+    waline: {{ index (partial "helpers/vendorCdn.html" (dict "item" $vendorCss.waline "ctx" .Site)) 0 | jsonify | safeJS }}
+  };
+</script>
 <!-- gitalk -->
 {{- if and .Site.Params.gitalk.enable .Site.Params.gitalk.clientID .Site.Params.gitalk.clientSecret -}}
   {{- partial "helpers/cdnCss.html" (dict "name" "gitalk" "ctx" .) -}}

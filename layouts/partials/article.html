@@ -9,6 +9,9 @@
   class="h-entry article"
   itemscope
   itemtype="https://schema.org/BlogPosting"
+  {{- if and .Params.math .Site.Params.math.katex.enable }}
+    data-page-math="true"
+  {{- end }}
 >
   <div
     class="article-inner"
@@ -154,4 +157,7 @@
     {{- partial "post/nav.html" . -}}
   {{- end -}}
 </article>
+{{- if in .Site.Params.mainSections .Type -}}
+  {{- partial "post/related.html" . -}}
+{{- end -}}
 {{- partial "comment.html" . -}}

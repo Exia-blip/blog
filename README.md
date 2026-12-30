@@ -61,16 +61,19 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 
 | 文件 | 作用 |
 | --- | --- |
-| `layouts/partials/head.html` | iconfont `preload` 改本地 `/fonts/iconfont.woff2`，注入站内补丁样式；输出 canonical、无条件 `meta robots`（search/404 `noindex`） |
+| `layouts/partials/head.html` | iconfont `preload` 改本地 `/fonts/iconfont.woff2`，注入站内补丁样式；输出 canonical、无条件 `meta robots`（search/404 `noindex`）；**可选 CSS 按需加载**：首页/列表/搜索不加载 photoswipe、KaTeX（仅 `math: true`）、Waline（仅启用评论的单页），并输出 `window.__reimuOptionalCss` 供 Pjax 换页补注入 |
 | `layouts/partials/helpers/vendorFont.html` | **字体延迟加载**：`custom_font` 的 CSS 不再 `<link rel=preload>`，改为首屏 `load` 后空闲（或首次交互）再注入，293KiB LXGW WenKai 不抢首屏带宽 |
-| `layouts/partials/article.html` | 正文后插入 `partial "pitfalls.html"`（渲染 front matter 的 `pitfalls`） |
+| `layouts/partials/article.html` | 正文后插入 `partial "pitfalls.html"`（渲染 front matter 的 `pitfalls`）；数学文章带 `data-page-math`；文末挂 `post/nav.html` 与 `post/related.html` |
 | `layouts/partials/post.html`、`post/date.html` | `Lastmod ≠ Date` 时才输出更新时间；卡片补主分类/主标签胶囊与阅读时长强调 |
 | `layouts/partials/post/comment.html` | `localhost` 下 `serverURL` 走同源 `/wl-v2`，避免本地预览 CORS |
+| `layouts/partials/post/nav.html` | 文末上一篇/下一篇纯文字卡片（方向标签+箭头、标题两行截断、日期与主分类；仅一侧有文章时单卡占满整行） |
+| `layouts/partials/post/related.html` | 文末相关文章（沿用 `related.toml`：tags 100 / categories 200，阈值 60，最多 3 篇，排除自身） |
 | `layouts/partials/pitfalls.html` | 站内自建：文末踩坑列表 |
 | `layouts/post/list.html`、`layouts/page/search.html` | `/post/` 列表页、本地索引搜索页 |
 | `layouts/robots.txt`、`layouts/sitemap.xml` | 屏蔽 `/page/` 分页路径、规范 `lastmod` 格式 |
 | `layouts/_shortcodes/demo.html` | `{{< demo name="..." >}}` 把 `static/demo/*.html` 包成卡片 |
-| `assets/css/iconfont.scss`、`assets/css/site.css` | 本地图标字体、站内补丁样式（正文排版、卡片胶囊、侧栏标签、**阅读进度条 + 目录高亮**） |
+| `assets/css/iconfont.scss`、`assets/css/site.css` | 本地图标字体、站内补丁样式（正文排版、卡片胶囊、侧栏标签、**阅读进度条 + 目录高亮**、**文末上一篇/下一篇与相关文章卡片**） |
+| `themes/hugo-theme-reimu/assets/js/pjax.ts` | 同步 head meta；`ensureOptionalCss()` 在 Pjax 换页后按新 DOM 特征补注入 photoswipe / KaTeX / Waline 样式（不重复注入） |
 | `themes/hugo-theme-reimu/assets/js/algolia_search.ts` | **主题目录内改写**：读 `/algolia.json` / `/en/algolia.json` 做前端过滤，零凭证零外域 |
 | `themes/hugo-theme-reimu/assets/js/pjax_main.ts` | **阅读体验**：顶部阅读进度条 + 目录滚动高亮（桌面侧栏与移动抽屉共用状态；点击目录锁定高亮并带偏移平滑滚动；`window.__reimuReadingCleanup` 在 Pjax 重放前清理旧监听器/进度条，避免重复绑定与旧回调操作新页面） |
 | `themes/hugo-theme-reimu/layouts/partials/afterFooter.html` | 去掉 algolia/instantsearch SDK（本地索引搜索）、SW 已关闭（`service_worker.enable: false`，内联注销脚本 + 清空 Cache Storage）、保留 AOS 初始化；**Live2D 延迟加载**：`load` 后空闲或首次交互才 `live2d.init()`（桌面端约 200KiB 库+模型） |

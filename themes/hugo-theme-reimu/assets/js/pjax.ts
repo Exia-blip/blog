@@ -173,7 +173,42 @@ window.Pjax &&
     cacheBust: false,
   });
 
+function ensureOptionalCss() {
+  const map = (window as any).__reimuOptionalCss as
+    | Record<string, string>
+    | undefined;
+  if (!map) return;
+  const need: string[] = [];
+  // 与 head.html 的首屏条件保持一致，只看 Pjax 换入的新 DOM
+  if (document.querySelector("#main .article-entry")) need.push("photoswipe");
+  if (document.querySelector('#main [data-page-math="true"], #main .katex'))
+    need.push("katex");
+  if (document.querySelector("#main .waline-comment")) need.push("waline");
+  if (!need.length) return;
+
+  const existing = new Set(
+    Array.from(document.querySelectorAll("link[href]")).map(
+      (el) => (el as HTMLLinkElement).href,
+    ),
+  );
+  need.forEach((key) => {
+    const href = map[key];
+    if (!href) return;
+    const abs = new URL(href, location.href).href;
+    if (existing.has(abs)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.dataset.reimuOptionalCss = key;
+    document.head.appendChild(link);
+    existing.add(abs);
+  });
+}
+
 window.addEventListener("pjax:success", () => {
+  // 可选 CSS（photoswipe / katex / waline）不在 Pjax 的 head 替换范围里，
+  // 从首页 / 列表页 Pjax 进文章页时按新 DOM 特征补注入。
+  ensureOptionalCss();
   _$$("script[data-pjax]").forEach((element) => {
     const {
       textContent,

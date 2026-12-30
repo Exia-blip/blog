@@ -1,0 +1,50 @@
+{{- /*
+  项目层覆盖：layouts/partials/post/nav.html
+  文末上一篇 / 下一篇卡片（纯文字卡片，不重复加载封面图）：
+  方向标签 + 箭头、标题两行截断、日期与主分类，悬停轻微上浮并染红。
+*/ -}}
+{{- $prev := .PrevInSection -}}
+{{- $next := .NextInSection -}}
+{{- if or $prev $next -}}
+  <nav
+    id="article-nav"
+    class="post-nav{{ if not (and $prev $next) }} post-nav--single{{ end }}"
+    aria-label="{{ i18n "newer" }} / {{ i18n "older" }}"
+    data-aos="{{ .Site.Params.animation.options.article.nav }}"
+  >
+    {{- with $prev -}}
+      <a class="post-nav__card post-nav__card--prev" href="{{ .RelPermalink }}" rel="prev">
+        <span class="post-nav__label">
+          <svg class="post-nav__arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+          {{ i18n "newer" }}
+        </span>
+        <span class="post-nav__title">{{ .Title }}</span>
+        <span class="post-nav__meta">
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+          {{- range first 1 (.Params.categories | default slice) -}}
+            <span class="post-nav__sep" aria-hidden="true">·</span><span>{{ . }}</span>
+          {{- end -}}
+        </span>
+      </a>
+    {{- end -}}
+    {{- with $next -}}
+      <a class="post-nav__card post-nav__card--next" href="{{ .RelPermalink }}" rel="next">
+        <span class="post-nav__label">
+          {{ i18n "older" }}
+          <svg class="post-nav__arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+        <span class="post-nav__title">{{ .Title }}</span>
+        <span class="post-nav__meta">
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+          {{- range first 1 (.Params.categories | default slice) -}}
+            <span class="post-nav__sep" aria-hidden="true">·</span><span>{{ . }}</span>
+          {{- end -}}
+        </span>
+      </a>
+    {{- end -}}
+  </nav>
+{{- end -}}

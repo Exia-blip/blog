@@ -9,6 +9,8 @@ posts = "Posts"
 labs = "Labs"
 pitfalls = "Pitfalls"
 
+related = "Related posts"
+
 [list]
     page = "{{ .Count }} posts"
     section = "All"
