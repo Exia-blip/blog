@@ -239,118 +239,284 @@ _$$("#mobile-nav .sidebar-menu-link-dummy").forEach((element) => {
   });
 });
 
-function tocInit() {
-  if (!_$("#sidebar")) return;
-  const navItems =
-    getComputedStyle(_$("#sidebar")!).display === "block"
-      ? _$$("#sidebar .sidebar-toc-wrapper li")
-      : _$$("#mobile-nav .sidebar-toc-wrapper li");
-  if (!navItems.length) return;
+// ---------------------------------------------------------------------------
+// 阅读体验：顶部阅读进度条 + 目录滚动高亮（桌面侧栏与移动抽屉共用一份状态）
+//
+// pjax_main.js 带 data-pjax，每次 Pjax 换页都会被 pjax.ts 重放，所以把上一次的
+// 监听器 / 进度条 / 定时器统一收在 window.__reimuReadingCleanup 里，重放前先彻底
+// 清理，避免旧的 scroll 回调操作新页面的目录，也避免进度条重复创建。
+// ---------------------------------------------------------------------------
+function readingInit() {
+  const prevCleanup = (window as any).__reimuReadingCleanup;
+  if (typeof prevCleanup === "function") {
+    try {
+      prevCleanup();
+    } catch {
+      /* 忽略旧实例清理异常，不能挡住新页面初始化 */
+    }
+  }
+  (window as any).__reimuReadingCleanup = null;
 
-  let activeLock = null;
+  const articleEntry = document.querySelector(
+    '.e-content.article-entry[itemprop="articleBody"]',
+  ) as HTMLElement | null;
+  if (!articleEntry) return;
 
-  const anchorScroll = (event, index) => {
-    event.preventDefault();
-    const target = document.getElementById(
-      decodeURI(event.currentTarget.getAttribute("href")).slice(1),
-    );
-    activeLock = index;
-    scrollIntoViewAndWait(target!).then(() => {
-      activateNavByIndex(index);
-      activeLock = null;
-    });
+  const cleanups: (() => void)[] = [];
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+
+  // ---- 1. 顶部阅读进度条 ------------------------------------------------
+  // 起点：正文顶部贴到视口顶部；终点：正文底部贴到视口底部。
+  // 正文比视口还短时退回整页滚动进度，避免 0/0。
+  const bar = document.createElement("div");
+  bar.className = "reading-progress";
+  bar.setAttribute("aria-hidden", "true");
+  bar.innerHTML = '<span class="reading-progress-bar"></span>';
+  document.body.appendChild(bar);
+  const barInner = bar.firstElementChild as HTMLElement | null;
+  cleanups.push(() => bar.remove());
+
+  const updateProgress = () => {
+    if (!barInner) return;
+    const viewport =
+      window.innerHeight || document.documentElement.clientHeight;
+    const entryTop =
+      articleEntry.getBoundingClientRect().top + window.scrollY;
+    const range = articleEntry.offsetHeight - viewport;
+    let progress: number;
+    if (range <= 1) {
+      const docRange = document.documentElement.scrollHeight - viewport;
+      progress = docRange > 0 ? window.scrollY / docRange : 1;
+    } else {
+      progress = (window.scrollY - entryTop) / range;
+    }
+    progress = Math.max(0, Math.min(1, progress));
+    barInner.style.transform = `scaleX(${progress})`;
   };
 
-  const sections = [...navItems].map((element, index) => {
-    const link = element.querySelector("a");
-    link!.off("click").on("click", (e) => anchorScroll(e, index));
-    const anchor = document.getElementById(
-      decodeURI(link.getAttribute("href")).slice(1),
-    );
-    if (!anchor) return null;
-    const alink = anchor.querySelector("a");
-    alink?.off("click").on("click", (e) => anchorScroll(e, index));
-    return anchor;
-  });
+  // ---- 2. 目录滚动高亮 --------------------------------------------------
+  // 桌面 #sidebar 与移动 #mobile-nav 各有一份相同目录，高亮时同步两边。
+  const wrappers = Array.from(
+    document.querySelectorAll(".sidebar-toc-wrapper"),
+  ) as HTMLElement[];
 
-  const activateNavByIndex = (index) => {
-    const target = navItems[index];
-
-    if (!target || target.classList.contains("current")) return;
-
-    _$$(".sidebar-toc-wrapper .active").forEach((element) => {
-      element.classList.remove("active", "current");
-    });
-
-    sections.forEach((element) => {
-      element?.classList.remove("active");
-    });
-
-    target.classList.add("active", "current");
-    sections[index]?.classList.add("active");
-
-    let parent = target.parentNode as HTMLElement;
-
-    while (!parent.matches(".sidebar-toc-sidebar")) {
-      if (parent.matches("li")) {
-        parent.classList.add("active");
-        const t = document.getElementById(
-          decodeURI(parent.querySelector("a").getAttribute("href").slice(1)),
-        );
-        if (t) {
-          t.classList.add("active");
-        }
-      }
-      parent = parent.parentNode as HTMLElement;
+  const decodeId = (href: string | null) => {
+    if (!href || !href.startsWith("#")) return "";
+    try {
+      return decodeURIComponent(href.slice(1));
+    } catch {
+      return href.slice(1);
     }
-    // Scrolling to center active TOC element if TOC content is taller than viewport.
-    if (_$(".sidebar-toc-sidebar").classList.contains("hidden")) {
-      const tocWrapper = _$(".sidebar-toc-wrapper");
-      tocWrapper.scrollTo({
-        top:
-          tocWrapper.scrollTop + target.offsetTop - tocWrapper.offsetHeight / 2,
-        behavior: "smooth",
+  };
+
+  const seen = new Set<string>();
+  const headings: HTMLElement[] = [];
+  wrappers.forEach((wrapper) => {
+    wrapper
+      .querySelectorAll<HTMLAnchorElement>('a[href^="#"]')
+      .forEach((link) => {
+        const id = decodeId(link.getAttribute("href"));
+        if (!id || seen.has(id)) return;
+        const heading = document.getElementById(id);
+        if (!heading || !articleEntry.contains(heading)) return;
+        seen.add(id);
+        headings.push(heading);
       });
-    }
-  };
-
-  const findIndex = (entries) => {
-    let index = 0;
-    let entry = entries[index];
-
-    if (entry.boundingClientRect.top > 0) {
-      index = sections.indexOf(entry.target);
-      return index === 0 ? 0 : index - 1;
-    }
-    for (; index < entries.length; index++) {
-      if (entries[index].boundingClientRect.top <= 0) {
-        entry = entries[index];
-      } else {
-        return sections.indexOf(entry.target);
-      }
-    }
-    return sections.indexOf(entry.target);
-  };
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const index = findIndex(entries) + (window.diffY > 0 ? 1 : 0);
-      if (activeLock === null) {
-        activateNavByIndex(index);
-      }
-    },
-    {
-      rootMargin: "0px 0px -100% 0px",
-      threshold: 0,
-    },
-  );
-
-  sections.forEach((element) => {
-    element && observer.observe(element);
   });
+  // 按正文中的先后顺序排一遍，目录顺序异常时也不会误判当前小节
+  headings.sort((a, b) => {
+    if (a === b) return 0;
+    return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+      ? -1
+      : 1;
+  });
+
+  // 标题越过视口上方这个阈值就算进入该小节；避开头部的固定导航
+  const activeOffset = () => {
+    const viewport = window.innerHeight || 0;
+    return Math.max(96, Math.min(viewport * 0.25, 200));
+  };
+
+  let activeId: string | null = null;
+  let lockedId: string | null = null;
+  let lockTimer: number | undefined;
+
+  const setActive = (id: string | null, force = false) => {
+    if (!force && id === activeId) return;
+    activeId = id;
+    wrappers.forEach((wrapper) => {
+      wrapper
+        .querySelectorAll("li")
+        .forEach((li) => li.classList.remove("active", "current"));
+    });
+    headings.forEach((heading) => heading.classList.remove("active"));
+    if (!id) return;
+    headings.find((heading) => heading.id === id)?.classList.add("active");
+    wrappers.forEach((wrapper) => {
+      wrapper
+        .querySelectorAll<HTMLAnchorElement>('a[href^="#"]')
+        .forEach((link) => {
+          if (decodeId(link.getAttribute("href")) !== id) return;
+          const li = link.closest("li");
+          if (!li) return;
+          li.classList.add("current");
+          let parent = li.parentElement;
+          while (parent && parent !== wrapper) {
+            if (parent.tagName === "LI") parent.classList.add("active");
+            parent = parent.parentElement;
+          }
+        });
+      // 目录比视口高时，把当前项滚到目录容器中间（只滚内部容器，不动页面）
+      const current = wrapper.querySelector("li.current") as HTMLElement | null;
+      if (!current || wrapper.clientHeight === 0) return;
+      if (wrapper.scrollHeight <= wrapper.clientHeight + 4) return;
+      const wrapRect = wrapper.getBoundingClientRect();
+      const curRect = current.getBoundingClientRect();
+      if (curRect.top < wrapRect.top + 8 || curRect.bottom > wrapRect.bottom - 8) {
+        wrapper.scrollTo({
+          top:
+            wrapper.scrollTop +
+            (curRect.top - wrapRect.top) -
+            wrapper.clientHeight / 2 +
+            curRect.height / 2,
+          behavior: reduceMotion ? "auto" : "smooth",
+        });
+      }
+    });
+  };
+
+  const computeActiveId = () => {
+    if (!headings.length) return null;
+    const threshold = activeOffset();
+    let current = headings[0].id;
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top <= threshold) {
+        current = heading.id;
+      } else {
+        break;
+      }
+    }
+    const doc = document.documentElement;
+    if (window.innerHeight + window.scrollY >= doc.scrollHeight - 2) {
+      current = headings[headings.length - 1].id;
+    }
+    return current;
+  };
+
+  let rafId = 0;
+  const tick = () => {
+    rafId = 0;
+    updateProgress();
+    // 点击目录后的平滑滚动期间锁定目标项，不被中途经过的标题抢走高亮
+    if (lockedId) return;
+    setActive(computeActiveId());
+  };
+  const requestTick = () => {
+    if (rafId) return;
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const clearLockTimer = () => {
+    if (lockTimer !== undefined) {
+      window.clearTimeout(lockTimer);
+      lockTimer = undefined;
+    }
+  };
+  const lockTo = (id: string, duration = 1200) => {
+    lockedId = id;
+    setActive(id, true);
+    clearLockTimer();
+    lockTimer = window.setTimeout(() => {
+      lockTimer = undefined;
+      lockedId = null;
+    }, duration);
+  };
+  const onScrollEnd = () => {
+    if (!lockedId) return;
+    // 平滑滚动结束后只解锁，不立刻重算：保留点击项的选中态直到用户再次滚动
+    clearLockTimer();
+    lockedId = null;
+  };
+
+  const scrollToHeading = (id: string) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    const top =
+      target.getBoundingClientRect().top + window.scrollY - activeOffset() + 12;
+    if (headings.some((heading) => heading.id === id)) {
+      lockTo(id);
+    }
+    window.scrollTo({
+      top: Math.max(0, top),
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  };
+
+  const replaceHash = (id: string) => {
+    const hash = "#" + encodeURIComponent(id);
+    if (location.hash === hash) return;
+    try {
+      history.replaceState(history.state, "", hash);
+    } catch {
+      /* 某些环境（如 file://）不允许改地址，忽略即可 */
+    }
+  };
+
+  // 目录链接：拦截原生跳转，带偏移量平滑滚动并同步 hash
+  wrappers.forEach((wrapper) => {
+    wrapper
+      .querySelectorAll<HTMLAnchorElement>('a[href^="#"]')
+      .forEach((link) => {
+        link.off("click").on("click", (event: Event) => {
+          event.preventDefault();
+          const id = decodeId(link.getAttribute("href"));
+          if (!id) return;
+          scrollToHeading(id);
+          replaceHash(id);
+        });
+      });
+  });
+
+  // 标题旁的锚点图标：同样走带偏移的滚动，并联动目录高亮
+  articleEntry
+    .querySelectorAll<HTMLAnchorElement>("a.header-anchor")
+    .forEach((link) => {
+      link.off("click").on("click", (event: Event) => {
+        const heading = link.closest(
+          "h1,h2,h3,h4,h5,h6",
+        ) as HTMLElement | null;
+        if (!heading || !heading.id) return;
+        event.preventDefault();
+        scrollToHeading(heading.id);
+        replaceHash(heading.id);
+      });
+    });
+
+  updateProgress();
+  setActive(computeActiveId(), true);
+
+  window.addEventListener("scroll", requestTick, { passive: true });
+  window.addEventListener("resize", requestTick, { passive: true });
+  if ("onscrollend" in window) {
+    window.addEventListener("scrollend", onScrollEnd, { passive: true });
+  }
+  cleanups.push(() => {
+    window.removeEventListener("scroll", requestTick);
+    window.removeEventListener("resize", requestTick);
+    if ("onscrollend" in window) {
+      window.removeEventListener("scrollend", onScrollEnd);
+    }
+    if (rafId) cancelAnimationFrame(rafId);
+    clearLockTimer();
+  });
+  (window as any).__reimuReadingCleanup = () => {
+    cleanups.forEach((fn) => fn());
+  };
 }
 
-tocInit();
+readingInit();
 
 _$(".sponsor-button")
   ?.off("click")

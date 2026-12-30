@@ -70,8 +70,9 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | `layouts/post/list.html`、`layouts/page/search.html` | `/post/` 列表页、本地索引搜索页 |
 | `layouts/robots.txt`、`layouts/sitemap.xml` | 屏蔽 `/page/` 分页路径、规范 `lastmod` 格式 |
 | `layouts/_shortcodes/demo.html` | `{{< demo name="..." >}}` 把 `static/demo/*.html` 包成卡片 |
-| `assets/css/iconfont.scss`、`assets/css/site.css` | 本地图标字体、站内补丁样式 |
+| `assets/css/iconfont.scss`、`assets/css/site.css` | 本地图标字体、站内补丁样式（正文排版、卡片胶囊、侧栏标签、**阅读进度条 + 目录高亮**） |
 | `themes/hugo-theme-reimu/assets/js/algolia_search.ts` | **主题目录内改写**：读 `/algolia.json` / `/en/algolia.json` 做前端过滤，零凭证零外域 |
+| `themes/hugo-theme-reimu/assets/js/pjax_main.ts` | **阅读体验**：顶部阅读进度条 + 目录滚动高亮（桌面侧栏与移动抽屉共用状态；点击目录锁定高亮并带偏移平滑滚动；`window.__reimuReadingCleanup` 在 Pjax 重放前清理旧监听器/进度条，避免重复绑定与旧回调操作新页面） |
 | `themes/hugo-theme-reimu/layouts/partials/afterFooter.html` | 去掉 algolia/instantsearch SDK（本地索引搜索）、SW 已关闭（`service_worker.enable: false`，内联注销脚本 + 清空 Cache Storage）、保留 AOS 初始化；**Live2D 延迟加载**：`load` 后空闲或首次交互才 `live2d.init()`（桌面端约 200KiB 库+模型） |
 | `themes/hugo-theme-reimu/layouts/partials/sidebar/commonBar.html` | 侧栏简介新增 `params.tagline` 一行定位展示 |
 | `static/live2d/js/live2d-autoload.js` | `apiPath` 指向 `/live2d/api/`，工具栏图标内联 SVG |
