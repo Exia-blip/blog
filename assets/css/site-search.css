@@ -1,0 +1,85 @@
+/* ---------------------------------------------------------------------------
+ * 本地搜索页（layouts/page/search.html）专属样式，仅在 search 布局加载。
+ * 外层借用主题的 .archives-outer-wrap 白卡片，与归档/分类页同一容器。
+ * ------------------------------------------------------------------------- */
+/* ---- 本地搜索页（layouts/page/search.html）-------------------------------
+ * 外层借用主题的 .archives-outer-wrap 白卡片，与归档/分类页同一容器。
+ */
+.search-page {
+  padding: 20px 24px 8px;
+}
+
+.search-page__box {
+  margin-bottom: 1.2rem;
+}
+
+.search-page__input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.8em 1em;
+  font-size: 1em;
+  color: var(--color-default, #333);
+  background: var(--color-wrap, #fff);
+  border: 1px solid var(--red-4, #f5dbdd);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-page__input:focus {
+  border-color: var(--red-1, #c52532);
+  box-shadow: 0 0 0 3px var(--color-red-3-shadow, rgba(190, 13, 27, 0.3));
+}
+
+.search-page__hint {
+  margin-top: 0.5em;
+  font-size: 0.85em;
+  color: var(--grey-7, #888);
+}
+
+.search-page__hits {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.search-hit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  padding: 0.9em 1em;
+  background: var(--red-6, #fcf3f4);
+  border-left: 3px solid var(--red-3, #db7982);
+  border-radius: 6px;
+  text-decoration: none !important;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.search-hit:hover {
+  border-left-color: var(--red-0, #be0d1b);
+  transform: translateX(2px);
+}
+
+.search-hit__title {
+  font-weight: 700;
+  color: var(--red-0, #be0d1b);
+  overflow-wrap: anywhere;
+}
+
+.search-hit__meta {
+  font-size: 0.8em;
+  color: var(--grey-7, #888);
+}
+
+.search-hit__summary {
+  font-size: 0.9em;
+  line-height: 1.6;
+  color: var(--color-default, #333);
+  opacity: 0.85;
+}
+
+.search-page__empty {
+  padding: 2em 0;
+  color: var(--grey-7, #888);
+  text-align: center;
+}

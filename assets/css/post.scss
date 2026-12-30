@@ -1,0 +1,11 @@
+{{ partial "css/prelude.txt" . }}
+// 单页专属样式：从主题 main.scss 拆出，仅单页按需加载。
+// :root/暗色变量与全局重置已在 main.scss 输出，这里只复用变量与混入。
+@import "_reset";
+@import "_post-vars";
+@import "_extend";
+@import "partials/article";
+@import "partials/highlight";
+@import "partials/sponsor";
+@import "partials/comment";
+@import "partials/share";

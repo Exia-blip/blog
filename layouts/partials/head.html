@@ -76,7 +76,7 @@
   {{- end -}}
 {{- end -}}
 <!-- loader -->
-{{- if .Site.Params.preloader.enable -}}
+{{- if and .Site.Params.preloader.enable (ne .Kind "404") -}}
   {{- partial "helpers/scss.html" (dict "source" "css/loader.scss" "temp" "loader.scss" "target" "css/loader.css" "ctx" .) -}}
 {{- end -}}
 <!-- open-graph -->
@@ -151,21 +151,33 @@
 <!-- 手机主屏幕 / 书签用大图：Chrome 会挑 sizes 最大的 PNG，缺失时会退回 64px 的 ICO -->
 <link rel="icon" type="image/png" sizes="192x192" href="{{ "favicon/favicon-192x192.png" | relURL }}?v=3">
 <link rel="icon" type="image/png" sizes="512x512" href="{{ "favicon/favicon-512x512.png" | relURL }}?v=3">
-{{- partial "helpers/scss.html" (dict "source" "css/main.scss" "temp" "main.scss" "target" "css/main.css" "ctx" .) -}}
-<!-- 本站追加样式：走 Hugo Pipes 指纹，产物名带内容哈希，才能配 /css/* 的 immutable -->
-{{- with resources.Get "css/site.css" -}}
-  {{- $siteCss := . | minify | fingerprint "sha384" -}}
-  <link rel="stylesheet" href="{{ $siteCss.RelPermalink }}" integrity="{{ $siteCss.Data.Integrity }}" crossorigin="anonymous" />
+{{- /* 页面样式分两档：
+     基础包 = 主题 main.scss（仅全局布局）+ site.css（全站基础件），全站首屏加载；
+     单页包 = post.scss（article/highlight/sponsor/comment/share）+ site-post.css，
+     只在单页直出、其它页经 Pjax 按需补注入。 */ -}}
+{{- $mainScss := resources.Get "css/main.scss" | resources.ExecuteAsTemplate "main.scss" . | toCSS (dict "targetPath" "css/main.css" "outputStyle" "expanded") -}}
+{{- $siteBase := resources.Get "css/site.css" -}}
+{{- $baseCss := slice $mainScss $siteBase | resources.Concat "css/base.css" | minify | fingerprint "sha384" -}}
+<link rel="stylesheet" href="{{ $baseCss.RelPermalink }}" integrity="{{ $baseCss.Data.Integrity }}" crossorigin="anonymous" />
+{{- $postScss := resources.Get "css/post.scss" | resources.ExecuteAsTemplate "post.scss" . | toCSS (dict "targetPath" "css/post.css" "outputStyle" "expanded") -}}
+{{- $sitePost := resources.Get "css/site-post.css" -}}
+{{- $postCss := slice $postScss $sitePost | resources.Concat "css/post.css" | minify | fingerprint "sha384" -}}
+{{- $searchCss := resources.Get "css/site-search.css" | minify | fingerprint "sha384" -}}
+{{- $isSingle := and .IsPage (ne .Layout "search") -}}
+{{- if $isSingle -}}
+<link rel="stylesheet" href="{{ $postCss.RelPermalink }}" integrity="{{ $postCss.Data.Integrity }}" crossorigin="anonymous" />
+{{- else if eq .Layout "search" -}}
+<link rel="stylesheet" href="{{ $searchCss.RelPermalink }}" integrity="{{ $searchCss.Data.Integrity }}" crossorigin="anonymous" />
 {{- end -}}
 {{- with resources.Get "js/stats-polish.js" -}}
   {{- $siteJs := . | minify | fingerprint "sha384" -}}
   <script src="{{ $siteJs.RelPermalink }}" integrity="{{ $siteJs.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end -}}
-<!-- 可选 CSS 按需加载：首页 / 列表页 / 搜索页不加载用不到的样式
-     photoswipe 只在有 .article-entry 的单页用；katex 只在 math: true 的文章用；
+<!-- 可选 CSS 按需加载：首页 / 列表页 / 搜索页不加载用不到的样式。
+     photoswipe 只在正文实际含图片的单页用；katex 只在 math: true 的文章用；
      waline 只在会渲染评论容器的单页用。Pjax 换页由 pjax.ts 按新 DOM 补注入。 -->
 {{- $vendorCss := hugo.Data.vendor.css -}}
-{{- if and .IsPage (ne .Layout "search") -}}
+{{- if and $isSingle (strings.Contains .Content "<img") -}}
   <!-- photo-swipe -->
   {{- partial "helpers/cdnCss.html" (dict "name" "photoswipe" "ctx" . "async" true) -}}
 {{- end -}}
@@ -173,13 +185,16 @@
   <!-- katex -->
   {{- partial "helpers/cdnCss.html" (dict "name" "katex" "ctx" . "async" true) -}}
 {{- end -}}
-{{- if and .IsPage (ne .Layout "search") (not (eq .Params.comments false)) .Site.Params.waline.enable .Site.Params.waline.serverURL -}}
+{{- if and $isSingle (not (eq .Params.comments false)) .Site.Params.waline.enable .Site.Params.waline.serverURL -}}
   <!-- waline -->
   {{- partial "helpers/cdnCss.html" (dict "name" "waline" "ctx" .) -}}
 {{- end -}}
 <script>
   // Pjax 换页时 head 里的样式表不会跟着替换，pjax.ts 按新页 DOM 特征从这里取地址补注入
+  // （已存在同 href 的样式表会跳过，同一份 CSS 不会重复注入）
   window.__reimuOptionalCss = {
+    post: {{ $postCss.RelPermalink | jsonify | safeJS }},
+    search: {{ $searchCss.RelPermalink | jsonify | safeJS }},
     photoswipe: {{ index (partial "helpers/vendorCdn.html" (dict "item" $vendorCss.photoswipe "ctx" .Site)) 0 | jsonify | safeJS }},
     katex: {{ index (partial "helpers/vendorCdn.html" (dict "item" $vendorCss.katex "ctx" .Site)) 0 | jsonify | safeJS }},
     waline: {{ index (partial "helpers/vendorCdn.html" (dict "item" $vendorCss.waline "ctx" .Site)) 0 | jsonify | safeJS }}
@@ -193,11 +208,11 @@
 {{- if .Site.Params.pace.enable -}}
   {{- partial "helpers/cdnJs.html" (dict "name" "pace" "ctx" .) -}}
 {{- end -}}
-<!-- aos -->
-{{- if .Site.Params.animation.enable -}}
+<!-- aos / aplayer：404 没有侧栏与动画节点，跳过这两份样式 -->
+{{- if and .Site.Params.animation.enable (ne .Kind "404") -}}
   {{- partial "helpers/cdnCss.html" (dict "name" "aos" "ctx" .) -}}
 {{- end -}}
 
-{{- if .Site.Params.player.aplayer.enable -}}
+{{- if and .Site.Params.player.aplayer.enable (ne .Kind "404") -}}
   {{- partial "helpers/cdnCss.html" (dict "name" "aplayer" "ctx" .) -}}
 {{- end -}}

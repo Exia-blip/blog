@@ -180,7 +180,9 @@ function ensureOptionalCss() {
   if (!map) return;
   const need: string[] = [];
   // 与 head.html 的首屏条件保持一致，只看 Pjax 换入的新 DOM
-  if (document.querySelector("#main .article-entry")) need.push("photoswipe");
+  if (document.querySelector("#main .h-entry.article")) need.push("post");
+  if (document.querySelector("#main .search-page")) need.push("search");
+  if (document.querySelector("#main .article-entry img")) need.push("photoswipe");
   if (document.querySelector('#main [data-page-math="true"], #main .katex'))
     need.push("katex");
   if (document.querySelector("#main .waline-comment")) need.push("waline");
@@ -206,8 +208,8 @@ function ensureOptionalCss() {
 }
 
 window.addEventListener("pjax:success", () => {
-  // 可选 CSS（photoswipe / katex / waline）不在 Pjax 的 head 替换范围里，
-  // 从首页 / 列表页 Pjax 进文章页时按新 DOM 特征补注入。
+  // 可选 CSS（post / search / photoswipe / katex / waline）不在 Pjax 的 head
+  // 替换范围里，换页时按新 DOM 特征补注入；已存在的 href 会跳过，不重复注入。
   ensureOptionalCss();
   _$$("script[data-pjax]").forEach((element) => {
     const {

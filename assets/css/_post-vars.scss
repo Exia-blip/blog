@@ -1,0 +1,28 @@
+// 仅 post.scss 编译用的 SCSS 变量，取自主题 _variables.scss 尾部（不含 :root 输出）
+$font-icon: "iconfont";
+$font-basic: $custom-basic-families, $basic-families, $local-basic-families;
+$font-code: $custom-code-families, $code-families, $local-code-families;
+
+$font-size: 14px;
+$line-height: 1.67;
+$line-height-title: 1.2em;
+
+// Header
+$logo-size: 40px;
+$subtitle-size: 18px;
+$banner-height: 35vh;
+
+// Layout
+$article-padding: 20px;
+$mobile-nav-width: 280px;
+
+// Media queries
+$mq-mobile: "screen and (max-width: 479px)";
+$mq-tablet: "screen and (min-width: 480px) and (max-width: 767px)";
+$mq-normal: "screen and (min-width: 768px)";
+$mg-normal: "screen and (max-width: 767px)";
+$mq-large: "screen and (min-width: 960px)";
+$mg-large: "screen and (max-width: 959px)";
+$mg-extra-large: "screen and (max-width: 1241px)";
+$post-radius: 10px;
+$tag-radius: 8px;
