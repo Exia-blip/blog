@@ -36,12 +36,6 @@ js:
   busuanzi:
     src: local|vendor/bsz.pure.mini.js
     integrity: sha384-LrnKUgnFv30i3x01KcR9T2S3plquga51ZNssChsE5kIOOn8X0Sd1Q31SGxUpsnpm
-  algolia:
-    src: local|vendor/algoliasearch-lite.umd.js
-    integrity: sha384-xvLS0jfKuoREs7pqkRI/OI8GcqohO5S+jQz7ZBtQXnsXmD+9jDOOY4cL6dCPzlrk
-  instantsearch:
-    src: local|vendor/instantsearch.production.min.js
-    integrity: sha384-aagKMe8nkqaP2DYQc8kkYOL5l+M5Q2WH/Uhr4teOh0Ybp0RZj0kUSDm45qPikMjK
   pace:
     src: local|vendor/pace.min.js
     integrity: sha384-k6YtvFUEIuEFBdrLKJ3YAUbBki333tj1CSUisai5Cswsg9wcLNaPzsTHDswp4Az8

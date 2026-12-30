@@ -132,6 +132,7 @@ window.Pjax &&
       'head meta[property="og:type"]',
       'head meta[name="twitter:card"]',
       'head link[rel="canonical"]',
+      'head meta[name="robots"]',
       "#header-title",
       "#subtitle-wrap",
       "#main",

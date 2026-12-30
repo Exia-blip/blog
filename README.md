@@ -71,14 +71,14 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | `layouts/_shortcodes/demo.html` | `{{< demo name="..." >}}` 把 `static/demo/*.html` 包成卡片 |
 | `assets/css/iconfont.scss`、`assets/css/site.css` | 本地图标字体、站内补丁样式 |
 | `themes/hugo-theme-reimu/assets/js/algolia_search.ts` | **主题目录内改写**：读 `/algolia.json` / `/en/algolia.json` 做前端过滤，零凭证零外域 |
-| `themes/hugo-theme-reimu/layouts/partials/afterFooter.html` | 去掉 algolia/instantsearch SDK、SW 注册指向 `sw-register.js`、保留 AOS 初始化 |
+| `themes/hugo-theme-reimu/layouts/partials/afterFooter.html` | 去掉 algolia/instantsearch SDK（本地索引搜索）、SW 已关闭（`service_worker.enable: false`，内联注销脚本 + 清空 Cache Storage）、保留 AOS 初始化 |
 | `static/live2d/js/live2d-autoload.js` | `apiPath` 指向 `/live2d/api/`，工具栏图标内联 SVG |
 
 > 改过主题目录内文件后，须同步更新 `data/vendor.yml` 对应条目的 sha384，否则 SRI 会拦。
 
 ## 功能与本地化现状
 
-**主题官方功能**：`params.yml` 开启 APlayer/Meting、Live2D、AOS、动态主题色（Material You）、Pjax、Pace、Service Worker、鼠标烟花、代码复制、数学公式 KaTeX、分享、Mermaid、返回顶部、文章版权、页面更新提示等；风格对齐官方 demo，不保留自定义视觉层。
+**主题官方功能**：`params.yml` 开启 APlayer/Meting、Live2D、AOS、动态主题色（Material You）、Pjax、Pace、鼠标烟花、代码复制、数学公式 KaTeX、分享、Mermaid、返回顶部、文章版权、页面更新提示等；风格对齐官方 demo，不保留自定义视觉层。
 
 **第三方依赖全部本地化**：`data/vendor.yml` 中 27 条 `local|` 指向 `static/vendor/`、`static/live2d/`、`static/katex/`、`static/waline/`，其中 25 条带 sha384 校验；加载期外域请求仅 Cloudflare Insights 与本地化后的 busuanzi（无 `npm.webcache.cn` / `fastly.jsdelivr.net` / `api.injahow.cn` / `p3.music.126.net`）。
 
@@ -92,7 +92,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | 评论 | Waline v2 客户端 + 表情全本地化，同域反代 `/wl-v2/*`（站内客户端，裸 payload）与 `/wl-api/*`（管理后台 v3），`/ui/` 为管理面板；数据存自建 D1 |
 | 反馈通知 | `functions/feedback-notify/index.js`：反馈落库后前端 fire-and-forget POST，服务端用 CF 环境变量密钥推第三方，前端零接触 |
 | 访问统计 | `footer.busuanzi: true` 用本地 `/vendor/bsz.pure.mini.js?v=4`（JSONP 失败自动重试 4 次，全部失败时回显 `localStorage` 上次成功值，缓解 `busuanzi.ibruce.info` 双 IP 后端偶发 502 导致页脚空白）；文章阅读量走 Waline `/article`（`waline.pageview: true`） |
-| 缓存 & SW | `static/_headers` 按「文件名有无内容哈希」分档；`/`、`/sw.js`、`/sw-register.js`、`/js/*`、`/vendor/*` 设 `no-store` + `CDN-Cache-Control: no-store` 绕开 CF 4h 缓存与固定名 vendor 脚本陈旧（已缓存对象不受新规则影响，必要时用 `?v=` 破缓存）；SW 已关闭（`service_worker.enable: false`），构建不再产出 `sw.js` / `sw-register.js`，页面内联脚本会让老访客注销旧 SW 并清空其 Cache Storage；缓存策略仅靠 `_headers` + CF 边缘 no-store |
+| 缓存 & SW | `static/_headers` 按「文件名有无内容哈希」分档；`/`、`/js/*`、`/vendor/*` 设 `no-store` + `CDN-Cache-Control: no-store` 绕开 CF 4h 缓存与固定名 vendor 脚本陈旧（已缓存对象不受新规则影响，必要时用 `?v=` 破缓存）；SW 已关闭（`service_worker.enable: false`），构建不再产出 `sw.js` / `sw-register.js`，页面内联脚本会让老访客注销旧 SW 并清空其 Cache Storage；`functions/_middleware.js` 对这两个旧路径直接返回 404；缓存策略仅靠 `_headers` + CF 边缘 no-store |
 
 ### Cloudflare Pages Functions
 

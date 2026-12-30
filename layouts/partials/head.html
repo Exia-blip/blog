@@ -132,6 +132,13 @@
 {{- end -}}
 <!-- canonical：站点同时绑定 exia.loc.cc 与 logr.loc.cc，明确主域避免多域重复收录 -->
 <link rel="canonical" href="{{ .Permalink }}" />
+<!-- robots：搜索页与 404 是薄内容/错误页，显式 noindex；其余页面输出 index,follow，
+     保证每页数量恒为 1，Pjax 同步时不会因数量变化抛错 -->
+{{- if or (eq .Kind "404") (eq .Layout "search") -}}
+<meta name="robots" content="noindex, follow" />
+{{- else -}}
+<meta name="robots" content="index, follow" />
+{{- end -}}
 <!-- rss -->
 {{- with .OutputFormats.Get "rss" -}}
   {{- printf `<link rel=%q type=%q href=%q title=%q>` .Rel .MediaType.Type .Permalink site.Title | safeHTML -}}

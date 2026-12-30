@@ -44,19 +44,6 @@
 /css/*
     Cache-Control: public, max-age=31536000, immutable
 
-# Service Worker 固定路径 /sw.js，不做内容哈希。必须每次回源校验，
-# 否则新版本发布后浏览器可能 4 小时内检查不到更新，继续用旧缓存跑旧页面。
-# 注意 Cloudflare 的 Browser Cache TTL（默认 4h）会重写比它短的 max-age，
-# 所以这里用 no-store + CDN-Cache-Control no-store，浏览器和边缘都不缓存。
-/sw.js
-    Cache-Control: no-store
-    CDN-Cache-Control: no-store
-
-# SW 注册脚本（service_worker.ts → 站根 sw-register.js）同样是固定路径，
-# 缓存 4 小时会让节流/接管逻辑修好后访客仍跑旧脚本。与 sw.js 同策略。
-/sw-register.js
-    Cache-Control: no-store
-    CDN-Cache-Control: no-store
 
 # 主题用 helpers/ts.html 把 TypeScript 编到固定名（aos.js / main.js /
 # pjax_main.js / insert_highlight.js / tabs.js），全部**不带哈希**。
