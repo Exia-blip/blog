@@ -384,12 +384,18 @@
   {{- partial "helpers/ts.html" (dict "source" "js/service_worker.ts" "ctx" . "target" "sw-register.js") -}}
 {{- else -}}
   <script>
+    // Service Worker 已关闭（service_worker.enable: false）：
+    // 老访客浏览器里可能还装着旧 SW 与它留下的 Cache Storage，这里统一注销并清空，
+    // 之后页面不再受 SW 接管，也不会再因 SW 换代产生自动刷新。
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then((registrations) => {
         for (let registration of registrations) {
           registration.unregister();
         }
       });
+    }
+    if ('caches' in window) {
+      caches.keys().then((keys) => keys.forEach((key) => caches.delete(key)));
     }
   </script>
 {{- end -}}
