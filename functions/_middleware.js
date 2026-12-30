@@ -13,6 +13,10 @@
  */
 const CANONICAL_HOST = "exia.loc.cc";
 const REDIRECT_HOSTS = new Set(["blog-err.pages.dev", "exia.pvf.cc"]);
+// Service Worker 已关闭：新构建不再产出 /sw.js 与 /sw-register.js，
+// 但 CF Pages 仍在给这两个旧路径返回旧版 200 文件（旧资产残留）。
+// 这里直接 404，避免老访客的浏览器再按旧 URL 拉到旧脚本。
+const RETIRED_SW_PATHS = new Set(["/sw.js", "/sw-register.js"]);
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
@@ -21,6 +25,15 @@ export async function onRequest(context) {
       `https://${CANONICAL_HOST}${url.pathname}${url.search}`,
       301,
     );
+  }
+  if (RETIRED_SW_PATHS.has(url.pathname)) {
+    return new Response("Not Found", {
+      status: 404,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    });
   }
   return context.next();
 }
