@@ -28,7 +28,7 @@
     ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (evt) {
       window.addEventListener(evt, load, { once: true, passive: true });
     });
-    // 否则等首屏 load 完成后再空闲注入（留 600ms 缓冲，最迟 3.5s 兜底）
+    // 否则等首屏 load 完成后再空闲注入（留 600ms 缓冲，最迟 1.5s 兜底）
     function idle() {
       if ("requestIdleCallback" in window) {
         requestIdleCallback(load, { timeout: 1200 });
@@ -41,7 +41,7 @@
     } else {
       window.addEventListener("load", function () { setTimeout(idle, 600); }, { once: true });
     }
-    setTimeout(load, 3500);
+    setTimeout(load, 1500);
   })();
 </script>
 {{- end -}}
