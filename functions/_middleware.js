@@ -54,38 +54,42 @@ export async function onRequest(context) {
   }
   // /vendor/* 旧缓存对象治理：2026-12-29 之前 /vendor/* 曾配 30 天缓存，
   // _headers 改 no-store 后「新规则不覆盖已缓存对象」——边缘对 12-21 前后
-  // 缓存的 10 个旧对象继续返回 HIT，并沿用旧的 max-age=2592000 响应头
-  // （内容经 sha256 全量比对与仓库一致，对象约 2027-01-20 自然过期）。
-  // 这里把 /vendor/* 响应的 Cache-Control 统一改写为 no-store，让浏览器
-  // 不再按 30 天缓存这批文件；已带 no-store 的响应原样放行，不重复流转
-  // body。旧对象全部过期后本改写与 _headers 规则重合，成为零开销直通。
+  // 缓存的旧对象继续返回 HIT，并沿用旧的 max-age=2592000 响应头
+  // （内容经 sha256 全量比对，除未被引用的 bsz 无参数版为旧脚本外均与
+  // 仓库一致；对象约 2027-01-20 自然过期）。
+  // 这里把 /vendor/* 新鲜回源的响应 Cache-Control 统一改写为 no-store；
+  // 已带 no-store 的原样放行。旧对象全部过期后本改写与 _headers 规则
+  // 重合，成为零开销直通。
   //
-  // 注意：Pages 自动生成的 _routes.json 会把已存在的静态资源排除在
-  // Functions 之外（中间件对 HIT 的静态文件根本不执行，首版改写因此失效）。
-  // 根目录 static/_routes.json 覆盖了这一行为：include "/*" 并只排除
-  // 重资产目录（/css/ /js/ /og/ /fonts/ 等指纹产物，保持直通免费额度），
-  // /vendor/* 与 HTML 页面保留中间件调用。
-  // 部署可观测性标记：排查 _routes.json 生效状态用。
-  // HTML 页面与函数路由必经中间件，看响应里有没有这个头即可判断
-  // 「当前线上跑的是哪一版中间件」。
+  // 两个关键事实（2027-01-01 实测）：
+  // 1. Pages 自动生成的 _routes.json 会把已存在的静态资源排除在 Functions
+  //    之外（中间件对 HIT 的静态文件根本不执行）。根目录 static/_routes.json
+  //    覆盖了这一行为：include "/*" 并只排除重资产目录（/css/ /js/ /og/
+  //    /fonts/ 等指纹产物，保持直通免费额度），/vendor/* 与 HTML 页面保留
+  //    中间件调用。
+  // 2. 边缘缓存 cf-cache-status=HIT 的响应**不经过 Functions**（自定义域名
+  //    的 zone 缓存在 Functions 之前短路），所以本改写只能覆盖新鲜回源
+  //    （MISS/BYPASS）的请求；已在边缘的旧对象要么等 TTL 过期，要么在
+  //    CF 面板 Purge。
+  // 部署可观测性探针：仅当 URL 带 ?mwprobe=1 时才输出 X-MW-Ver 并重包响应，
+  // 正常请求原样放行（零额外开销）。用法：
+  //   curl -sI "https://exia.loc.cc/?mwprobe=1" | grep x-mw-ver
+  // 注意：边缘缓存 HIT 的响应不经过 Functions，探针必须带参数绕开缓存键。
   const res = await context.next();
-  const headers0 = new Headers(res.headers);
-  headers0.set("X-MW-Ver", "2027-01-01-vendor-cache");
-  if (
+  const staleCc =
     url.pathname.startsWith("/vendor/") &&
-    !res.headers.get("Cache-Control")?.includes("no-store")
-  ) {
-    headers0.set("Cache-Control", "no-store");
-    headers0.set("CDN-Cache-Control", "no-store");
-    return new Response(res.body, {
-      status: res.status,
-      statusText: res.statusText,
-      headers: headers0,
-    });
+    !res.headers.get("Cache-Control")?.includes("no-store");
+  const probe = url.searchParams.has("mwprobe");
+  if (!staleCc && !probe) return res;
+  const headers = new Headers(res.headers);
+  if (probe) headers.set("X-MW-Ver", "2027-01-01-vendor-cache");
+  if (staleCc) {
+    headers.set("Cache-Control", "no-store");
+    headers.set("CDN-Cache-Control", "no-store");
   }
   return new Response(res.body, {
     status: res.status,
     statusText: res.statusText,
-    headers: headers0,
+    headers,
   });
 }
