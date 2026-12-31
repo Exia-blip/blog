@@ -79,7 +79,8 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | `themes/hugo-theme-reimu/assets/js/pjax.ts` | 同步 head meta（含 `og:image`、`og:image:width/height/alt`、`twitter:card`、`twitter:image`、canonical、keywords、robots）；`ensureOptionalCss()` 在 Pjax 换页后按新 DOM 特征补注入 post / search / photoswipe / KaTeX / Waline 样式（不重复注入） |
 | `themes/hugo-theme-reimu/assets/js/algolia_search.ts` | **主题目录内改写**：读 `/algolia.json` / `/en/algolia.json` 做前端过滤，零凭证零外域 |
 | `themes/hugo-theme-reimu/assets/js/pjax_main.ts` | **阅读体验**：顶部阅读进度条 + 目录滚动高亮（桌面侧栏与移动抽屉共用状态；点击目录锁定高亮并带偏移平滑滚动；`window.__reimuReadingCleanup` 在 Pjax 重放前清理旧监听器/进度条，避免重复绑定与旧回调操作新页面） |
-| `themes/hugo-theme-reimu/layouts/partials/afterFooter.html` | 去掉 algolia/instantsearch SDK（本地索引搜索）、SW 已关闭（`service_worker.enable: false`，内联注销脚本 + 清空 Cache Storage）、保留 AOS 初始化；**Live2D 延迟加载**：`load` 后空闲或首次交互才 `live2d.init()`（桌面端约 200KiB 库+模型） |
+| `themes/hugo-theme-reimu/layouts/partials/afterFooter.html` | 去掉 algolia/instantsearch SDK（本地索引搜索）、SW 已关闭（`service_worker.enable: false`，内联注销脚本 + 清空 Cache Storage）、保留 AOS 初始化；**Live2D 延迟加载**：`load` 后空闲或首次交互才 `live2d.init()`（桌面端约 200KiB 库+模型）；**移除 Mermaid 加载分支**（`.Store.Get "hasMermaid"` + `.Params.mermaid` 门控的 93 行，含 svg-pan-zoom 逻辑） |
+| 主题 `data/vendor.yml`、`config/_default/params.yml`、`archetypes/default.md`、`assets/css/partials/highlight.scss` | **主题目录内改写**：Mermaid 整体下线——两层 vendor 表条目（站点层 `local|` 与主题层 `webcache|` 同 sha384）、`mermaid.zoom` 配置、archetype 的 `mermaid: false`、`.article-entry .mermaid` 样式一并删除；配套删 `_default/_markup/render-codeblock-mermaid.html` |
 | `themes/hugo-theme-reimu/layouts/partials/sidebar/commonBar.html` | 侧栏简介新增 `params.tagline` 一行定位展示 |
 | `static/live2d/js/live2d-autoload.js` | `apiPath` 指向 `/live2d/api/`，工具栏图标内联 SVG |
 
@@ -87,9 +88,11 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 
 ## 功能与本地化现状
 
-**主题官方功能**：`params.yml` 开启 APlayer/Meting、Live2D、AOS、动态主题色（Material You）、Pjax、Pace、鼠标烟花、代码复制、数学公式 KaTeX、分享、Mermaid、返回顶部、文章版权、页面更新提示等；风格对齐官方 demo，不保留自定义视觉层。
+**主题官方功能**：`params.yml` 开启 APlayer/Meting、Live2D、AOS、动态主题色（Material You）、Pjax、Pace、鼠标烟花、代码复制、数学公式 KaTeX、分享、返回顶部、文章版权、页面更新提示等；风格对齐官方 demo，不保留自定义视觉层。
 
-**第三方依赖全部本地化**：`data/vendor.yml` 中 25 条 `local|` 指向 `static/vendor/`、`static/live2d/`、`static/katex/`、`static/waline/`，其中 23 条带 sha384 校验（已删 `instantsearch`、`algoliasearch-lite` 两个死条目）；加载期外域请求仅 Cloudflare Insights 与本地化后的 busuanzi（无 `npm.webcache.cn` / `fastly.jsdelivr.net` / `api.injahow.cn` / `p3.music.126.net`）。
+**第三方依赖全部本地化**：`data/vendor.yml` 中 24 条 `local|` 指向 `static/vendor/`、`static/live2d/`、`static/katex/`、`static/waline/`，其中 22 条经 `check-sri.py` 逐条 sha384 一致、当前 22/22（已删 `instantsearch`、`algoliasearch-lite`、`mermaid` 三个死条目）；加载期外域请求仅 Cloudflare Insights 与本地化后的 busuanzi（无 `npm.webcache.cn` / `fastly.jsdelivr.net` / `api.injahow.cn` / `p3.music.126.net`）。
+
+**Mermaid 已整体下线**：全站 0 篇文章使用 `mermaid: true` / mermaid 代码块，却留着两份共 6.81 MiB 的 `mermaid.min.js`（`static/vendor/` 进产物、`assets/` 不进产物）、`static/mermaid/LICENSE`、两层 vendor 表条目与 93 行模板分支。现已全部删除，`functions/_middleware.js` 对 `/vendor/mermaid.min.js`、`/mermaid/LICENSE` 精确返回 404（防 CF 边缘对已缓存对象软保留 200）；`svg_pan_zoom` 等无关条目不动。提到它的 9 篇历史文章（中英 18 个文件）正文保留当时实测数字，仅在文末加「补记」说明现状。
 
 | 模块 | 实现 |
 | --- | --- |
@@ -122,7 +125,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 - **生产部署**：Cloudflare Pages Git 集成，push `main` 自动构建。不要给 CF 构建命令加 `--baseURL $CF_PAGES_URL`，canonical / og:url 只认 `config/_default/hugo.toml` 的 `baseURL`。
 - **发布前自检**：`hugo --gc --minify --cleanDestinationDir && python check-internal-links.py`；当前基线为 568 页 / 57,394 条引用 / 断链 0。
 - **独立 OG 图**：`node scripts/gen-og-images.mjs`（本机 Chrome headless + Node 22，无 npm 依赖）读取 `content/post/*/index.md` 的标题/摘要/分类/标签/日期与正文首个 `/img/*.svg` 插图，批量生成 1200x630 JPEG 到 `assets/og/<slug>.jpg`（另有全站默认图 `assets/og/site.jpg`）；`--only=slug1,slug2` 只重生成指定篇、`--site` 只重生成默认图。**新增文章或改标题/分类后需重跑并把产物一起提交**（CI / Cloudflare Pages 构建不跑该脚本）；`head.html` 用 `resources.Get` + `fingerprint` 输出带内容哈希的 `/og/<slug>.<hash>.jpg`，改图即换 URL。
-- **SRI**：`data/vendor.yml` 中 `local|` 条目的 `integrity` 与 `static/` 文件逐条 sha384 一致（工作区根 `check-sri.py` 可复跑，当前 23/23）。
+- **SRI**：`data/vendor.yml` 中 `local|` 条目的 `integrity` 与 `static/` 文件逐条 sha384 一致（工作区根 `check-sri.py` 可复跑，当前 22/22）。
 
 ## 文档索引
 

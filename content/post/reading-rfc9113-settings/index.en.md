@@ -188,3 +188,7 @@ SETTINGS 改的是**每条 stream** 的初值，连接级窗口动不了。所�
 - 下一篇：[友链与出处：这站抄了谁的东西](/p/credits-and-links/)
 - 数据来源：[HTTP/2 单连接](/p/http2-single-connection/) · [从 URL 到像素](/p/url-to-pixel/)
 - 相关：[缓存键不是 URL](/p/cache-key/) · [性能账本](/p/perf-ledger/)
+
+---
+
+> **补记（2027-01-01）**：本文提到的 Mermaid 已在后续清理中整体下线——本站自托管的 `mermaid.min.js`（3.5 MB）、`/mermaid/LICENSE`、两层 `data/vendor.yml` 条目、模板加载分支与配置全部移除，起因是全站 0 篇文章使用 `mermaid: true`。上文的体积、许可证、帧数与门控数字均为当时的实测记录，保留原样便于复盘；当前状态以仓库 README 为准。

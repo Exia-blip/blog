@@ -7,7 +7,6 @@ date: {{ .Date }}
 lastmod: {{ .Date }}
 
 math: false
-mermaid: false
 
 categories:
   -

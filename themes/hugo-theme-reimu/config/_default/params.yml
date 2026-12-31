@@ -282,10 +282,6 @@ clarity: false
 # Markdown Display
 ########################################
 
-# mermaid url https://github.com/mermaid-js/mermaid
-mermaid:
-  zoom: false # whether to enable zoom for mermaid diagrams
-
 code_block:
   # whether to expand the code block by default
   # true means expand all code blocks by default

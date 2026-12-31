@@ -17,6 +17,13 @@ const REDIRECT_HOSTS = new Set(["blog-err.pages.dev", "exia.pvf.cc"]);
 // 但 CF Pages 仍在给这两个旧路径返回旧版 200 文件（旧资产残留）。
 // 这里直接 404，避免老访客的浏览器再按旧 URL 拉到旧脚本。
 const RETIRED_SW_PATHS = new Set(["/sw.js", "/sw-register.js"]);
+// Mermaid 已整体下线（全站 0 篇文章使用 `mermaid: true`）：删掉本地
+// 3.40 MiB 脚本、LICENSE、两层 vendor 条目与模板分支后，CF 边缘仍可能
+// 对已缓存对象软保留 200，这里按精确路径挡掉，不再对外提供旧资产。
+const RETIRED_ASSET_PATHS = new Set([
+  "/vendor/mermaid.min.js",
+  "/mermaid/LICENSE",
+]);
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
@@ -26,7 +33,10 @@ export async function onRequest(context) {
       301,
     );
   }
-  if (RETIRED_SW_PATHS.has(url.pathname)) {
+  if (
+    RETIRED_SW_PATHS.has(url.pathname) ||
+    RETIRED_ASSET_PATHS.has(url.pathname)
+  ) {
     return new Response("Not Found", {
       status: 404,
       headers: {

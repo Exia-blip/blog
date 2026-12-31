@@ -142,3 +142,7 @@ default = 'Licensed under [CC BY-NC-SA 4.0](...)'
 - 下一篇：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/)
 - 上一篇回顾：[自托管迁移复盘](/p/self-host-migration/) · [三个工具实测](/p/tool-bench/)
 - 起点：[月度折腾小结](/p/month-review-2026-12/)
+
+---
+
+> **补记（2027-01-01）**：本文提到的 Mermaid 已在后续清理中整体下线——本站自托管的 `mermaid.min.js`（3.5 MB）、`/mermaid/LICENSE`、两层 `data/vendor.yml` 条目、模板加载分支与配置全部移除，起因是全站 0 篇文章使用 `mermaid: true`。上文的体积、许可证、帧数与门控数字均为当时的实测记录，保留原样便于复盘；当前状态以仓库 README 为准。

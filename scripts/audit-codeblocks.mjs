@@ -12,10 +12,10 @@
  *            -> 括号配平、uniform 声明与 JS 侧 getUniformLocation 双向比对
  *   3. 加载时机：内联 module 里的**顶层静态 import** 判 FAIL
  *            -> 静态 import 在 module 求值前就下载，不看后面写没写 if
- *               （这正是 gallery.js 每页白下 0.9 KB、mermaid 走 CDN 的成因）
+ *               （这正是 gallery.js 每页白下 0.9 KB 的成因）
  *               要「有条件才加载」只能 await import()
  *
- * 排除项：themes/、node_modules/、static/katex/、static/waline/、assets/mermaid/（第三方 vendor）
+ * 排除项：themes/、node_modules/、static/katex/、static/waline/（第三方 vendor）
  * 注意  ：静态校验不等于 glslangValidator 真编译；本机无 GLSL 工具链时以此兜底。
  */
 import fs from 'node:fs';
@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(process.argv[2] || path.join(SCRIPT_DIR, '..'));
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-codeblocks-'));
-const VENDOR = ['node_modules', 'themes', 'katex', 'waline', 'mermaid'];
+const VENDOR = ['node_modules', 'themes', 'katex', 'waline'];
 
 function walk(dir, exts) {
   const out = [];

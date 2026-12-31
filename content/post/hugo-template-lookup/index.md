@@ -242,3 +242,7 @@ hugo config | grep -iE '^enablegitinfo|^baseurl'
 - 下一篇：[改一个字母，重写 211 个文件：Hugo 的增量构建到底增量在哪](/p/hugo-incremental-build/)
 - 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
 - 友链：[友情链接](/links/)
+
+---
+
+> **补记（2027-01-01）**：本文提到的 Mermaid 已在后续清理中整体下线——本站自托管的 `mermaid.min.js`（3.5 MB）、`/mermaid/LICENSE`、两层 `data/vendor.yml` 条目、模板加载分支与配置全部移除，起因是全站 0 篇文章使用 `mermaid: true`。上文的体积、许可证、帧数与门控数字均为当时的实测记录，保留原样便于复盘；当前状态以仓库 README 为准。

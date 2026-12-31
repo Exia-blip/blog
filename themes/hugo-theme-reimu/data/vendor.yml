@@ -44,9 +44,6 @@ js:
   pace:
     src: webcache|pace-js@1.2.4/pace.min.js
     integrity: sha384-k6YtvFUEIuEFBdrLKJ3YAUbBki333tj1CSUisai5Cswsg9wcLNaPzsTHDswp4Az8
-  mermaid:
-    src: webcache|mermaid@11.16.0/dist/mermaid.min.js
-    integrity: sha384-T/0lMUdJpd2S1ZHtRiofG3htU3xPCrFVeAQ1UUE2TJwlEJSV5NUwn30kP28n238E
   svg_pan_zoom:
     src: webcache|svg-pan-zoom@3.6.2/dist/svg-pan-zoom.min.js
     integrity: sha384-GGX4llYprEPGp9w5caepn95YWAEflHnsA5ewt+Y+cBEb95og5cXKllnWKSELlzbx
