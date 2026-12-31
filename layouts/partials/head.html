@@ -163,14 +163,15 @@
 {{- with .OutputFormats.Get "rss" -}}
   {{- printf `<link rel=%q type=%q href=%q title=%q>` .Rel .MediaType.Type .Permalink site.Title | safeHTML -}}
 {{- end -}}
-<!-- favicon：灵梦动漫头像裁切版（对应站点头像，朱砂红底与主题一致） -->
-<link rel="icon" href="{{ "favicon.ico" | relURL }}?v=3" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon/favicon-32x32.png" | relURL }}?v=3">
-<link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon/favicon-16x16.png" | relURL }}?v=3">
-<link rel="apple-touch-icon" sizes="180x180" href="{{ "favicon/apple-touch-icon.png" | relURL }}?v=3">
+<!-- favicon：灵梦动漫头像裁切版（对应站点头像，朱砂红底与主题一致）。
+     512×512 已下线：357 KB 的图片没有 manifest / PWA 消费方，192 已覆盖主屏幕与书签；
+     其余文件无内容哈希，靠 ?v= 手动破缓存，换图/改裁切后必须把下面的 v 加一。 -->
+<link rel="icon" href="{{ "favicon.ico" | relURL }}?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon/favicon-32x32.png" | relURL }}?v=4">
+<link rel="icon" type="image/png" sizes="16x16" href="{{ "favicon/favicon-16x16.png" | relURL }}?v=4">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ "favicon/apple-touch-icon.png" | relURL }}?v=4">
 <!-- 手机主屏幕 / 书签用大图：Chrome 会挑 sizes 最大的 PNG，缺失时会退回 64px 的 ICO -->
-<link rel="icon" type="image/png" sizes="192x192" href="{{ "favicon/favicon-192x192.png" | relURL }}?v=3">
-<link rel="icon" type="image/png" sizes="512x512" href="{{ "favicon/favicon-512x512.png" | relURL }}?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="{{ "favicon/favicon-192x192.png" | relURL }}?v=4">
 {{- /* 页面样式分两档：
      基础包 = 主题 main.scss（仅全局布局）+ site.css（全站基础件），全站首屏加载；
      单页包 = post.scss（article/highlight/sponsor/comment/share）+ site-post.css，

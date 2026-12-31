@@ -23,6 +23,11 @@ const RETIRED_SW_PATHS = new Set(["/sw.js", "/sw-register.js"]);
 const RETIRED_ASSET_PATHS = new Set([
   "/vendor/mermaid.min.js",
   "/mermaid/LICENSE",
+  // favicon-512x512.png（357 KB，无 manifest / PWA 消费方，192 已覆盖）与
+  // 从未声明的 favicon-48x48.png（6.8 KB，ICO 自带 48 层）已下线；
+  // 同样按精确路径挡掉 CF 边缘对旧资产的软保留。
+  "/favicon/favicon-512x512.png",
+  "/favicon/favicon-48x48.png",
 ]);
 
 export async function onRequest(context) {

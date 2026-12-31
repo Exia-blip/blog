@@ -61,7 +61,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 
 | 文件 | 作用 |
 | --- | --- |
-| `layouts/partials/head.html` | iconfont `preload` 改本地 `/fonts/iconfont.woff2`；输出 canonical、无条件 `meta robots`（search/404 `noindex`）；**CSS 分档按需加载**：`base`（main.scss + site.css）全站必载；`post`（post.scss + site-post.css）仅单页；`search` 仅搜索页；photoswipe 仅正文含图的单页；KaTeX 仅 `math: true`；Waline 仅启用评论的单页；404 跳过 loader/aos/aplayer；输出 `window.__reimuOptionalCss` 供 Pjax 补注入（按 href 去重，不重复注入）；**每篇独立 OG 图**：按 `assets/og/<slug>.jpg` 查找并 `fingerprint`，缺省回退 `assets/og/site.jpg`，输出 `og:image:width/height/alt` 与 `twitter:image`，`twitter_card: summary_large_image` |
+| `layouts/partials/head.html` | iconfont `preload` 改本地 `/fonts/iconfont.woff2`；输出 canonical、无条件 `meta robots`（search/404 `noindex`）；**CSS 分档按需加载**：`base`（main.scss + site.css）全站必载；`post`（post.scss + site-post.css）仅单页；`search` 仅搜索页；photoswipe 仅正文含图的单页；KaTeX 仅 `math: true`；Waline 仅启用评论的单页；404 跳过 loader/aos/aplayer；输出 `window.__reimuOptionalCss` 供 Pjax 补注入（按 href 去重，不重复注入）；**每篇独立 OG 图**：按 `assets/og/<slug>.jpg` 查找并 `fingerprint`，缺省回退 `assets/og/site.jpg`，输出 `og:image:width/height/alt` 与 `twitter:image`，`twitter_card: summary_large_image`；**favicon**：删掉未声明/无消费方的 512×512（357 KB，192 已覆盖）与从未声明的 48×48（6.8 KB，ICO 自带 48 层），其余 5 条统一 `?v=4` 手动破缓存 |
 | `layouts/partials/helpers/vendorFont.html` | **字体延迟加载**：`custom_font` 的 CSS 不再 `<link rel=preload>`，改为首屏 `load` 后空闲（或首次交互）再注入，293KiB LXGW WenKai 不抢首屏带宽 |
 | `layouts/partials/article.html` | 正文后插入 `partial "pitfalls.html"`（渲染 front matter 的 `pitfalls`）；数学文章带 `data-page-math`；文末挂 `post/nav.html` 与 `post/related.html` |
 | `layouts/partials/css/prelude.txt` | SCSS 变量前导（从主题 `main.scss` 抽出，用文本 partial 避免引号被 HTML 转义），供 `main.scss` 与 `post.scss` 共用 |
@@ -105,7 +105,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | 评论 | Waline v2 客户端 + 表情全本地化，同域反代 `/wl-v2/*`（站内客户端，裸 payload）与 `/wl-api/*`（管理后台 v3），`/ui/` 为管理面板；数据存自建 D1 |
 | 反馈通知 | `functions/feedback-notify/index.js`：反馈落库后前端 fire-and-forget POST，服务端用 CF 环境变量密钥推第三方，前端零接触 |
 | 访问统计 | `footer.busuanzi: true` 用本地 `/vendor/bsz.pure.mini.js?v=4`（JSONP 失败自动重试 4 次，全部失败时回显 `localStorage` 上次成功值，缓解 `busuanzi.ibruce.info` 双 IP 后端偶发 502 导致页脚空白）；文章阅读量走 Waline `/article`（`waline.pageview: true`） |
-| 缓存 & SW | `static/_headers` 按「文件名有无内容哈希」分档（`/css/*`、`/og/*` 指纹目录 immutable）；`/`、`/js/*`、`/vendor/*` 设 `no-store` + `CDN-Cache-Control: no-store` 绕开 CF 4h 缓存与固定名 vendor 脚本陈旧（已缓存对象不受新规则影响，必要时用 `?v=` 破缓存）；SW 已关闭（`service_worker.enable: false`），构建不再产出 `sw.js` / `sw-register.js`，页面内联脚本会让老访客注销旧 SW 并清空其 Cache Storage；`functions/_middleware.js` 对这两个旧路径直接返回 404；缓存策略仅靠 `_headers` + CF 边缘 no-store |
+| 缓存 & SW | `static/_headers` 按「文件名有无内容哈希」分档（`/css/*`、`/og/*`、`/fonts/*` 指纹目录 immutable；`/favicon/*`、`/favicon.ico`、`/img/*`、`/avatar/*` 这类固定名 7 天，favicon 换图靠 head 里的 `?v=` 升版破缓存）；`/`、`/js/*`、`/vendor/*` 设 `no-store` + `CDN-Cache-Control: no-store` 绕开 CF 4h 缓存与固定名 vendor 脚本陈旧（已缓存对象不受新规则影响，必要时用 `?v=` 破缓存）；SW 已关闭（`service_worker.enable: false`），构建不再产出 `sw.js` / `sw-register.js`，页面内联脚本会让老访客注销旧 SW 并清空其 Cache Storage；`functions/_middleware.js` 对这两个旧路径直接返回 404；缓存策略仅靠 `_headers` + CF 边缘 no-store |
 
 ### Cloudflare Pages Functions
 

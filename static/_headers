@@ -79,6 +79,16 @@
 /og/*
     Cache-Control: public, max-age=31536000, immutable
 
+# favicon：文件名不含内容哈希，不配 immutable（换图后忘了升 ?v= 会卡一年）。
+# head 里统一带 ?v=4，与 /img/*、/avatar/* 同档 7 天；换图时把 head 里的 v 加一即可破缓存。
+# 显式写规则是因为 CF 默认 Browser Cache TTL 会把无规则响应改写成
+# 14400, must-revalidate（实测），且已缓存对象不受新规则影响，靠 ?v= 升版绕过。
+/favicon/*
+    Cache-Control: public, max-age=604800
+
+/favicon.ico
+    Cache-Control: public, max-age=604800
+
 # 站内插图 / 头像 / 封面池：内容偶尔替换但 URL 复用，7 天足够。
 /img/*
     Cache-Control: public, max-age=604800
