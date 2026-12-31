@@ -556,3 +556,99 @@ html.theme-transition #main {
     );
   }
 }
+
+/* ---- 方向 5+10：键盘可达性 / 暗色对比度 / 动效降级 --------------------
+ * 1) 全站统一 :focus-visible 焦点环，仅键盘导航时出现，鼠标点击不打扰；
+ * 2) 主题 --grey-9 原为 #888（暗色卡片 #272b30 上仅 4.02:1，低于 WCAG AA），
+ *    明暗两档各调一档，并补齐 aplayer 固定灰字、浅底红字胶囊、看板娘标签；
+ * 3) prefers-reduced-motion 全局收口：保留动画终态，停掉位移/渐变/旋转。
+ * --------------------------------------------------------------------- */
+:root {
+  --a11y-focus-ring: #be0d1b;
+  --grey-9: #646464;
+  --color-link: color-mix(in srgb, var(--red-0, #be0d1b) 85%, #000);
+}
+
+html[data-theme="dark"] {
+  --a11y-focus-ring: var(--red-0, #ffb3ac);
+  --grey-9: #a8a8a8;
+  --color-link: var(--red-1, #ffc3be);
+}
+
+/* 裸 :focus-visible 可覆盖 Chrome 自带的滚动容器（ol / .table-wrapper）焦点 */
+:focus-visible {
+  outline: 2px solid var(--a11y-focus-ring) !important;
+  outline-offset: 2px !important;
+  /* 主题很多交互元素带 transition: 0.3s all，不关掉会让焦点环延迟显形 */
+  transition: none !important;
+}
+
+/* material_theme 动态主色在浅粉底上略浅，压暗一档保 AA */
+:root:not([data-theme="dark"]) .sidebar-author-tagline,
+:root:not([data-theme="dark"]) .post-chip-cat,
+:root:not([data-theme="dark"]) .select-selected,
+:root:not([data-theme="dark"]) .select-items li:not(.selected):not(:hover),
+:root:not([data-theme="dark"]) .archives-tag-list-link,
+:root:not([data-theme="dark"]) .archives-category-list-link,
+:root:not([data-theme="dark"]) .article-date-link {
+  color: color-mix(in srgb, var(--red-0, #be0d1b) 85%, #000);
+}
+
+#footer .footer-metric-label {
+  opacity: 0.85;
+}
+
+/* 暗色下 --red-0/--red-1 是浅粉，主题里写死的白字要翻成深色 */
+html[data-theme="dark"] .select-items li.selected,
+html[data-theme="dark"] .select-items li:hover,
+html[data-theme="dark"] .link-active .sidebar-menu-link,
+html[data-theme="dark"] .link-active .sidebar-menu-icon,
+html[data-theme="dark"] .selector-item.active {
+  color: #1c1c1c !important;
+}
+
+html[data-theme="dark"] .waline-static-notice {
+  color: var(--grey-9) !important;
+}
+
+/* aplayer vendor 样式留下的固定灰字，暗色下仅 2.48:1 */
+.aplayer .aplayer-list-index,
+.aplayer .aplayer-ptime,
+.aplayer .aplayer-dtime,
+.aplayer .aplayer-lrc-current {
+  color: var(--grey-7, var(--color-default)) !important;
+}
+
+/* 看板娘橙色标签（live2d 注入内联白字）：白字 1.91:1，改深棕字约 9:1 */
+#live2d-toggle,
+#live2d-toggle span,
+#waifu-toggle,
+#waifu-toggle span {
+  color: #241800 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  #container,
+  #wrap,
+  *,
+  *::before,
+  *::after {
+    /* 0.01ms 而非 none：留一个极短过渡让依赖 transitionend 的分享弹层照常收起 */
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html:not(.no-js) [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* 主题 _variables.scss 的 [data-theme=dark] img.lazyloaded 带 !important，需同级覆盖 */
+  html[data-theme="dark"] img.lazyloaded {
+    animation: none !important;
+    filter: brightness(70%) !important;
+  }
+}

@@ -108,6 +108,8 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | 访问统计 | `footer.busuanzi: true` 用本地 `/vendor/bsz.pure.mini.js?v=4`（JSONP 失败自动重试 4 次，全部失败时回显 `localStorage` 上次成功值，缓解 `busuanzi.ibruce.info` 双 IP 后端偶发 502 导致页脚空白）；文章阅读量走 Waline `/article`（`waline.pageview: true`） |
 | 缓存 & SW | `static/_headers` 按「文件名有无内容哈希」分档（`/css/*`、`/og/*`、`/fonts/*` immutable；`/js/*` 已由 `helpers/ts.html` 全量指纹化（`main.<sha256>.js` 等），也 immutable；`/favicon/*`、`/favicon.ico`、`/img/*`、`/avatar/*` 固定名 7 天，favicon 换图靠 head 里的 `?v=` 升版破缓存）；发版后旧会话（Pjax 中跑旧 JS）由 head 的 `meta[name=build]`（内容指纹，全站恒同值）+ `pjax.ts` 的 buildId 护栏整页刷新一次恢复一致；`/`、`/vendor/*` 设 `no-store` + `CDN-Cache-Control: no-store` 绕开 CF 4h 缓存与固定名 vendor 脚本陈旧（已缓存对象不受新规则影响，必要时用 `?v=` 破缓存）；SW 已关闭（`service_worker.enable: false`），构建不再产出 `sw.js` / `sw-register.js`，页面内联脚本会让老访客注销旧 SW 并清空其 Cache Storage；`functions/_middleware.js` 对旧路径与退役资产直接返回 404/301。**/vendor/* 旧缓存对象治理（2027-01-01）**：Pages 自动生成的 `_routes.json` 会把静态资源排除在 Functions 外，且边缘缓存 HIT 的响应不经过 Functions——`static/_routes.json`（include `/*`、排除重资产目录）让中间件接管 `/vendor/*` 新鲜回源响应并改写 `Cache-Control: no-store`（`?mwprobe=1` 可探针中间件版本）；2026-12-21 前后按旧 30 天规则缓存的对象要到约 2027-01-20 自然过期（期间旧头正常，内容经 sha256 比对除未引用的 bsz 无参数版外均与仓库一致），如需立即生效可在 CF 面板 Purge 缓存 |
 
+| 可访问性 & 动效 | `assets/css/site.css` 末尾「方向 5+10」全局收口（不碰主题源码）：裸 `:focus-visible` 2px 焦点环（仅键盘显形、关闭过渡避免 0.3s 延迟，覆盖滚动容器与搜索输入框）；`--grey-9` 明暗分档提到 WCAG AA（浅 `#646464` / 暗 `#a8a8a8`）、动态主色浅底红字压暗一档、暗色浅粉底白字翻深色（语言菜单 / 侧栏当前项 / 评论选择器 / 看板娘橙标）、aplayer 固定灰字跟随主题；`prefers-reduced-motion: reduce` 全局停动画与位移（`transition-duration: 0.01ms` 保留 `transitionend` 给分享弹层，并同级覆盖主题 `blur-darken !important`）。回归 `audit-a11y.mjs` 29/29 |
+
 ### Cloudflare Pages Functions
 
 | 路径 | 文件 | 说明 |
