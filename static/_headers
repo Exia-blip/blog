@@ -73,6 +73,12 @@
 /fonts/*
     Cache-Control: public, max-age=31536000, immutable
 
+# 每篇独立 OG 图：assets/og/*.jpg 经 Hugo fingerprint 输出为
+# /og/<slug>.<sha256>.jpg，内容变 URL 就变，可以吃满 immutable。
+# 别把生成源图放 static/og/（那样不带哈希，改标题后会卡旧图）。
+/og/*
+    Cache-Control: public, max-age=31536000, immutable
+
 # 站内插图 / 头像 / 封面池：内容偶尔替换但 URL 复用，7 天足够。
 /img/*
     Cache-Control: public, max-age=604800

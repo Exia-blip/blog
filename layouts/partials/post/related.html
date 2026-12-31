@@ -1,6 +1,8 @@
 {{- /*
   文末相关文章：沿用 config/_default/related.toml（tags 100 / categories 200，threshold 60），
-  仅取同语言 post section、排除自身，最多 3 篇。纯文字卡片，不额外请求封面图。
+  仅取同语言 post section、排除自身，最多 3 篇。
+  卡片顶部带封面缩略图（有 cover 用 cover，缺省回退封面池首图），统一 16:9 裁切；
+  标题/日期/分类仍在下方，图片懒加载不额外阻塞首屏。
 */ -}}
 {{- $site := .Site -}}
 {{- $related := slice -}}
@@ -14,17 +16,33 @@
     <h2 class="related-posts__title">{{ i18n "related" }}</h2>
     <div class="related-posts__grid">
       {{- range . -}}
+        {{- $cover := .Params.cover -}}
+        {{- if or (not $cover) (strings.HasPrefix $cover "rgb") -}}
+          {{- $cover = index hugo.Data.covers 0 -}}
+        {{- end -}}
         <a class="related-card" href="{{ .RelPermalink }}">
-          <span class="related-card__head">
-            <time class="related-card__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
-            {{- range first 1 (.Params.categories | default slice) -}}
-              <span class="related-card__cat">{{ . }}</span>
+          <span class="related-card__cover">
+            <img
+              src="{{ $cover | relURL }}"
+              alt=""
+              width="480"
+              height="270"
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
+          <span class="related-card__body">
+            <span class="related-card__head">
+              <time class="related-card__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+              {{- range first 1 (.Params.categories | default slice) -}}
+                <span class="related-card__cat">{{ . }}</span>
+              {{- end -}}
+            </span>
+            <span class="related-card__title">{{ .Title }}</span>
+            {{- with .Description -}}
+              <span class="related-card__desc">{{ . | plainify | truncate 68 }}</span>
             {{- end -}}
           </span>
-          <span class="related-card__title">{{ .Title }}</span>
-          {{- with .Description -}}
-            <span class="related-card__desc">{{ . | plainify | truncate 68 }}</span>
-          {{- end -}}
         </a>
       {{- end -}}
     </div>

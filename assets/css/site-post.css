@@ -504,9 +504,10 @@ html[data-theme="dark"] #comments .comment-feedback-btn:hover {
 .related-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
   min-width: 0;
-  padding: 14px 16px;
+  padding: 0;
+  overflow: hidden;
   color: inherit;
   text-decoration: none !important;
   background: var(--color-wrap, #fff);
@@ -523,6 +524,64 @@ html[data-theme="dark"] #comments .comment-feedback-btn:hover {
   transform: translateY(-2px);
   border-color: var(--red-3, #db7982);
   box-shadow: 0 8px 20px -10px var(--color-red-6-shadow, rgba(190, 13, 27, 0.6));
+}
+
+/* 缩略图：与首页封面同一套 16:9 裁切与遮罩语言（object-position 聚焦人物上半部） */
+.related-card__cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--red-6, #fff7f7);
+}
+
+.related-card__cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+  transition: transform 0.5s ease;
+}
+
+.related-card__cover::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(
+    180deg,
+    rgba(190, 13, 27, 0.12) 0%,
+    rgba(190, 13, 27, 0) 36%,
+    rgba(16, 16, 20, 0.34) 100%
+  );
+  transition: opacity 0.3s ease;
+}
+
+.related-card:hover .related-card__cover img {
+  transform: scale(1.06);
+}
+
+.related-card:hover .related-card__cover::after {
+  opacity: 0.82;
+}
+
+[data-theme="dark"] .related-card__cover::after {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 143, 134, 0.1) 0%,
+    rgba(0, 0, 0, 0) 36%,
+    rgba(0, 0, 0, 0.42) 100%
+  );
+}
+
+.related-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 13px 16px 15px;
 }
 
 .related-card__head {
@@ -601,11 +660,37 @@ html[data-theme="dark"] #comments .comment-feedback-btn:hover {
     grid-template-columns: 1fr;
     gap: 10px;
   }
+
+  /* 移动端三张竖卡叠图太长：改为左图右文的紧凑横卡，标题仍两行，缩略图 4:3 居中 */
+  .related-card {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .related-card__cover {
+    flex: 0 0 112px;
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+    margin: 10px 0 10px 10px;
+    border-radius: 8px;
+  }
+
+  .related-card__body {
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 12px;
+  }
+
+  .related-card__desc {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .post-nav__card,
   .related-card,
+  .related-card__cover img,
+  .related-card__cover::after,
   .post-nav__arrow,
   .post-nav__title,
   .related-card__title {
@@ -614,6 +699,10 @@ html[data-theme="dark"] #comments .comment-feedback-btn:hover {
 
   .post-nav__card:hover,
   .related-card:hover {
+    transform: none;
+  }
+
+  .related-card:hover .related-card__cover img {
     transform: none;
   }
 }

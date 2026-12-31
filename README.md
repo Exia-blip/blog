@@ -43,7 +43,7 @@ content/post/        文章，一篇一个目录 + index.md / index.en.md
 content/page/        独立页面（about / labs / links / search，均含中英双文）
 archetypes/          文章模板
 layouts/             站点层覆盖（见下表）
-assets/              Hugo Pipes 处理的样式与图片
+assets/              Hugo Pipes 处理的样式与图片；og/ 为每篇独立 OG 源图（构建时 fingerprint）
 data/                vendor.yml（第三方依赖+SRI）、covers.yml（封面池）、external.toml
 i18n/                zh.toml / zh-CN.yml / en.toml（界面双语）
 static/              原样拷贝：_headers、fonts、images、img、avatar、favicon、
@@ -51,7 +51,7 @@ static/              原样拷贝：_headers、fonts、images、img、avatar、f
 functions/           Cloudflare Pages Functions（见下）
 comments/            Waline 自建 Worker + D1 服务端
 analytics/           访问统计 Worker（历史保留，站点当前用本地化 busuanzi + Waline）
-scripts/             部署 / 素材 / demo 元信息 / 审计脚本
+scripts/             部署 / 素材 / OG 图生成（gen-og-images.mjs）/ demo 元信息 / 审计脚本
 .github/workflows/   build.yml：CI 构建校验并上传 public artifact
 ```
 
@@ -61,22 +61,22 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 
 | 文件 | 作用 |
 | --- | --- |
-| `layouts/partials/head.html` | iconfont `preload` 改本地 `/fonts/iconfont.woff2`；输出 canonical、无条件 `meta robots`（search/404 `noindex`）；**CSS 分档按需加载**：`base`（main.scss + site.css）全站必载；`post`（post.scss + site-post.css）仅单页；`search` 仅搜索页；photoswipe 仅正文含图的单页；KaTeX 仅 `math: true`；Waline 仅启用评论的单页；404 跳过 loader/aos/aplayer；输出 `window.__reimuOptionalCss` 供 Pjax 补注入（按 href 去重，不重复注入） |
+| `layouts/partials/head.html` | iconfont `preload` 改本地 `/fonts/iconfont.woff2`；输出 canonical、无条件 `meta robots`（search/404 `noindex`）；**CSS 分档按需加载**：`base`（main.scss + site.css）全站必载；`post`（post.scss + site-post.css）仅单页；`search` 仅搜索页；photoswipe 仅正文含图的单页；KaTeX 仅 `math: true`；Waline 仅启用评论的单页；404 跳过 loader/aos/aplayer；输出 `window.__reimuOptionalCss` 供 Pjax 补注入（按 href 去重，不重复注入）；**每篇独立 OG 图**：按 `assets/og/<slug>.jpg` 查找并 `fingerprint`，缺省回退 `assets/og/site.jpg`，输出 `og:image:width/height/alt` 与 `twitter:image`，`twitter_card: summary_large_image` |
 | `layouts/partials/helpers/vendorFont.html` | **字体延迟加载**：`custom_font` 的 CSS 不再 `<link rel=preload>`，改为首屏 `load` 后空闲（或首次交互）再注入，293KiB LXGW WenKai 不抢首屏带宽 |
 | `layouts/partials/article.html` | 正文后插入 `partial "pitfalls.html"`（渲染 front matter 的 `pitfalls`）；数学文章带 `data-page-math`；文末挂 `post/nav.html` 与 `post/related.html` |
 | `layouts/partials/css/prelude.txt` | SCSS 变量前导（从主题 `main.scss` 抽出，用文本 partial 避免引号被 HTML 转义），供 `main.scss` 与 `post.scss` 共用 |
 | `layouts/partials/post.html`、`post/date.html` | `Lastmod ≠ Date` 时才输出更新时间；卡片补主分类/主标签胶囊与阅读时长强调 |
 | `layouts/partials/post/comment.html` | `localhost` 下 `serverURL` 走同源 `/wl-v2`，避免本地预览 CORS |
 | `layouts/partials/post/nav.html` | 文末上一篇/下一篇纯文字卡片（方向标签+箭头、标题两行截断、日期与主分类；仅一侧有文章时单卡占满整行） |
-| `layouts/partials/post/related.html` | 文末相关文章（沿用 `related.toml`：tags 100 / categories 200，阈值 60，最多 3 篇，排除自身） |
+| `layouts/partials/post/related.html` | 文末相关文章（沿用 `related.toml`：tags 100 / categories 200，阈值 60，最多 3 篇，排除自身）；卡片顶部带封面缩略图（有 `cover` 用 `cover`，缺省回退封面池首图；`loading=lazy` + `decoding=async`，桌面 16:9、移动 4:3 横排） |
 | `layouts/partials/pitfalls.html` | 站内自建：文末踩坑列表 |
 | `layouts/post/list.html`、`layouts/page/search.html` | `/post/` 列表页、本地索引搜索页 |
 | `layouts/robots.txt`、`layouts/sitemap.xml` | 屏蔽 `/page/` 分页路径、规范 `lastmod` 格式 |
 | `layouts/_shortcodes/demo.html` | `{{< demo name="..." >}}` 把 `static/demo/*.html` 包成卡片 |
-| `assets/css/iconfont.scss`、`assets/css/site.css` | 本地图标字体；站内补丁样式拆三份：`site.css` 全站基础件（反馈弹层/页脚统计/动效/首页卡片胶囊/侧栏胶囊），`site-post.css` 单页专属（正文排版、踩坑块、评论反馈、阅读进度条、目录高亮、文末导航与相关文章），`site-search.css` 搜索页专属 |
+| `assets/css/iconfont.scss`、`assets/css/site.css` | 本地图标字体；站内补丁样式拆三份：`site.css` 全站基础件（反馈弹层/页脚统计/动效/首页卡片胶囊/侧栏胶囊/首页封面统一裁切与渐变遮罩），`site-post.css` 单页专属（正文排版、踩坑块、评论反馈、阅读进度条、目录高亮、文末导航与相关文章缩略图），`site-search.css` 搜索页专属 |
 | `assets/css/post.scss`、`assets/css/_post-vars.scss` | 单页专属主题样式：从主题 `main.scss` 拆出 `article / highlight / sponsor / comment / share` 五个片段，只复制 SCSS 变量、不重复输出 `:root` |
 | `themes/hugo-theme-reimu/assets/css/main.scss` | **主题目录内改写**：顶部改为引用 `css/prelude.txt`；移除已拆出的 5 个单页片段 import（全局布局/列表/侧栏/搜索/播放器等仍在 base 包） |
-| `themes/hugo-theme-reimu/assets/js/pjax.ts` | 同步 head meta；`ensureOptionalCss()` 在 Pjax 换页后按新 DOM 特征补注入 photoswipe / KaTeX / Waline 样式（不重复注入） |
+| `themes/hugo-theme-reimu/assets/js/pjax.ts` | 同步 head meta（含 `og:image`、`og:image:width/height/alt`、`twitter:card`、`twitter:image`、canonical、keywords、robots）；`ensureOptionalCss()` 在 Pjax 换页后按新 DOM 特征补注入 post / search / photoswipe / KaTeX / Waline 样式（不重复注入） |
 | `themes/hugo-theme-reimu/assets/js/algolia_search.ts` | **主题目录内改写**：读 `/algolia.json` / `/en/algolia.json` 做前端过滤，零凭证零外域 |
 | `themes/hugo-theme-reimu/assets/js/pjax_main.ts` | **阅读体验**：顶部阅读进度条 + 目录滚动高亮（桌面侧栏与移动抽屉共用状态；点击目录锁定高亮并带偏移平滑滚动；`window.__reimuReadingCleanup` 在 Pjax 重放前清理旧监听器/进度条，避免重复绑定与旧回调操作新页面） |
 | `themes/hugo-theme-reimu/layouts/partials/afterFooter.html` | 去掉 algolia/instantsearch SDK（本地索引搜索）、SW 已关闭（`service_worker.enable: false`，内联注销脚本 + 清空 Cache Storage）、保留 AOS 初始化；**Live2D 延迟加载**：`load` 后空闲或首次交互才 `live2d.init()`（桌面端约 200KiB 库+模型） |
@@ -101,7 +101,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | 评论 | Waline v2 客户端 + 表情全本地化，同域反代 `/wl-v2/*`（站内客户端，裸 payload）与 `/wl-api/*`（管理后台 v3），`/ui/` 为管理面板；数据存自建 D1 |
 | 反馈通知 | `functions/feedback-notify/index.js`：反馈落库后前端 fire-and-forget POST，服务端用 CF 环境变量密钥推第三方，前端零接触 |
 | 访问统计 | `footer.busuanzi: true` 用本地 `/vendor/bsz.pure.mini.js?v=4`（JSONP 失败自动重试 4 次，全部失败时回显 `localStorage` 上次成功值，缓解 `busuanzi.ibruce.info` 双 IP 后端偶发 502 导致页脚空白）；文章阅读量走 Waline `/article`（`waline.pageview: true`） |
-| 缓存 & SW | `static/_headers` 按「文件名有无内容哈希」分档；`/`、`/js/*`、`/vendor/*` 设 `no-store` + `CDN-Cache-Control: no-store` 绕开 CF 4h 缓存与固定名 vendor 脚本陈旧（已缓存对象不受新规则影响，必要时用 `?v=` 破缓存）；SW 已关闭（`service_worker.enable: false`），构建不再产出 `sw.js` / `sw-register.js`，页面内联脚本会让老访客注销旧 SW 并清空其 Cache Storage；`functions/_middleware.js` 对这两个旧路径直接返回 404；缓存策略仅靠 `_headers` + CF 边缘 no-store |
+| 缓存 & SW | `static/_headers` 按「文件名有无内容哈希」分档（`/css/*`、`/og/*` 指纹目录 immutable）；`/`、`/js/*`、`/vendor/*` 设 `no-store` + `CDN-Cache-Control: no-store` 绕开 CF 4h 缓存与固定名 vendor 脚本陈旧（已缓存对象不受新规则影响，必要时用 `?v=` 破缓存）；SW 已关闭（`service_worker.enable: false`），构建不再产出 `sw.js` / `sw-register.js`，页面内联脚本会让老访客注销旧 SW 并清空其 Cache Storage；`functions/_middleware.js` 对这两个旧路径直接返回 404；缓存策略仅靠 `_headers` + CF 边缘 no-store |
 
 ### Cloudflare Pages Functions
 
@@ -120,8 +120,9 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 
 - **CI**：`.github/workflows/build.yml` 在 push / PR 时用 Hugo `0.171.2` + Dart Sass `1.108.2` 跑 `hugo --gc --minify --baseURL "${{ vars.SITE_BASEURL || 'https://exia.loc.cc/' }}"` 并上传 `public` artifact。
 - **生产部署**：Cloudflare Pages Git 集成，push `main` 自动构建。不要给 CF 构建命令加 `--baseURL $CF_PAGES_URL`，canonical / og:url 只认 `config/_default/hugo.toml` 的 `baseURL`。
-- **发布前自检**：`hugo --gc --minify --cleanDestinationDir && python check-internal-links.py`；当前基线为 548 页 / 55,720 条引用 / 断链 0。
-- **SRI**：`data/vendor.yml` 中 `local|` 条目的 `integrity` 与 `static/` 文件逐条 sha384 一致（工作区根 `check-sri.py` 可复跑，当前 25/25）。
+- **发布前自检**：`hugo --gc --minify --cleanDestinationDir && python check-internal-links.py`；当前基线为 552 页 / 55,044 条引用 / 断链 0。
+- **独立 OG 图**：`node scripts/gen-og-images.mjs`（本机 Chrome headless + Node 22，无 npm 依赖）读取 `content/post/*/index.md` 的标题/摘要/分类/标签/日期与正文首个 `/img/*.svg` 插图，批量生成 1200x630 JPEG 到 `assets/og/<slug>.jpg`（另有全站默认图 `assets/og/site.jpg`）；`--only=slug1,slug2` 只重生成指定篇、`--site` 只重生成默认图。**新增文章或改标题/分类后需重跑并把产物一起提交**（CI / Cloudflare Pages 构建不跑该脚本）；`head.html` 用 `resources.Get` + `fingerprint` 输出带内容哈希的 `/og/<slug>.<hash>.jpg`，改图即换 URL。
+- **SRI**：`data/vendor.yml` 中 `local|` 条目的 `integrity` 与 `static/` 文件逐条 sha384 一致（工作区根 `check-sri.py` 可复跑，当前 23/23）。
 
 ## 文档索引
 

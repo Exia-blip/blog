@@ -477,3 +477,82 @@ html.theme-transition #main {
     margin-right: 6px;
   }
 }
+
+/* ---- 5. 首页卡片封面：统一裁切与遮罩 -------------------------------- */
+/* 封面池四张原图尺寸略有差异（1280x720 / 896x502 / 960x540 / 1024x574），
+ * 主题只写了 object-fit: cover 没有裁切焦点，换图或换断点时人物位置会跳。
+ * 这里统一聚焦画面上部，再叠两层遮罩：上下轻暗角统一明暗，侧边（桌面）/底边（移动）
+ * 向卡片底色渐隐，把斜切硬边融进卡片，相关文章缩略图沿用同一焦点与色调。 */
+.post-cover {
+  --cover-shade: rgba(16, 16, 20, 0.18);
+  --cover-shade-mid: rgba(16, 16, 20, 0.16);
+  --cover-tint: rgba(190, 13, 27, 0.16);
+}
+
+[data-theme="dark"] .post-cover {
+  --cover-shade: rgba(0, 0, 0, 0.28);
+  --cover-shade-mid: rgba(0, 0, 0, 0.26);
+  --cover-tint: rgba(255, 143, 134, 0.12);
+}
+
+.post-cover img {
+  object-fit: cover;
+  object-position: center 32%;
+}
+
+.post-cover::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  content: "";
+  background:
+    linear-gradient(
+      180deg,
+      var(--cover-shade) 0%,
+      transparent 32%,
+      transparent 68%,
+      var(--cover-shade-mid) 100%
+    ),
+    linear-gradient(120deg, var(--cover-tint) 0%, transparent 56%);
+}
+
+@media screen and (min-width: 768px) {
+  .post-cover.left::after {
+    background:
+      linear-gradient(
+        180deg,
+        var(--cover-shade) 0%,
+        transparent 32%,
+        transparent 68%,
+        var(--cover-shade-mid) 100%
+      ),
+      linear-gradient(120deg, var(--cover-tint) 0%, transparent 56%),
+      linear-gradient(to right, transparent 66%, var(--color-wrap, #fff) 100%);
+  }
+
+  .post-cover.right::after {
+    background:
+      linear-gradient(
+        180deg,
+        var(--cover-shade) 0%,
+        transparent 32%,
+        transparent 68%,
+        var(--cover-shade-mid) 100%
+      ),
+      linear-gradient(120deg, var(--cover-tint) 0%, transparent 56%),
+      linear-gradient(to left, transparent 66%, var(--color-wrap, #fff) 100%);
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .post-cover::after {
+    background: linear-gradient(
+      180deg,
+      var(--cover-shade) 0%,
+      transparent 30%,
+      transparent 64%,
+      var(--color-wrap, #fff) 100%
+    );
+  }
+}

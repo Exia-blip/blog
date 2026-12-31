@@ -83,7 +83,24 @@
 {{- if .Site.Params.open_graph.enable -}}
   {{- $openGraphOptions := .Site.Params.open_graph.options -}}
   {{- $ogImage := "" -}}
-  {{- if and .Params.cover (not (strings.HasPrefix .Params.cover "rgb")) -}}
+  {{- /* 每篇独立 OG 图（scripts/gen-og-images.mjs 生成到 assets/og/<slug>.jpg，1200x630）。
+       找不到时回退全站默认图 assets/og/site.jpg；两者都走 fingerprint，
+       文件名带内容哈希，换图/改标题后 URL 自动变化，不会被社交平台缓存卡住。 */ -}}
+  {{- $ogRes := false -}}
+  {{- if and .IsPage .File -}}
+    {{- $slug := path.Base (path.Dir .File.Path) -}}
+    {{- with resources.Get (printf "og/%s.jpg" $slug) -}}
+      {{- $ogRes = . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $ogRes -}}
+    {{- with resources.Get "og/site.jpg" -}}
+      {{- $ogRes = . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $ogRes -}}
+    {{- $ogImage = ($ogRes | fingerprint "sha256").Permalink -}}
+  {{- else if and .Params.cover (not (strings.HasPrefix .Params.cover "rgb")) -}}
     {{- $ogImage = .Params.cover | absURL -}}
   {{- else if and .Params.banner (not (strings.HasPrefix .Params.banner "rgb")) -}}
     {{- $ogImage = .Params.banner | absURL -}}
@@ -102,6 +119,9 @@
     content="{{ .Site.Params.title | default .Site.Title | safeHTML }}"
   />
   <meta property="og:image" content="{{ $ogImage }}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="{{ $title | safeHTML }}" />
   <meta property="article:author" content="{{ .Site.Params.author | safeHTML }}" />
   <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05-07:00" }}" />
   <meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }}" />
