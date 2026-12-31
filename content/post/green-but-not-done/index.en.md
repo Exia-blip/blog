@@ -128,6 +128,7 @@ static/live2d/js/live2d-autoload.js                            ← 实际位置
 - 上一篇：[把 8 个坑写成手册：排障知识怎么从一次性复盘变成可复用资产](/p/pitfalls-playbook/)
 - 上一篇回顾：[从 NXDOMAIN 到 280 页全绿：主域掉线、旧缓存错位与一次全站体检](/p/domain-cache-recovery/)
 - 文档治理：[把 975 行 README 压到 127 行](/p/readme-drift/) · [上线前后逐项对账](/p/readme-before-after/)
+- 后续：[从阅读进度条到 58 张 OG 图：好看、省流量和收尾连成一条链](/p/og-per-post/)（阅读进度条、可选 CSS、文末卡片与每篇 OG 图串成一条链）
 - 友链改造：[加一条友链，为什么改了两个文件](/p/friend-link-and-navigation/) · [友情链接](/links/)
 
 ## 7. 一句话

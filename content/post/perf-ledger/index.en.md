@@ -414,3 +414,4 @@ node scripts/check-quota.mjs .
 - 下一篇：[curl 的三个假阴性：403、gzip、CDN 传播延迟](/p/curl-false-negatives/)
 - 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
 - 友链：[友情链接](/links/)
+- 后续：[从阅读进度条到 58 张 OG 图：好看、省流量和收尾连成一条链](/p/og-per-post/)（上文的默认 `og-cover.png` 已换成每篇独立 OG 图，可选 CSS 与文末卡片也一并收尾）
