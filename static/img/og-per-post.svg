@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" role="img" aria-label="从阅读进度条到 58 张 OG 图：好看、省流量和收尾连成一条链">
+  <rect width="860" height="560" fill="#0d1117"/>
+  <text x="30" y="46" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="23" font-weight="700">从阅读进度条到 58 张 OG 图</text>
+  <text x="30" y="74" fill="#8b949e" font-family="system-ui,sans-serif" font-size="14">四次提交：先搬走不属于当前页的东西，再把属于这篇文章的东西补回来</text>
+
+  <g font-family="system-ui,sans-serif">
+    <rect x="30" y="98" width="256" height="212" rx="6" fill="#231316" stroke="#f85149"/>
+    <rect x="30" y="98" width="256" height="4" rx="2" fill="#f85149"/>
+    <text x="50" y="130" fill="#f85149" font-size="15" font-weight="700">1 · 读得顺</text>
+    <text x="50" y="158" fill="#c9d1d9" font-size="12.5">顶部进度条 + 目录滚动高亮</text>
+    <text x="50" y="184" fill="#8b949e" font-size="12">Pjax 换页清理旧监听</text>
+    <text x="50" y="210" fill="#8b949e" font-size="12">文末上一篇 / 下一篇 + 相关 3 篇</text>
+    <text x="50" y="246" fill="#6e7681" font-size="11.5">相关卡补封面缩略图，16:9 lazy</text>
+    <text x="50" y="270" fill="#6e7681" font-size="11.5">移动端改左图右文，避免竖卡过长</text>
+    <text x="50" y="292" fill="#6e7681" font-size="11.5">audit-reading 21/21</text>
+
+    <rect x="302" y="98" width="256" height="212" rx="6" fill="#12261c" stroke="#3fb950"/>
+    <rect x="302" y="98" width="256" height="4" rx="2" fill="#3fb950"/>
+    <text x="322" y="130" fill="#3fb950" font-size="15" font-weight="700">2 · 加载省</text>
+    <text x="322" y="158" fill="#c9d1d9" font-size="12.5">CSS 拆 base / post / search</text>
+    <text x="322" y="184" fill="#8b949e" font-size="12">首页 86 KB 2 请求 → 52.3 KB 1 请求</text>
+    <text x="322" y="210" fill="#8b949e" font-size="12">404 约 123 KB → 52.3 KB</text>
+    <text x="322" y="246" fill="#6e7681" font-size="11.5">Pjax 按新 DOM 补注入，按 href 去重</text>
+    <text x="322" y="270" fill="#6e7681" font-size="11.5">首页省 photoswipe/KaTeX/Waline 52 KB</text>
+    <text x="322" y="292" fill="#6e7681" font-size="11.5">audit-optional-related 21/21</text>
+
+    <rect x="574" y="98" width="256" height="212" rx="6" fill="#3a2a14" stroke="#d29922"/>
+    <rect x="574" y="98" width="256" height="4" rx="2" fill="#d29922"/>
+    <text x="594" y="130" fill="#d29922" font-size="15" font-weight="700">3 · 每张有脸</text>
+    <text x="594" y="158" fill="#c9d1d9" font-size="12.5">58 张 1200x630 独立 OG 图</text>
+    <text x="594" y="184" fill="#8b949e" font-size="12">Chrome headless + CDP 渲染</text>
+    <text x="594" y="210" fill="#8b949e" font-size="12">按 slug fingerprint → immutable</text>
+    <text x="594" y="246" fill="#6e7681" font-size="11.5">Pjax selectors 补 4 个 OG meta</text>
+    <text x="594" y="270" fill="#6e7681" font-size="11.5">封面统一 center 32% + 双层遮罩</text>
+    <text x="594" y="292" fill="#6e7681" font-size="11.5">audit-og-thumb 19/19</text>
+
+    <!-- 基线带 -->
+    <rect x="30" y="330" width="800" height="96" rx="6" fill="#161b22" stroke="#30363d"/>
+    <text x="50" y="358" fill="#58a6ff" font-size="14" font-weight="700">基线：19/19 · 21/21 · 断链 0</text>
+    <text x="50" y="384" fill="#c9d1d9" font-family="ui-monospace,Menlo,monospace" font-size="12.5">552 页 / 55,044 引用 / 断链 0 · SRI 23/23 · CI success · 封面裁切 / 暗色 / 移动无溢出</text>
+    <text x="50" y="408" fill="#8b949e" font-family="ui-monospace,Menlo,monospace" font-size="12.5">116 个中英文文章页 og:image 指向自身 slug · 3 张相关缩略图齐全 · 非文章页用 site.jpg</text>
+
+    <!-- 补图约定 -->
+    <rect x="30" y="444" width="800" height="86" rx="6" fill="#161b22" stroke="#30363d"/>
+    <text x="50" y="472" fill="#e6edf3" font-size="14" font-weight="700">交付 c64efd5 ｜ 补图约定：CI / CF 不跑脚本</text>
+    <text x="50" y="498" fill="#8b949e" font-family="ui-monospace,Menlo,monospace" font-size="12.5">新文章必须同提交补 assets/og/&lt;slug&gt;.jpg（--only=slug），否则静默回退 site.jpg</text>
+    <text x="50" y="518" fill="#6e7681" font-family="ui-monospace,Menlo,monospace" font-size="11.5">全量重跑 59 张 SHA256 逐字节一致 · 线上最新 8 篇 og:image 8/8 200 · 本篇补第 59 张</text>
+  </g>
+</svg>
