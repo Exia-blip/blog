@@ -617,12 +617,14 @@ html[data-theme="dark"] .waline-static-notice {
 html:root:not([data-theme="dark"]) {
   --waline-theme-color: #1d7a45 !important;
   --waline-active-color: #1d7a45 !important;
+  --waline-light-grey: #6a6a6a !important;
   --waline-dark-grey: #6a6a6a !important;
   --waline-info-color: #6a6a6a !important;
 }
 
 html[data-theme="dark"] {
   --waline-color: #a8a8a8 !important;
+  --waline-light-grey: #a8a8a8 !important;
   --waline-dark-grey: #a8a8a8 !important;
   --waline-info-color: #a8a8a8 !important;
 }
