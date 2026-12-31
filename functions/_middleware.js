@@ -52,5 +52,26 @@ export async function onRequest(context) {
       },
     });
   }
-  return context.next();
+  // /vendor/* 旧缓存对象治理：2026-12-29 之前 /vendor/* 曾配 30 天缓存，
+  // _headers 改 no-store 后「新规则不覆盖已缓存对象」——边缘对 12-21 前后
+  // 缓存的 10 个旧对象继续返回 HIT，并沿用旧的 max-age=2592000 响应头
+  // （内容经 sha256 全量比对与仓库一致，对象约 2027-01-20 自然过期）。
+  // 这里把 /vendor/* 响应的 Cache-Control 统一改写为 no-store，让浏览器
+  // 不再按 30 天缓存这批文件；已带 no-store 的响应原样放行，不重复流转
+  // body。旧对象全部过期后本改写与 _headers 规则重合，成为零开销直通。
+  const res = await context.next();
+  if (
+    url.pathname.startsWith("/vendor/") &&
+    !res.headers.get("Cache-Control")?.includes("no-store")
+  ) {
+    const headers = new Headers(res.headers);
+    headers.set("Cache-Control", "no-store");
+    headers.set("CDN-Cache-Control", "no-store");
+    return new Response(res.body, {
+      status: res.status,
+      statusText: res.statusText,
+      headers,
+    });
+  }
+  return res;
 }

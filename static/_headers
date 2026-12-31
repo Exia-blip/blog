@@ -56,6 +56,9 @@
 # 实测 /vendor/* 给 30 天缓存会让 CF 边缘卡住旧脚本
 # （bsz.pure.mini.js 补丁上线后线上仍 HIT / Age≈7 天，且新 _headers 不覆盖已缓存对象），
 # 与 /js/* 同策略改 no-store，避免补丁脚本迟迟不生效。
+# 注意：no-store 只对「本次 MISS/BYPASS 后新写入」的对象生效；改规则前已按
+# 30 天缓存的 HIT 对象会继续发旧头直到自然过期（约 2027-01-20）。过渡期内由
+# functions/_middleware.js 对 /vendor/* 响应做 Cache-Control 改写兜底。
 /vendor/*
     Cache-Control: no-store
     CDN-Cache-Control: no-store
