@@ -4,7 +4,7 @@ Hugo + [hugo-theme-reimu](https://github.com/D-Sketon/hugo-theme-reimu) 静态�
 
 | | |
 | --- | --- |
-| 线上主域 | <https://exia.loc.cc/>（同项目绑定 <https://logr.loc.cc/> 亦可访问；`exia.pvf.cc` 在 freedns 上已 NXDOMAIN，恢复解析后改回 `hugo.toml` 的 `baseURL` 与 `_middleware.js` 的 `CANONICAL_HOST`） |
+| 线上主域 | <https://exia.loc.cc/>（旧绑定域 `logr.loc.cc` 与 `blog-err.pages.dev` 由 `_middleware.js` 按域名 301 到主域并保留路径；`exia.pvf.cc` 在 freedns 上已 NXDOMAIN，恢复解析后改回 `hugo.toml` 的 `baseURL` 与 `_middleware.js` 的 `CANONICAL_HOST`） |
 | 源码 | <https://github.com/Exia-blip/blog> |
 | 部署 | push 到 `main` → Cloudflare Pages Git 集成自动构建 |
 | 旧域 | `blog-err.pages.dev`、`exia.pvf.cc` 由 `functions/_middleware.js` 301 到主域（保留 path/query） |
@@ -61,7 +61,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 
 | 文件 | 作用 |
 | --- | --- |
-| `layouts/partials/head.html` | iconfont `preload` 改本地 `/fonts/iconfont.woff2`；输出 canonical、无条件 `meta robots`（search/404 `noindex`）；**CSS 分档按需加载**：`base`（main.scss + site.css）全站必载；`post`（post.scss + site-post.css）仅单页；`search` 仅搜索页；photoswipe 仅正文含图的单页；KaTeX 仅 `math: true`；Waline 仅启用评论的单页；404 跳过 loader/aos/aplayer；输出 `window.__reimuOptionalCss` 供 Pjax 补注入（按 href 去重，不重复注入）；**每篇独立 OG 图**：按 `assets/og/<slug>.jpg` 查找并 `fingerprint`，缺省回退 `assets/og/site.jpg`，输出 `og:image:width/height/alt` 与 `twitter:image`，`twitter_card: summary_large_image`；**favicon**：删掉未声明/无消费方的 512×512（357 KB，192 已覆盖）与从未声明的 48×48（6.8 KB，ICO 自带 48 层），其余 5 条统一 `?v=4` 手动破缓存 |
+| `layouts/partials/head.html` | iconfont `preload` 改本地 `/fonts/iconfont.woff2`；输出 canonical、**hreflang**（每页恒 3 条：`zh-CN` / `en-US` / `x-default`，缺译文时对应语言回退自身、`x-default` 指中文版）、无条件 `meta robots`（search/404 `noindex`）；**CSS 分档按需加载**：`base`（main.scss + site.css）全站必载；`post`（post.scss + site-post.css）仅单页；`search` 仅搜索页；photoswipe 仅正文含图的单页；KaTeX 仅 `math: true`；Waline 仅启用评论的单页；404 跳过 loader/aos/aplayer；输出 `window.__reimuOptionalCss` 供 Pjax 补注入（按 href 去重，不重复注入）；**每篇独立 OG 图**：按 `assets/og/<slug>.jpg` 查找并 `fingerprint`，缺省回退 `assets/og/site.jpg`，输出 `og:image:width/height/alt` 与 `twitter:image`，`twitter_card: summary_large_image`；**favicon**：删掉未声明/无消费方的 512×512（357 KB，192 已覆盖）与从未声明的 48×48（6.8 KB，ICO 自带 48 层），其余 5 条统一 `?v=4` 手动破缓存 |
 | `layouts/partials/helpers/vendorFont.html` | **字体延迟加载**：`custom_font` 的 CSS 不再 `<link rel=preload>`，改为首屏 `load` 后空闲（或首次交互）再注入，293KiB LXGW WenKai 不抢首屏带宽 |
 | `layouts/partials/article.html` | 正文后插入 `partial "pitfalls.html"`（渲染 front matter 的 `pitfalls`）；数学文章带 `data-page-math`；文末挂 `post/nav.html` 与 `post/related.html` |
 | `layouts/partials/css/prelude.txt` | SCSS 变量前导（从主题 `main.scss` 抽出，用文本 partial 避免引号被 HTML 转义），供 `main.scss` 与 `post.scss` 共用 |
@@ -77,7 +77,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | `assets/css/iconfont.scss`、`assets/css/site.css` | 本地图标字体；站内补丁样式拆三份：`site.css` 全站基础件（反馈弹层/页脚统计/动效/首页卡片胶囊/侧栏胶囊/首页封面统一裁切与渐变遮罩），`site-post.css` 单页专属（正文排版、踩坑块、评论反馈、阅读进度条、目录高亮、文末导航与相关文章缩略图），`site-search.css` 搜索页专属 |
 | `assets/css/post.scss`、`assets/css/_post-vars.scss` | 单页专属主题样式：从主题 `main.scss` 拆出 `article / highlight / sponsor / comment / share` 五个片段，只复制 SCSS 变量、不重复输出 `:root` |
 | `themes/hugo-theme-reimu/assets/css/main.scss` | **主题目录内改写**：顶部改为引用 `css/prelude.txt`；移除已拆出的 5 个单页片段 import（全局布局/列表/侧栏/搜索/播放器等仍在 base 包） |
-| `themes/hugo-theme-reimu/assets/js/pjax.ts` | 同步 head meta（含 `og:image`、`og:image:width/height/alt`、`twitter:card`、`twitter:image`、canonical、keywords、robots）；`ensureOptionalCss()` 在 Pjax 换页后按新 DOM 特征补注入 post / search / photoswipe / KaTeX / Waline 样式（不重复注入） |
+| `themes/hugo-theme-reimu/assets/js/pjax.ts` | 同步 head meta（含 `og:image`、`og:image:width/height/alt`、`twitter:card`、`twitter:image`、canonical、hreflang、keywords、robots）；`ensureOptionalCss()` 在 Pjax 换页后按新 DOM 特征补注入 post / search / photoswipe / KaTeX / Waline 样式（不重复注入） |
 | `themes/hugo-theme-reimu/assets/js/algolia_search.ts` | **主题目录内改写**：读 `/algolia.json` / `/en/algolia.json` 做前端过滤，零凭证零外域 |
 | `themes/hugo-theme-reimu/assets/js/pjax_main.ts` | **阅读体验**：顶部阅读进度条 + 目录滚动高亮（桌面侧栏与移动抽屉共用状态；点击目录锁定高亮并带偏移平滑滚动；`window.__reimuReadingCleanup` 在 Pjax 重放前清理旧监听器/进度条，避免重复绑定与旧回调操作新页面） |
 | `themes/hugo-theme-reimu/layouts/partials/afterFooter.html` | 去掉 algolia/instantsearch SDK（本地索引搜索）、SW 已关闭（`service_worker.enable: false`，内联注销脚本 + 清空 Cache Storage）、保留 AOS 初始化；**Live2D 延迟加载**：`load` 后空闲或首次交互才 `live2d.init()`（桌面端约 200KiB 库+模型）；**移除 Mermaid 加载分支**（`.Store.Get "hasMermaid"` + `.Params.mermaid` 门控的 93 行，含 svg-pan-zoom 逻辑） |

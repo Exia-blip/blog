@@ -150,8 +150,21 @@
     <meta property="g+:profile_link" content="{{ $openGraphOptions.google_plus }}" />
   {{- end -}}
 {{- end -}}
-<!-- canonical：站点同时绑定 exia.loc.cc 与 logr.loc.cc，明确主域避免多域重复收录 -->
+<!-- canonical：主域 exia.loc.cc（旧绑定域 logr.loc.cc 与 blog-err.pages.dev
+     由 functions/_middleware.js 直接 301，不再产生同内容多域） -->
 <link rel="canonical" href="{{ .Permalink }}" />
+<!-- hreflang：站点 zh（主域）+ en（/en/）双语，每页恒定输出 3 条互指；
+     缺译文的页面对应语言回退到自身（即该语言的规范页），x-default 指向默认语言（中文）版本。
+     数量恒为 3 才能进入 pjax.ts 的 selectors 做 Pjax 同步 -->
+{{- $zhHref := .Permalink -}}
+{{- $enHref := "" -}}
+{{- range .AllTranslations -}}
+  {{- if eq .Language.Lang "zh" -}}{{ $zhHref = .Permalink }}{{- end -}}
+  {{- if eq .Language.Lang "en" -}}{{ $enHref = .Permalink }}{{- end -}}
+{{- end -}}
+<link rel="alternate" hreflang="zh-CN" href="{{ $zhHref }}" />
+<link rel="alternate" hreflang="en-US" href="{{ $enHref | default .Permalink }}" />
+<link rel="alternate" hreflang="x-default" href="{{ $zhHref }}" />
 <!-- robots：搜索页与 404 是薄内容/错误页，显式 noindex；其余页面输出 index,follow，
      保证每页数量恒为 1，Pjax 同步时不会因数量变化抛错 -->
 {{- if or (eq .Kind "404") (eq .Layout "search") -}}

@@ -136,6 +136,9 @@ window.Pjax &&
       'head meta[name="twitter:card"]',
       'head meta[name="twitter:image"]',
       'head link[rel="canonical"]',
+      // hreflang 由 head.html 恒定输出 3 条（zh-CN / en-US / x-default），
+      // 缺译文时对应语言回退自身，数量恒定故可列入。
+      'head link[rel="alternate"][hreflang]',
       'head meta[name="robots"]',
       "#header-title",
       "#subtitle-wrap",
