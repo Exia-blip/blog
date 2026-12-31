@@ -21,10 +21,17 @@
   {{- $ts := . | resources.ExecuteAsTemplate $temp $ctx -}}
     {{- $opts := dict "minify" true "targetPath" $target -}}
     {{- with $ts | js.Build $opts -}}
+      {{- /* /js/* 产物指纹化：文件名带内容哈希，配合 _headers 的 /js/* immutable，
+             免去固定名脚本 no-store 每次回源；发版后旧会话由 head 的 meta[name=build]
+             + pjax.ts 的 buildId 护栏整页刷新一次，避免旧 JS 配新 HTML。
+             显式传 target 的（站根 sw.js / sw-register.js）保持固定名，不走指纹，
+             SW 注册路径与 no-store 语义不变。 */ -}}
+      {{- $built := . -}}
+      {{- if not $target -}}{{ $built = . | fingerprint "sha256" }}{{- end -}}
       {{- if $inline -}}
-      <script src="{{ .RelPermalink }}" integrity="{{- .Data.Integrity }}" crossorigin="anonymous" {{ if $pjax }}data-pjax{{ end }} {{ if $defer }}defer{{ end }}></script>
-      {{- else -}} 
-         <!-- {{ .RelPermalink }} -->
+      <script src="{{ $built.RelPermalink }}" integrity="{{- $built.Data.Integrity }}" crossorigin="anonymous" {{ if $pjax }}data-pjax{{ end }} {{ if $defer }}defer{{ end }}></script>
+      {{- else -}}
+         <!-- {{ $built.RelPermalink }} -->
       {{- end -}}
     {{- end -}}
   {{- end -}}

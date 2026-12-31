@@ -139,6 +139,8 @@ window.Pjax &&
       // hreflang 由 head.html 恒定输出 3 条（zh-CN / en-US / x-default），
       // 缺译文时对应语言回退自身，数量恒定故可列入。
       'head link[rel="alternate"][hreflang]',
+      // 构建版本号：head.html 恒 1 条，供 pjax:success 的 buildId 护栏比较。
+      'head meta[name="build"]',
       'head meta[name="robots"]',
       "#header-title",
       "#subtitle-wrap",
@@ -215,6 +217,19 @@ function ensureOptionalCss() {
 }
 
 window.addEventListener("pjax:success", () => {
+  // buildId 护栏：/js/* 已指纹化 immutable，Pjax 换页拿的是新 HTML，
+  // 但执行的仍是打开页面时的旧 JS。meta[name=build]（已随 selectors 换成
+  // 新页面的值）与 window.__reimuBuildId 不一致即发过版，整页刷新一次
+  // 恢复一致；新页面加载后两者必然相等，不会循环刷新。
+  const newBuild = document
+    .querySelector('head meta[name="build"]')
+    ?.getAttribute("content");
+  const oldBuild = (window as unknown as { __reimuBuildId?: string })
+    .__reimuBuildId;
+  if (newBuild && oldBuild && newBuild !== oldBuild) {
+    window.location.reload();
+    return;
+  }
   // 可选 CSS（post / search / photoswipe / katex / waline）不在 Pjax 的 head
   // 替换范围里，换页时按新 DOM 特征补注入；已存在的 href 会跳过，不重复注入。
   ensureOptionalCss();

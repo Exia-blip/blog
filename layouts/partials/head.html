@@ -165,6 +165,15 @@
 <link rel="alternate" hreflang="zh-CN" href="{{ $zhHref }}" />
 <link rel="alternate" hreflang="en-US" href="{{ $enHref | default .Permalink }}" />
 <link rel="alternate" hreflang="x-default" href="{{ $zhHref }}" />
+<!-- 构建版本号：/js/* 已指纹化 immutable，Pjax 换页拿到新 HTML 时跑的仍是
+     打开页面时的旧 JS；pjax.ts 在 pjax:success 比较 meta[name=build] 与
+     window.__reimuBuildId，不一致（即 JS 发过版）就整页刷新一次恢复一致。
+     buildId 用 pjax_main.ts 源文件的内容指纹：确定性哈希，同一构建内所有
+     页面（含双语并行渲染）恒同值，JS 变才变；不用 now（并行渲染下
+     partialCached 竞态会得到页间不同的时间戳）。每页恒 1，可进 Pjax selectors -->
+{{- $buildId := (resources.Get "js/pjax_main.ts" | fingerprint "sha256").Data.Integrity -}}
+<meta name="build" content="{{ $buildId }}" />
+<script>window.__reimuBuildId="{{ $buildId }}";</script>
 <!-- robots：搜索页与 404 是薄内容/错误页，显式 noindex；其余页面输出 index,follow，
      保证每页数量恒为 1，Pjax 同步时不会因数量变化抛错 -->
 {{- if or (eq .Kind "404") (eq .Layout "search") -}}
