@@ -612,17 +612,19 @@ html[data-theme="dark"] .waline-static-notice {
 }
 
 /* Waline 自带变量在两档下各有一处低于 AA（绿色主色 2.87:1、暗色排序/提示灰 2.48:1）；
-   用 html:root / html[data-theme] 提高选择器权重，压过 waline.css 的 :root 与客户端暗色注入 */
+   客户端还会在运行时往 head 追加 <style id="waline-darkmode">:root{...}，
+   故这里用 !important 压过它的同权重注入 */
 html:root:not([data-theme="dark"]) {
-  --waline-theme-color: #1d7a45;
-  --waline-active-color: #1d7a45;
-  --waline-info-color: #6a6a6a;
+  --waline-theme-color: #1d7a45 !important;
+  --waline-active-color: #1d7a45 !important;
+  --waline-dark-grey: #6a6a6a !important;
+  --waline-info-color: #6a6a6a !important;
 }
 
 html[data-theme="dark"] {
-  --waline-color: #a8a8a8;
-  --waline-dark-grey: #a8a8a8;
-  --waline-info-color: #a8a8a8;
+  --waline-color: #a8a8a8 !important;
+  --waline-dark-grey: #a8a8a8 !important;
+  --waline-info-color: #a8a8a8 !important;
 }
 
 /* aplayer vendor 样式留下的固定灰字，暗色下仅 2.48:1 */
