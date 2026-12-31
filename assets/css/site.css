@@ -611,6 +611,20 @@ html[data-theme="dark"] .waline-static-notice {
   color: var(--grey-9) !important;
 }
 
+/* Waline 自带变量在两档下各有一处低于 AA（绿色主色 2.87:1、暗色排序/提示灰 2.48:1）；
+   用 html:root / html[data-theme] 提高选择器权重，压过 waline.css 的 :root 与客户端暗色注入 */
+html:root:not([data-theme="dark"]) {
+  --waline-theme-color: #1d7a45;
+  --waline-active-color: #1d7a45;
+  --waline-info-color: #6a6a6a;
+}
+
+html[data-theme="dark"] {
+  --waline-color: #a8a8a8;
+  --waline-dark-grey: #a8a8a8;
+  --waline-info-color: #a8a8a8;
+}
+
 /* aplayer vendor 样式留下的固定灰字，暗色下仅 2.48:1 */
 .aplayer .aplayer-list-index,
 .aplayer .aplayer-ptime,
