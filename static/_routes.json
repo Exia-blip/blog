@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/avatar/*",
+    "/css/*",
+    "/favicon/*",
+    "/fonts/*",
+    "/images/*",
+    "/img/*",
+    "/js/*",
+    "/katex/*",
+    "/live2d/*",
+    "/og/*",
+    "/photoswipe/*",
+    "/waline/*"
+  ]
+}

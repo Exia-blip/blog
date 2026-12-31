@@ -59,6 +59,12 @@ export async function onRequest(context) {
   // 这里把 /vendor/* 响应的 Cache-Control 统一改写为 no-store，让浏览器
   // 不再按 30 天缓存这批文件；已带 no-store 的响应原样放行，不重复流转
   // body。旧对象全部过期后本改写与 _headers 规则重合，成为零开销直通。
+  //
+  // 注意：Pages 自动生成的 _routes.json 会把已存在的静态资源排除在
+  // Functions 之外（中间件对 HIT 的静态文件根本不执行，首版改写因此失效）。
+  // 根目录 static/_routes.json 覆盖了这一行为：include "/*" 并只排除
+  // 重资产目录（/css/ /js/ /og/ /fonts/ 等指纹产物，保持直通免费额度），
+  // /vendor/* 与 HTML 页面保留中间件调用。
   const res = await context.next();
   if (
     url.pathname.startsWith("/vendor/") &&
