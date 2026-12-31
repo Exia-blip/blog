@@ -1,0 +1,23 @@
+{{- /*
+  本地搜索索引（弹层搜索用），项目层覆盖主题同名模板。
+
+  原版只在 .WordCount > 1000 时才 truncate，但本站英文页正文是中文原文，
+  未开 hasCJKLanguage 时 WordCount 与字符数不成比例：中文站 32 条、英文站
+  59 条 content 全部超过 1000 字符仍全文入索引（/en/algolia.json 388 KB）。
+  这里改为无条件截断 1000 字符（短文章保留全文），并先把连续空白压成
+  单个空格，搜索匹配用 title + content 前缀，不依赖 WordCount。
+*/ -}}
+{{- $limit := 1000 -}}
+[
+  {{- range $index, $entry := where .Page.Site.RegularPages "Section" "in" .Site.Params.mainSections -}}
+  {{ if $index }}, {{ end }}
+  {
+    "objectID": "{{ sha1 .RelPermalink }}",
+    "permalink": "{{ .Permalink | relURL }}",
+    "title": {{ .Title | jsonify }},
+    "content": {{ .Plain | replaceRE `\s+` " " | truncate $limit | jsonify | safeJS }},
+    "date": {{ .Date.Format $.Site.Params.timeFormat | jsonify }},
+    "updated": {{ .Lastmod.Format $.Site.Params.timeFormat | jsonify }}
+  }
+  {{- end -}}
+]

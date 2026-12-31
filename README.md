@@ -71,6 +71,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 | `layouts/partials/post/related.html` | 文末相关文章（沿用 `related.toml`：tags 100 / categories 200，阈值 60，最多 3 篇，排除自身）；卡片顶部带封面缩略图（有 `cover` 用 `cover`，缺省回退封面池首图；`loading=lazy` + `decoding=async`，桌面 16:9、移动 4:3 横排） |
 | `layouts/partials/pitfalls.html` | 站内自建：文末踩坑列表 |
 | `layouts/post/list.html`、`layouts/page/search.html` | `/post/` 列表页、本地索引搜索页 |
+| `layouts/_default/list.algolia.json` | **项目层覆盖搜索弹层索引模板**：原版按 `WordCount > 1000` 才截断，中文站 32 条、英文站 59 条仍全文入索引（`/en/algolia.json` 388 KB）；改为无条件 `replaceRE \s+ " "` + `truncate 1000`（短文章保留全文），两份索引从 517 KB 降到 227 KB（中文 117 KB / 英文 115 KB，省 278 KB）；弹层本身在点开 `.popup-trigger` 时才 fetch、按 URL 缓存不重复请求 |
 | `layouts/robots.txt`、`layouts/sitemap.xml` | 屏蔽 `/page/` 分页路径、规范 `lastmod` 格式 |
 | `layouts/_shortcodes/demo.html` | `{{< demo name="..." >}}` 把 `static/demo/*.html` 包成卡片 |
 | `assets/css/iconfont.scss`、`assets/css/site.css` | 本地图标字体；站内补丁样式拆三份：`site.css` 全站基础件（反馈弹层/页脚统计/动效/首页卡片胶囊/侧栏胶囊/首页封面统一裁切与渐变遮罩），`site-post.css` 单页专属（正文排版、踩坑块、评论反馈、阅读进度条、目录高亮、文末导航与相关文章缩略图），`site-search.css` 搜索页专属 |
@@ -96,7 +97,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 
 | 模块 | 实现 |
 | --- | --- |
-| 搜索 | 构建期产出 `public/algolia.json` 与 `public/en/algolia.json`；弹窗走主题 `algolia_search.ts` 本地过滤，`/search/` 页走 `layouts/page/search.html`，**零 Algolia 凭证、零外部请求** |
+| 搜索 | 构建期产出 `public/algolia.json` 与 `public/en/algolia.json`（各 59 条、content 截断 1000 字符、约 115 KB / 份）；弹窗走主题 `algolia_search.ts` 本地过滤（点开搜索才 fetch，`dataCache` 防重复，Pjax 后仍可用），`/search/` 页走 `layouts/page/search.html` 内嵌索引（不拉 `algolia.json`），**零 Algolia 凭证、零外部请求** |
 | 音乐播放器 | APlayer + Meting 对齐官方 demo，歌单 2265921590；`preload: none` 避免首屏预下载 10.2 MB 音频 |
 | 歌单本地化 | `static/music/playlist.json`（152 首、24.8 KB）、`pic/*.webp`（132 张、约 980 KB）、`lrc/*.txt`（152 份）；`meting_api: "/music/playlist.json"` |
 | 音频解析 | `functions/music/url.js` → `/music/url?id=<songId>`：取网易外链 302 的 Location 并升级 `http://` → `https://` 解决混合内容；CF 边缘直连被回 404 时 fallback 到 Meting 解析 |
