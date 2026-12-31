@@ -65,19 +65,27 @@ export async function onRequest(context) {
   // 根目录 static/_routes.json 覆盖了这一行为：include "/*" 并只排除
   // 重资产目录（/css/ /js/ /og/ /fonts/ 等指纹产物，保持直通免费额度），
   // /vendor/* 与 HTML 页面保留中间件调用。
+  // 部署可观测性标记：排查 _routes.json 生效状态用。
+  // HTML 页面与函数路由必经中间件，看响应里有没有这个头即可判断
+  // 「当前线上跑的是哪一版中间件」。
   const res = await context.next();
+  const headers0 = new Headers(res.headers);
+  headers0.set("X-MW-Ver", "2027-01-01-vendor-cache");
   if (
     url.pathname.startsWith("/vendor/") &&
     !res.headers.get("Cache-Control")?.includes("no-store")
   ) {
-    const headers = new Headers(res.headers);
-    headers.set("Cache-Control", "no-store");
-    headers.set("CDN-Cache-Control", "no-store");
+    headers0.set("Cache-Control", "no-store");
+    headers0.set("CDN-Cache-Control", "no-store");
     return new Response(res.body, {
       status: res.status,
       statusText: res.statusText,
-      headers,
+      headers: headers0,
     });
   }
-  return res;
+  return new Response(res.body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers: headers0,
+  });
 }
