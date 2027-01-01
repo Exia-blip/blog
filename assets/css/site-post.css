@@ -706,3 +706,86 @@ html[data-theme="dark"] #comments .comment-feedback-btn:hover {
     transform: none;
   }
 }
+
+/* ---- 方向 8：暗色插图与代码块一致性（2027-01-02）----------------------
+ * 正文 50 张信息图均为深色底 SVG（#0d1117 + #e6edf3/#8b949e 文字），
+ * 主题 [data-theme=dark] img 的 brightness(70%) 与 img.lazyloaded 的
+ * blur-darken 动画会把它们整体压暗、和代码块（#1e2027）口径不一。
+ * 这里取消压暗与入场动画，统一插图与代码块的圆角/细边框/阴影语言，
+ * 并把代码块写死的行号灰 #666 跟随 --highlight-comment。
+ * --------------------------------------------------------------------- */
+.article-entry img {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme="dark"] .article-entry img,
+html[data-theme="dark"] .article-entry img.lazyloaded {
+  animation: none !important;
+  filter: none !important;
+}
+
+.article-entry div.highlight {
+  border: 1px solid var(--color-border);
+}
+
+.article-entry div.highlight tr td:first-of-type pre code {
+  color: var(--highlight-comment);
+}
+
+/* ---- 方向 7：文末视觉节奏（2027-01-02）--------------------------------
+ * 正文 → 版权分享 → 上下篇 → 相关文章 → 评论区按 32/36/36px 递进分段；
+ * 原相关文章与评论区仅隔 12px，补一条细分隔并留白；相关卡标题固定两行
+ * 高度避免错落；补记 blockquote 与代码块拉开距离并弱化底色，降低密度。
+ * --------------------------------------------------------------------- */
+.article-footer {
+  margin-bottom: 0;
+}
+
+#article-nav.post-nav {
+  margin-top: 32px;
+}
+
+.related-posts {
+  margin-top: 36px;
+}
+
+.related-posts__title {
+  margin-bottom: 16px;
+}
+
+.related-card__title {
+  min-height: calc(2 * 1.55em);
+}
+
+#comments {
+  position: relative;
+  margin-top: 36px !important;
+  padding-top: 24px !important;
+}
+
+#comments::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  content: "";
+  background: var(--color-border);
+  opacity: 0.7;
+}
+
+.article-entry div.highlight + blockquote:not(.alert-blockquote),
+.article-entry blockquote:not(.alert-blockquote) + div.highlight {
+  margin-top: 2em;
+}
+
+.article-entry blockquote:not(.alert-blockquote) {
+  background: rgba(190, 13, 27, 0.05);
+  border-left-color: var(--red-1);
+}
+
+html[data-theme="dark"] .article-entry blockquote:not(.alert-blockquote) {
+  background: rgba(255, 143, 134, 0.07);
+}

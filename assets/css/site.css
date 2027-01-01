@@ -664,9 +664,71 @@ html[data-theme="dark"] {
     transform: none !important;
   }
 
-  /* 主题 _variables.scss 的 [data-theme=dark] img.lazyloaded 带 !important，需同级覆盖 */
+  /* 主题 _variables.scss 的 [data-theme=dark] img.lazyloaded 带 !important，需同级覆盖；
+     文章页正文插图由 site-post.css 的方向 8 规则以更高权重接管 */
   html[data-theme="dark"] img.lazyloaded {
     animation: none !important;
     filter: brightness(70%) !important;
+  }
+}
+
+/* ---- 方向 9：首页卡片层次（2027-01-02）---------------------------------
+ * 主题 .post-title 是单行 nowrap，实测首页 6/6 标题全被硬截断；
+ * 改为两行 clamp 并拉开「分类胶囊 > 标题 > 摘要 > 元信息」四级字阶/色阶：
+ * 标题 23px 主题色粗体、摘要 14px 弱灰、元信息 12.5px，浅色补卡片阴影
+ * 与柔和边界，保持桌面卡片等高、移动端 400px 布局不变。
+ * --------------------------------------------------------------------- */
+.post-wrap {
+  height: 252px;
+  box-shadow: var(--shadow-card);
+}
+
+.post-info {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 22px;
+}
+
+.post-meta {
+  order: 1;
+  margin: 0 0 2px;
+}
+
+.post-meta > span {
+  font-size: 12.5px;
+}
+
+.post-title {
+  order: 2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  padding: 10px 0 8px;
+  overflow: hidden;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.38;
+  letter-spacing: 0.02em;
+  white-space: normal;
+}
+
+.post-article {
+  order: 3;
+  font-size: 14px;
+  line-height: 1.72;
+  color: var(--grey-9);
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+@media screen and (max-width: 767px) {
+  .post-info {
+    padding: 14px 16px;
+  }
+
+  .post-title {
+    padding: 8px 0 6px;
+    font-size: 20px;
   }
 }
