@@ -36,9 +36,6 @@
     if (root.querySelectorAll) root.querySelectorAll(TRIGGERS).forEach(patchTrigger);
   }
 
-  // 初始补丁 + 动态兜底（dark-mode-btn 由 main.ts 创建；pjax 换 nav 亦覆盖）
-  patchAll(document);
-
   // skip-link 跳转目标 #main 需要 tabindex=-1，锚点导航后焦点才落进正文
   function ensureMain() {
     var main = document.getElementById("main");
@@ -48,20 +45,70 @@
     }
   }
   ensureMain();
+  // 初始补丁 + 动态兜底（dark-mode-btn 由 main.ts 创建；aplayer/Meting 运行时创建；pjax 换 nav 亦覆盖）
+  patchAll(document);
   new MutationObserver(function (muts) {
     muts.forEach(function (m) {
-      for (var i = 0; i < m.addedNodes.length; i++) patchAll(m.addedNodes[i]);
+      for (var i = 0; i < m.addedNodes.length; i++) {
+        patchAll(m.addedNodes[i]);
+        patchAplayers(m.addedNodes[i]);
+      }
     });
     ensureMain();
   }).observe(document.body, { childList: true, subtree: true });
+
+  // aplayer 图标控件（第三方，运行时由 Meting/APlayer 创建）：
+  // 原生 <button class="aplayer-icon aplayer-icon-XXX"> 只有图标无文本 → 补 aria-label；
+  // .aplayer-play / .aplayer-pause 是可点击 div → 补 role/tabindex/aria-label
+  var APLAYER_LABELS = {
+    "aplayer-icon-back": "上一曲",
+    "aplayer-icon-forward": "下一曲",
+    "aplayer-icon-play": "播放",
+    "aplayer-icon-pause": "暂停",
+    "aplayer-icon-loop": "单曲循环",
+    "aplayer-icon-order": "列表循环",
+    "aplayer-icon-lrc": "歌词",
+    "aplayer-icon-menu": "播放列表",
+    "aplayer-icon-volume-down": "静音",
+    "aplayer-icon-volume-up": "恢复音量",
+  };
+  var APLAYER_SELECTOR =
+    ".aplayer-icon, .aplayer-play, .aplayer-pause, .aplayer-list-li .aplayer-list-cur";
+
+  // 初始 aplayer 补丁（选择器已就绪后再执行）
+  patchAplayers(document);
+
+  function patchAplayerEl(el) {
+    if (!el || el.hasAttribute("data-a11y-player")) return;
+    var cls = el.className || "";
+    // 播放/暂停 div → 可聚焦按钮
+    if (/aplayer-play/.test(cls) || /aplayer-pause/.test(cls)) {
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+    }
+    var icon = cls.match(/aplayer-icon-([a-z-]+)/);
+    var label = icon && APLAYER_LABELS["aplayer-icon-" + icon[1]];
+    if (!label) label = /aplayer-play/.test(cls) ? "播放"
+      : /aplayer-pause/.test(cls) ? "暂停" : "播放器控制按钮";
+    el.setAttribute("aria-label", label);
+    el.setAttribute("data-a11y-player", "");
+  }
+
+  function patchAplayers(root) {
+    if (!root || (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11)) return;
+    if (root.matches && root.matches(APLAYER_SELECTOR)) patchAplayerEl(root);
+    if (root.querySelectorAll) root.querySelectorAll(APLAYER_SELECTOR).forEach(patchAplayerEl);
+  }
 
   // Enter / Space 激活触发器（<a> 无 href 不响应键盘激活）
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" && e.key !== " ") return;
     var t = e.target;
-    if (!(t instanceof Element) || !t.matches(TRIGGERS)) return;
-    e.preventDefault();
-    t.click();
+    if (!(t instanceof Element)) return;
+    if (t.matches(TRIGGERS) || t.matches(".aplayer-play, .aplayer-pause")) {
+      e.preventDefault();
+      t.click();
+    }
   });
 
   // 搜索弹层打开时把焦点移入输入框（有界重试，焦点到位即停）
