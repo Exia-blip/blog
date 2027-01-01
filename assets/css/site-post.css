@@ -225,6 +225,14 @@ html[data-theme="dark"] #comments .comment-feedback-btn:hover {
   transition: opacity 0.2s ease;
 }
 
+/* 正文链接加下划线：颜色之外的非颜色区分（WCAG 1.4.1）。
+   排除标题锚点、图片灯箱链接与含图链接，1px + 3px offset 保持观感轻量 */
+.article-entry a[href]:not(.header-anchor):not(.article-gallery-item):not(:has(> img)) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 .article-entry h1:hover > .header-anchor,
 .article-entry h2:hover > .header-anchor,
 .article-entry h3:hover > .header-anchor,
