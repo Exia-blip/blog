@@ -1,0 +1,52 @@
+{{- /* 项目层覆盖主题 helpers/vendorCdn.html：
+      固定名本域资源（/vendor/*、/live2d/js/*）虽已配 no-store，但 2026-12-21
+      前按旧 30 天规则缓存的边缘 HIT 对象不经过 Functions、也不受新 _headers
+      影响（cf-cache-status=HIT 在 Functions 之前短路），只能等 TTL 自然过期
+      或改缓存键绕开。这里用 data/vendor.yml 已有的 sha384 内容指纹前 12 位
+      生成 ?v=，让所有站内引用走新缓存键 → 新鲜回源 → no-store，旧对象从此
+      无人请求并自然失效；今后升级 vendor 同步 integrity 即自动破缓存，不必
+      再手工维护 ?v= 版本号。仅匹配具体文件目录，local|live2d/ 这类用于 JS
+      路径拼接的 base 不会被追加参数。 */ -}}
+{{- $items := .item -}}
+{{- $site := .ctx -}}
+{{- if not (reflect.IsSlice $items) -}}
+  {{- $items = slice $items -}}
+{{- end -}}
+{{- $result := slice -}}
+{{- range $items -}}
+  {{- $src := . -}}
+  {{- $fp := "" -}}
+  {{- if reflect.IsMap . -}}
+    {{- $src = .src -}}
+    {{- with index . "integrity" -}}
+      {{- $h := strings.Replace . "sha384-" "" -}}
+      {{- $h = strings.Replace $h "sha256-" "" -}}
+      {{- $h = strings.Replace $h "+" "-" -}}
+      {{- $h = strings.Replace $h "/" "_" -}}
+      {{- $h = strings.Replace $h "=" "" -}}
+      {{- $fp = substr $h 0 12 -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if strings.Contains $src "|" -}}
+    {{- $contentToken := split $src "|" -}}
+    {{- if ne (len $contentToken) 2 -}}
+      {{- errorf "invalid vendor format: %s" $src -}}
+    {{- end -}}
+
+    {{- $cdn := index $contentToken 0 -}}
+    {{- $path := index $contentToken 1 -}}
+
+    {{- $vendorConfig := index hugo.Data.vendor $cdn -}}
+    {{- if not $vendorConfig -}}
+      {{- errorf "invalid cdn: %s" $src -}}
+    {{- end -}}
+    {{- $u := printf "%s%s" $vendorConfig $path -}}
+    {{- if and $fp (not (strings.Contains $u "?")) (or (strings.HasPrefix $u "/vendor/") (strings.HasPrefix $u "/live2d/js/")) -}}
+      {{- $u = printf "%s?v=%s" $u $fp -}}
+    {{- end -}}
+    {{- $result = $result | append $u -}}
+  {{- else -}}
+    {{- $result = $result | append ($src | absURL) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

@@ -310,9 +310,9 @@
 {{- end -}}
 
 {{- if $params.footer.busuanzi -}}
-  {{- /* ?v=4 破 CF 边缘残留的旧 /vendor/bsz.pure.mini.js（曾 HIT / Age≈7 天），
-         让 JSONP 502 重试 + localStorage 兜底补丁在不清缓存的前提下立即生效。 */ -}}
-  {{- partial "helpers/cdnJs.html" (dict "name" "busuanzi" "ctx" . "async" true "src" "/vendor/bsz.pure.mini.js?v=4") -}}
+  {{- /* src 由项目层 helpers/vendorCdn.html 统一追加 sha384 指纹 ?v=，
+         破 CF 边缘旧 /vendor/bsz.pure.mini.js 的 30 天缓存键。 */ -}}
+  {{- partial "helpers/cdnJs.html" (dict "name" "busuanzi" "ctx" . "async" true) -}}
 {{- end -}}
 
 {{- if $params.service_worker.enable -}}
