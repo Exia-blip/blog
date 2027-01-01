@@ -83,3 +83,9 @@
   color: var(--grey-7, #888);
   text-align: center;
 }
+
+/* 暗色：--grey-7 解析为 #999，对 --color-wrap(#272b30) 对比度仅 4.49 < 4.5，
+   升级到 --grey-9(#a8a8a8)；summary 叠加的 opacity:0.85 同步移除 */
+html[data-theme="dark"] .search-hit__meta { color: var(--grey-9, #a8a8a8); }
+html[data-theme="dark"] .search-hit__summary { color: var(--grey-9, #a8a8a8); opacity: 1; }
+html[data-theme="dark"] .search-page__empty { color: var(--grey-9, #a8a8a8); }
