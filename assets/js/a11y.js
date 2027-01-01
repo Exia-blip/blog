@@ -46,12 +46,20 @@
   }
   ensureMain();
   // 初始补丁 + 动态兜底（dark-mode-btn 由 main.ts 创建；aplayer/Meting 运行时创建；pjax 换 nav 亦覆盖）
+  // 装饰图 .reimu-bg：主题 baseof 在常规页输出无 alt 的弹层背景图（纯装饰，弹层仅 JS 可开），
+  // 运行时补 alt="" 而非整份覆盖 baseof
   patchAll(document);
+  document.querySelectorAll(".reimu-bg").forEach(function (img) {
+    img.setAttribute("alt", "");
+  });
   new MutationObserver(function (muts) {
     muts.forEach(function (m) {
       for (var i = 0; i < m.addedNodes.length; i++) {
         patchAll(m.addedNodes[i]);
         patchAplayers(m.addedNodes[i]);
+        var node = m.addedNodes[i];
+        if (node.nodeType === 1 && node.matches && node.matches(".reimu-bg")) node.setAttribute("alt", "");
+        else if (node.nodeType === 1 && node.querySelectorAll) node.querySelectorAll(".reimu-bg").forEach(function (img) { img.setAttribute("alt", ""); });
       }
     });
     ensureMain();
