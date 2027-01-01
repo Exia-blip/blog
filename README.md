@@ -10,7 +10,7 @@ Hugo + [hugo-theme-reimu](https://github.com/D-Sketon/hugo-theme-reimu) 静态�
 | 旧域 | `blog-err.pages.dev`、`exia.pvf.cc` 由 `functions/_middleware.js` 301 到主域（保留 path/query） |
 | 主题 | `hugo-theme-reimu` v0.16.1（MIT，来源提交 `3be8426`），**vendored** 在 `themes/hugo-theme-reimu/` |
 | 工具链 | Hugo extended `0.171.2` · Dart Sass `1.108.2` · Node.js（本地预览）· Python 3（检查脚本） |
-| 内容 | 59 篇中文文章 + 59 篇英文配对页；568 个产物页面、57,010 条站内引用、断链 0 |
+| 内容 | 60 篇中文文章 + 60 篇英文配对页；572 个产物页面、57,580 条站内引用、断链 0 |
 
 > 主题以普通目录 vendored 进仓库而非 submodule：Cloudflare Pages 构建不保证 submodule 权限。升级时整目录替换，再逐个 diff 下方「站点层覆盖」清单；`static/resources/` 必须删掉（主题自带 13 MB 未引用的第三方库）。
 
@@ -99,7 +99,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 
 | 模块 | 实现 |
 | --- | --- |
-| 搜索 | 构建期产出 `public/algolia.json` 与 `public/en/algolia.json`（各 59 条、content 截断 1000 字符、约 115 KB / 份）；弹窗走主题 `algolia_search.ts` 本地过滤（点开搜索才 fetch，`dataCache` 防重复，Pjax 后仍可用），`/search/` 页走 `layouts/page/search.html` 内嵌索引（不拉 `algolia.json`），**零 Algolia 凭证、零外部请求** |
+| 搜索 | 构建期产出 `public/algolia.json` 与 `public/en/algolia.json`（各 60 条、content 截断 1000 字符、约 117–120 KB / 份）；弹窗走主题 `algolia_search.ts` 本地过滤（点开搜索才 fetch，`dataCache` 防重复，Pjax 后仍可用），`/search/` 页走 `layouts/page/search.html` 内嵌索引（不拉 `algolia.json`），**零 Algolia 凭证、零外部请求** |
 | 音乐播放器 | APlayer + Meting 对齐官方 demo，歌单 2265921590；`preload: none` 避免首屏预下载 10.2 MB 音频 |
 | 歌单本地化 | `static/music/playlist.json`（152 首、24.8 KB）、`pic/*.webp`（132 张、约 980 KB）、`lrc/*.txt`（152 份）；`meting_api: "/music/playlist.json"` |
 | 音频解析 | `functions/music/url.js` → `/music/url?id=<songId>`：取网易外链 302 的 Location 并升级 `http://` → `https://` 解决混合内容；CF 边缘直连被回 404 时 fallback 到 Meting 解析 |
@@ -129,7 +129,7 @@ Hugo 的 `layouts/`、`assets/` 是**文件级覆盖**；`static/`、`data/`、`
 
 - **CI**：`.github/workflows/build.yml` 在 push / PR 时用 Hugo `0.171.2` + Dart Sass `1.108.2` 跑 `hugo --gc --minify --baseURL "${{ vars.SITE_BASEURL || 'https://exia.loc.cc/' }}"` 并上传 `public` artifact。
 - **生产部署**：Cloudflare Pages Git 集成，push `main` 自动构建。不要给 CF 构建命令加 `--baseURL $CF_PAGES_URL`，canonical / og:url 只认 `config/_default/hugo.toml` 的 `baseURL`。
-- **发布前自检**：`hugo --gc --minify --cleanDestinationDir && python check-internal-links.py`；当前基线为 568 页 / 57,010 条引用 / 断链 0。
+- **发布前自检**：`hugo --gc --minify --cleanDestinationDir && python check-internal-links.py`；当前基线为 572 页 / 57,580 条引用 / 断链 0。
 - **独立 OG 图**：`node scripts/gen-og-images.mjs`（本机 Chrome headless + Node 22，无 npm 依赖）读取 `content/post/*/index.md` 的标题/摘要/分类/标签/日期与正文首个 `/img/*.svg` 插图，批量生成 1200x630 JPEG 到 `assets/og/<slug>.jpg`（另有全站默认图 `assets/og/site.jpg`）；`--only=slug1,slug2` 只重生成指定篇、`--site` 只重生成默认图。**新增文章或改标题/分类后需重跑并把产物一起提交**（CI / Cloudflare Pages 构建不跑该脚本）；`head.html` 用 `resources.Get` + `fingerprint` 输出带内容哈希的 `/og/<slug>.<hash>.jpg`，改图即换 URL。
 - **SRI**：`data/vendor.yml` 中 `local|` 条目的 `integrity` 与 `static/` 文件逐条 sha384 一致（工作区根 `check-sri.py` 可复跑，当前 22/22）。
 

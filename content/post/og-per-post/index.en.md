@@ -94,6 +94,7 @@ keywords:
 - 上一篇：[全绿之后还差三处：284 页体检、502 重试耗尽与多域 canonical](/p/green-but-not-done/) · [把 8 个坑写成手册：排障知识怎么从一次性复盘变成可复用资产](/p/pitfalls-playbook/)
 - 同线索：[从 NXDOMAIN 到 280 页全绿：主域掉线、旧缓存错位与一次全站体检](/p/domain-cache-recovery/) · [上线前后逐项对账：README 975→127 行，站点 522→532 页](/p/readme-before-after/) · [性能账本](/p/perf-ledger/)
 - 起点：[开站 4 天复盘：34 篇文章是怎么堆出来的](/p/four-days-review/) · [月度折腾小结](/p/month-review-2026-12/)
+- 后续：[从 0/45 到 45/45：旧缓存、焦点环、暗色插图与文末节奏的收尾](/p/hidden-debt-sweep/)（旧缓存自愈、焦点环与暗色视觉收尾）
 - 友链：[友情链接](/links/)
 
 ## 7. 一句话
