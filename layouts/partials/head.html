@@ -216,6 +216,11 @@
   {{- $siteJs := . | minify | fingerprint "sha384" -}}
   <script src="{{ $siteJs.RelPermalink }}" integrity="{{ $siteJs.Data.Integrity }}" crossorigin="anonymous" defer></script>
 {{- end -}}
+{{- with resources.Get "js/a11y.js" -}}
+  <!-- a11y 注入：导航触发器键盘可达（role/tabindex/Enter+Space）+ 搜索弹层初始焦点；全局幂等，见脚本头注释 -->
+  {{- $a11yJs := . | minify | fingerprint "sha384" -}}
+  <script src="{{ $a11yJs.RelPermalink }}" integrity="{{ $a11yJs.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- end -}}
 <!-- 可选 CSS 按需加载：首页 / 列表页 / 搜索页不加载用不到的样式。
      photoswipe 只在正文实际含图片的单页用；katex 只在 math: true 的文章用；
      waline 只在会渲染评论容器的单页用。Pjax 换页由 pjax.ts 按新 DOM 补注入。 -->
