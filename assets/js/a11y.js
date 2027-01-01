@@ -38,10 +38,21 @@
 
   // 初始补丁 + 动态兜底（dark-mode-btn 由 main.ts 创建；pjax 换 nav 亦覆盖）
   patchAll(document);
+
+  // skip-link 跳转目标 #main 需要 tabindex=-1，锚点导航后焦点才落进正文
+  function ensureMain() {
+    var main = document.getElementById("main");
+    if (main && !main.hasAttribute("data-a11y-main")) {
+      main.setAttribute("tabindex", "-1");
+      main.setAttribute("data-a11y-main", "");
+    }
+  }
+  ensureMain();
   new MutationObserver(function (muts) {
     muts.forEach(function (m) {
       for (var i = 0; i < m.addedNodes.length; i++) patchAll(m.addedNodes[i]);
     });
+    ensureMain();
   }).observe(document.body, { childList: true, subtree: true });
 
   // Enter / Space 激活触发器（<a> 无 href 不响应键盘激活）
