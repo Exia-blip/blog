@@ -17,8 +17,8 @@ data-theme-mode="{{ $dm.mode }}">
   {{- end -}}
   <div id="container">
     <div id="wrap">
-      {{/* 项目层补 #main：404 页原本只有 header，skip-link 与 a11y.js ensureMain 无落点 */}}
-      <main id="main" tabindex="-1">
+      {{/* 项目层补 #main：404 页原本只有 header，skip-link 与 a11y.js ensureMain 无落点；tabindex=0 使 Tab 键亦可直达 */}}
+      <main id="main" tabindex="0">
         {{ partial "header.html" (merge (dict "Page" .) (dict "Site" .Site) (dict "Type" "404")) }}
       </main>
     </div>

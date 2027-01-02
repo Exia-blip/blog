@@ -755,3 +755,13 @@ html[data-theme="dark"] {
 .skip-link:focus-visible {
   transform: translateY(0);
 }
+
+/* 404 页 #main 为 Tab 可达落点（tabindex=0）：铺满 #wrap 并内缩焦点环，
+   避免内容高度撑开的底边红线横穿插图 */
+#main[tabindex="0"] {
+  height: 100%;
+}
+
+#main[tabindex="0"]:focus-visible {
+  outline-offset: -3px !important;
+}
