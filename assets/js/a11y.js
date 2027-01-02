@@ -41,13 +41,14 @@
     if (root.querySelectorAll) root.querySelectorAll(TRIGGERS).forEach(patchTrigger);
   }
 
-  // #main 是 skip-link 锚点与 K8 pjax 切页的共同焦点落点：
-  // 仅补 tabindex=-1 不足以让焦点真正进入正文，shouldFocus=true 时当场落焦（不滚屏）；
-  // 只补缺失属性，不覆盖模板显式设的 tabindex（如 404 页 tabindex=0 供 Tab 直达）
+  // #main 是 skip-link 锚点、Tab 直达与 K8 pjax 切页的共同焦点落点：
+  // 全站统一 tabindex=0（常规页 <section id=main> 与 404 页 <main id=main> 一致），
+  // Tab 可直达正文、skip-link 回车与 pjax 落焦后按回车不丢焦点；
+  // shouldFocus=true 时当场落焦（不滚屏）
   function ensureMain(shouldFocus) {
     var main = document.getElementById("main") || document.querySelector("main");
     if (!main) return null;
-    if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+    if (main.getAttribute("tabindex") !== "0") main.setAttribute("tabindex", "0");
     main.setAttribute("data-a11y-main", "");
     if (shouldFocus) main.focus({ preventScroll: true });
     return main;
