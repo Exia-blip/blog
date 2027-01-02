@@ -1,14 +1,19 @@
-/* a11y 注入：导航触发器键盘可达 + 搜索弹层初始焦点
+/* a11y 注入：导航触发器键盘可达 + 搜索弹层初始焦点 + K8 pjax 焦点 + K10 APlayer 键盘可达
  *
  * 背景（2027-01-02 扫描结论）：
  * 1. #nav-search-btn / .dark-mode-btn / #main-nav-toggle 均为 <a> 无 href/tabindex，
  *    键盘不可达（Tab 50 次不可命中）；.dark-mode-btn 由 main.ts 运行时动态创建。
  * 2. 主题 openPopup 虽有 trap 与 setTimeout(focus,100)，实测初始焦点未生效
  *    （activeElement 停留 BODY），焦点陷阱因焦点从未入弹层而不触发。
+ * 3. K8：pjax:success 早于 MutationObserver 补 #main tabindex，切页后焦点停留 BODY。
+ * 4. K10：APlayer 的 skipBack/skipForward/skipPlay/miniSwitcher 绑在 <span>/<div> 上，
+ *    非原生按钮且只监听 click，键盘不可达；另有 .loading-taichi svg 裸装饰图。
+ * 5. P3：主题 baseof 常规页 .reimu-bg 无 alt，运行时补 alt=""。
  *
  * 设计：一次性全局挂载（window.__reimuA11yPatch 幂等守卫）；
- * MutationObserver 兜底 .dark-mode-btn 的动态创建与 pjax 换页后的新触发器；
- * Enter/Space 激活走 document 级事件委托；弹层焦点用 click capture + 有界重试。
+ * MutationObserver 兜底 .dark-mode-btn / APlayer 动态创建与 pjax 换页后的新节点；
+ * Enter/Space 激活走 document 级事件委托；弹层焦点用 click capture + 有界重试；
+ * pjax:success 中 ensureMain(true) 当场补 tabindex 并落焦 #main，另有有界重试防焦点被抢回 BODY。
  */
 (function () {
   if (window.__reimuA11yPatch) return;
@@ -36,13 +41,15 @@
     if (root.querySelectorAll) root.querySelectorAll(TRIGGERS).forEach(patchTrigger);
   }
 
-  // skip-link 跳转目标 #main 需要 tabindex=-1，锚点导航后焦点才落进正文
-  function ensureMain() {
-    var main = document.getElementById("main");
-    if (main && !main.hasAttribute("data-a11y-main")) {
-      main.setAttribute("tabindex", "-1");
-      main.setAttribute("data-a11y-main", "");
-    }
+  // #main 是 skip-link 锚点与 K8 pjax 切页的共同焦点落点：
+  // 仅补 tabindex=-1 不足以让焦点真正进入正文，shouldFocus=true 时当场落焦（不滚屏）
+  function ensureMain(shouldFocus) {
+    var main = document.getElementById("main") || document.querySelector("main");
+    if (!main) return null;
+    if (main.getAttribute("tabindex") !== "-1") main.setAttribute("tabindex", "-1");
+    main.setAttribute("data-a11y-main", "");
+    if (shouldFocus) main.focus({ preventScroll: true });
+    return main;
   }
   ensureMain();
   // 初始补丁 + 动态兜底（dark-mode-btn 由 main.ts 创建；aplayer/Meting 运行时创建；pjax 换 nav 亦覆盖）
@@ -135,11 +142,18 @@
     }
   });
 
-  // pjax 切页后把焦点落到 #main（tabindex=-1 已就绪），避免键盘焦点停在 BODY
+  // K8：pjax:success 早于 MutationObserver 补 tabindex，当场 ensureMain(true) 落焦；
+  // 后续 loadScripts / aosInit 等脚本可能把焦点抢回 BODY，1.2s 有界窗口内只在焦点丢失时恢复
   window.addEventListener("pjax:success", function () {
-    ensureMain(); // pjax:success 早于 MutationObserver 补 tabindex，需当场补齐再聚焦
-    var main = document.getElementById("main");
-    if (main) main.focus({ preventScroll: true });
+    ensureMain(true);
+    var tries = 0;
+    var guard = setInterval(function () {
+      var active = document.activeElement;
+      if (!active || active === document.body || active === document.documentElement) {
+        ensureMain(true);
+      }
+      if (++tries >= 12) clearInterval(guard);
+    }, 100);
   });
 
   // 搜索弹层打开时把焦点移入输入框（有界重试，焦点到位即停）
