@@ -52,6 +52,10 @@
   document.querySelectorAll(".reimu-bg").forEach(function (img) {
     img.setAttribute("alt", "");
   });
+  // 主题加载动画太极 SVG：纯装饰，补 aria-hidden 避免屏幕阅读器播报
+  document.querySelectorAll(".loading-taichi svg").forEach(function (svg) {
+    svg.setAttribute("aria-hidden", "true");
+  });
   new MutationObserver(function (muts) {
     muts.forEach(function (m) {
       for (var i = 0; i < m.addedNodes.length; i++) {
@@ -66,8 +70,8 @@
   }).observe(document.body, { childList: true, subtree: true });
 
   // aplayer 图标控件（第三方，运行时由 Meting/APlayer 创建）：
-  // 原生 <button class="aplayer-icon aplayer-icon-XXX"> 只有图标无文本 → 补 aria-label；
-  // .aplayer-play / .aplayer-pause 是可点击 div → 补 role/tabindex/aria-label
+  // APlayer 把 skipBack/skipForward/skipPlay/miniSwitcher 绑在 <span>/<div> 上（非原生按钮），
+  // 键盘不可达；<button class="aplayer-icon"> 是原生按钮，仅需补 aria-label
   var APLAYER_LABELS = {
     "aplayer-icon-back": "上一曲",
     "aplayer-icon-forward": "下一曲",
@@ -81,7 +85,9 @@
     "aplayer-icon-volume-up": "恢复音量",
   };
   var APLAYER_SELECTOR =
-    ".aplayer-icon, .aplayer-play, .aplayer-pause, .aplayer-list-li .aplayer-list-cur";
+    ".aplayer-icon, .aplayer-play, .aplayer-pause, .aplayer-miniswitcher, .aplayer-list-li .aplayer-list-cur";
+  var APLAYER_KEYBOARD =
+    ".aplayer-play, .aplayer-pause, .aplayer-miniswitcher, .aplayer-icon:not(button)";
 
   // 初始 aplayer 补丁（选择器已就绪后再执行）
   patchAplayers(document);
@@ -89,17 +95,27 @@
   function patchAplayerEl(el) {
     if (!el || el.hasAttribute("data-a11y-player")) return;
     var cls = el.className || "";
-    // 播放/暂停 div → 可聚焦按钮
-    if (/aplayer-play/.test(cls) || /aplayer-pause/.test(cls)) {
+    var isMini = /aplayer-miniswitcher/.test(cls);
+    // 可点击的 div/span → 可聚焦按钮（原生 <button> 不动 tabindex/role）
+    if (isMini || /aplayer-play/.test(cls) || /aplayer-pause/.test(cls) ||
+        (el.tagName === "SPAN" && /aplayer-icon/.test(cls))) {
       el.setAttribute("role", "button");
       el.setAttribute("tabindex", "0");
     }
     var icon = cls.match(/aplayer-icon-([a-z-]+)/);
-    var label = icon && APLAYER_LABELS["aplayer-icon-" + icon[1]];
-    if (!label) label = /aplayer-play/.test(cls) ? "播放"
-      : /aplayer-pause/.test(cls) ? "暂停" : "播放器控制按钮";
+    var label = isMini ? "切换迷你播放器"
+      : (icon && APLAYER_LABELS["aplayer-icon-" + icon[1]]) ||
+        (/aplayer-play/.test(cls) ? "播放" : /aplayer-pause/.test(cls) ? "暂停" : "播放器控制按钮");
     el.setAttribute("aria-label", label);
     el.setAttribute("data-a11y-player", "");
+    // 迷你切换器外层 div 才是 APlayer 的点击目标，内层装饰 button 退出 Tab 序列
+    if (isMini) {
+      var inner = el.querySelector("button");
+      if (inner) {
+        inner.setAttribute("tabindex", "-1");
+        inner.setAttribute("aria-hidden", "true");
+      }
+    }
   }
 
   function patchAplayers(root) {
@@ -108,15 +124,22 @@
     if (root.querySelectorAll) root.querySelectorAll(APLAYER_SELECTOR).forEach(patchAplayerEl);
   }
 
-  // Enter / Space 激活触发器（<a> 无 href 不响应键盘激活）
+  // Enter / Space 激活触发器（<a> 无 href 与 aplayer 的 div/span 均不响应键盘激活）
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" && e.key !== " ") return;
     var t = e.target;
     if (!(t instanceof Element)) return;
-    if (t.matches(TRIGGERS) || t.matches(".aplayer-play, .aplayer-pause")) {
+    if (t.matches(TRIGGERS) || t.matches(APLAYER_KEYBOARD)) {
       e.preventDefault();
       t.click();
     }
+  });
+
+  // pjax 切页后把焦点落到 #main（tabindex=-1 已就绪），避免键盘焦点停在 BODY
+  window.addEventListener("pjax:success", function () {
+    ensureMain(); // pjax:success 早于 MutationObserver 补 tabindex，需当场补齐再聚焦
+    var main = document.getElementById("main");
+    if (main) main.focus({ preventScroll: true });
   });
 
   // 搜索弹层打开时把焦点移入输入框（有界重试，焦点到位即停）
